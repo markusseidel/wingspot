@@ -33,7 +33,7 @@
 <main id="main">
 <div class="wrap">
 <h1>Datenschutzerklärung</h1>
-<p><strong>Verantwortlicher:</strong> <span class="owner">[[OWNER: Name, Anschrift]]</span>, <a href="mailto:support@wingspotted.app">support@wingspotted.app</a></p>
+<p><strong>Verantwortlicher:</strong> Markus Seidel, <span class="owner">[[OWNER: Anschrift]]</span>, <a href="mailto:support@wingspotted.app">support@wingspotted.app</a></p>
 
 <h2>Was Wingspotted speichert</h2>
 <ul>
@@ -41,6 +41,14 @@
 <li><strong>Check-ins:</strong> Art (Gespottet, Flughafen, Geflogen), Zeitpunkt, Flughafen, Kennzeichen und Flugzeugtyp, bei Flügen Strecke, Flugnummer, Kabine und Sitz. Dazu der Standort, den du beim Check-in mitgibst.</li>
 <li><strong>Fotos:</strong> Fotos, die du einem Check-in hinzufügst.</li>
 <li><strong>Soziales:</strong> dein Benutzername, wem du folgst und wer dir folgt, wen du blockiert hast, deine Freigabe-Einstellungen (zu Beginn „Nur ich“), Kommentare und Salutes, die du schreibst oder gibst, und Meldungen, die du abschickst. Check-ins sind nur für die sichtbar, die du zugelassen hast: nur du, Freunde (ihr folgt euch gegenseitig), deine Follower oder alle. Eine Verzögerung kann öffentliche Check-ins für Fremde zurückhalten. Dein genauer Standort wird anderen nie gezeigt.</li>
+<li><strong>Freunde auf einem Check-in:</strong> Du kannst bis zu 8 Freunde (Personen, denen du folgst und die dir folgen) auf einem Flug oder Flughafenbesuch markieren. Ein markierter Freund sieht diesen Check-in, auch wenn er sonst nicht mit ihm geteilt ist, und alle, die den Check-in sehen dürfen, sehen, wer darauf markiert ist. Ein markierter Freund kann den Flug oder Besuch in sein eigenes Logbuch übernehmen oder mit einem Flug verknüpfen, den er schon hat; seine Kopie merkt sich, von wessen Check-in sie stammt. Du kannst dich jederzeit von einem Check-in entfernen und das Markieren ausschalten („Freunde dürfen mich markieren“, zu Beginn an).</li>
+<li><strong>Einladungscode:</strong> Du hast einen persönlichen Einladungscode. Wer ihn hat (als Code, Link oder QR-Code), sieht deinen Benutzernamen und Namen und kann dir mit einem Schritt folgen. Du kannst jederzeit einen neuen Code erzeugen; der alte funktioniert dann nicht mehr.</li>
+<li><strong>Personen, die du kennen könntest:</strong> Die App schlägt Personen vor, denen mindestens zwei der Personen folgen, denen du folgst, oder die mit dir zusammen markiert wurden. Du wirst anderen auf dieselbe Weise vorgeschlagen. Das kannst du ausschalten („Mich anderen vorschlagen“, zu Beginn an).</li>
+<li><strong>Bestenliste:</strong> Du siehst dich und die Personen, denen du folgst, sortiert nach Strecke, Flügen, Ländern oder Flughäfen. In den Bestenlisten anderer erscheinst du nur, wenn du „In Bestenlisten von Freunden zeigen“ einschaltest (zu Beginn aus), und dann nur mit den Check-ins, die sie ohnehin sehen dürfen.</li>
+<li><strong>Spotter-Plätze:</strong> Du kannst einen Spotter-Platz an einem Flughafen vorschlagen, mit Name, Position, Beschreibung und Tipps. Unsere Moderatoren prüfen ihn und sehen, wer ihn vorgeschlagen hat. Nach der Freigabe ist der Platz für alle sichtbar, ohne deinen Namen; ein abgelehnter Platz wird niemandem mehr gezeigt, auch dir nicht. Sichtungen und Flughafenbesuche können einen Platz nennen, und die öffentlichen zählen zu den Zahlen des Platzes.</li>
+<li><strong>Aktivität:</strong> Wir speichern eine Liste dessen, was dich betrifft, etwa neue Follower, Salutes, Kommentare, Markierungen und Entscheidungen über Plätze, die du vorgeschlagen hast, damit du sie auch ohne Mitteilungen in der App siehst. Einträge werden nach 90 Tagen gelöscht.</li>
+<li><strong>Importierte Flugrouten:</strong> Wenn du einen Flug aus einer KML-Datei importierst, wird die Datei auf deinem Handy gelesen. Die Route bleibt auf deinem Handy und in deinen Sicherungen; der Flug selbst wird wie jeder andere Flug gespeichert.</li>
+<li><strong>Sicherungsdateien:</strong> Eine Sicherungsdatei enthält dein Logbuch: deine Check-ins und importierten Routen. Du entscheidest, wo sie gespeichert wird, etwa in Dateien, einem Cloud-Speicher oder einer E-Mail. Wir erhalten sie nicht.</li>
 <li><strong>Mitteilungen:</strong> Wenn du Mitteilungen erlaubst, speichern wir eine Gerätekennung für Mitteilungen (Push-Token), die Sprache deines Geräts und die App-Version, damit wir dir Mitteilungen schicken können, wenn dir jemand folgt oder einen deiner Check-ins salutiert oder kommentiert. Sie werden über den Apple-Dienst für Mitteilungen (iPhone) bzw. Firebase Cloud Messaging von Google (Android) zugestellt und enthalten einen Namen und den Anfang eines Kommentars; ob das auf dem Sperrbildschirm erscheint, stellst du in den Geräteeinstellungen ein. Du kannst für Personen, denen du folgst, Hinweise auf neue Check-ins einschalten; die andere Person erfährt davon nichts und sieht diese Liste nicht. Du kannst jede Art in der App ausschalten. Beim Abmelden wird das Gerät entfernt.</li>
 <li><strong>Auf deinem Gerät:</strong> Check-ins werden zuerst offline auf dem Gerät gespeichert und später hochgeladen. Ohne Konto bleiben sie auf dem Gerät.</li>
 <li><strong>In deinem iCloud Drive (nur iPhone, wenn du es einschaltest):</strong> Wenn du die iCloud-Sicherung einschaltest, legt Wingspotted eine Backup-Datei in deinem iCloud Drive ab. Apple speichert sie; wir können sie nicht lesen.</li>
@@ -57,8 +65,8 @@
 
 <h2>Wo die Daten liegen</h2>
 <ul>
-<li><strong>Backend:</strong> bei Supabase, in Frankfurt (EU). <span class="owner">[[OWNER: Auftragsverarbeitungsvertrag mit Supabase bestätigen]]</span></li>
-<li><strong>Anmelde-E-Mails:</strong> werden über Resend aus der EU-Region (Irland) verschickt. Resend erhält deine E-Mail-Adresse und den Inhalt der Anmelde-E-Mail. <span class="owner">[[OWNER: Auftragsverarbeitungsvertrag mit Resend und Garantien für Übermittlungen in die USA bestätigen]]</span></li>
+<li><strong>Backend:</strong> bei Supabase, in Frankfurt (EU). Mit Supabase besteht ein Auftragsverarbeitungsvertrag; er ist Teil der Nutzungsbedingungen von Supabase.</li>
+<li><strong>Anmelde-E-Mails:</strong> werden über Resend aus der EU-Region (Irland) verschickt. Resend erhält deine E-Mail-Adresse und den Inhalt der Anmelde-E-Mail. Mit Resend besteht ein Auftragsverarbeitungsvertrag; er gilt für jedes Resend-Konto. Resend ist ein US-Unternehmen; Übermittlungen in die USA sind durch die EU-Standardvertragsklauseln (Durchführungsbeschluss (EU) 2021/914 der Kommission) abgesichert, die Teil dieses Vertrags sind.</li>
 <li><strong>App-Stores:</strong> Die Apps werden über Apple (App Store, TestFlight) bzw. Google (Play Store) verteilt; diese verarbeiten dabei eigene Daten nach ihren Datenschutzerklärungen.</li>
 <li><strong>Karten unter Android:</strong> Die Android-App lädt Kartenkacheln von Google Maps; dabei erhält Google deine IP-Adresse und den angezeigten Kartenausschnitt.</li>
 </ul>
