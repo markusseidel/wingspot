@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://wingspotted.app/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/privacy"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/de/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/privacy"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/terms"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/de/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/terms"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/imprint</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/imprint"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/imprint"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/de/imprint</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/imprint"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/imprint"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/support</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/support"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/support"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/de/support</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/support"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/support"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/delete-account</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/delete-account"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/delete-account"/>
+  </url>
+  <url>
+    <loc>https://wingspotted.app/de/delete-account</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wingspotted.app/delete-account"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wingspotted.app/de/delete-account"/>
+  </url>
+</urlset>
