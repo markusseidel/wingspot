@@ -1,7 +1,7 @@
 # Website: wingspotted.app
 
 Plain HTML and CSS, served by GitHub Pages. No build step, no scripts, no cookies, no external requests.
-The plan is in [docs/WEBSITE-PLAN.md](../docs/WEBSITE-PLAN.md).
+The pages are in `web/`. The plan is in [WEBSITE-PLAN.md](WEBSITE-PLAN.md). This file is outside `web/`, so it isn't published.
 
 | Page | English | German |
 |---|---|---|
@@ -38,9 +38,12 @@ GitHub Pages serves `/privacy` straight from `privacy.html`, without a redirect.
    (`_github-pages-challenge-…`) at STRATO. This stops anyone else from using the domain on GitHub Pages.
 4. Repository Settings → Pages: **Custom domain** `wingspotted.app`.
 5. STRATO, DNS of `wingspotted.app` (take the values from GitHub's page "Managing a custom domain for your GitHub Pages site"):
+   - **Replace** STRATO's parking records (A `217.160.0.100`, AAAA `2001:8d8:100f:f000::200`). Don't keep them next to
+     GitHub's, or part of the visitors land on the parking page.
    - A records: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
    - AAAA records: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
-   - `www`: CNAME `markusseidel.github.io`
+   - If STRATO takes only one A and one AAAA value, use `185.199.108.153` and `2606:50c0:8000::153`. That works, with less redundancy.
+   - `www`: create the subdomain at STRATO first (like `send`), then set a CNAME to `markusseidel.github.io`.
    - Leave MX, the SPF TXT record, `send`, `resend._domainkey`, `_dmarc` and the STRATO DKIM records as they are.
 6. Repository Settings → Secrets and variables → Actions → Variables: **`SITE_LIVE` = `true`**.
 7. Actions → Website → **Run workflow** (or merge any change under `web/`).

@@ -5,7 +5,7 @@ name: Website
 #   Owner placeholders ([[OWNER: ...]]) only give a warning here.
 # - Publishing: only from main, only when the repository variable SITE_LIVE is "true", and only when no owner
 #   placeholder is left. Until then nothing is published, not even on the github.io address.
-# One-time setup: web/README.md.
+# One-time setup: docs/WEBSITE.md.
 on:
   push:
     branches: [main]
