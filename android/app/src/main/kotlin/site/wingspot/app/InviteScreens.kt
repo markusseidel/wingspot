@@ -64,10 +64,7 @@ fun InvitePage(app: WingspotApp, model: SocialViewModel, me: String) {
     }
     LazyColumn(Modifier.fillMaxWidth().testTag("invite"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
-                Text(stringResource(R.string.invite_title), style = MaterialTheme.typography.titleLarge)
-            }
+            PageHeader(stringResource(R.string.invite_title), model::back)
         }
         item {
             Text(stringResource(R.string.invite_your_code), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

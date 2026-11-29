@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -123,7 +124,11 @@ fun ProfileTab(
     // Pull to refresh: your profile and your level and badges. Signed out there is nothing to load, so it ends at once.
     Refreshable(onRefresh = { if (me != null) { val progressJob = badges.refresh(); loadMine(); progressJob?.join() } }, modifier = Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.tab_profile), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.tab_profile), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            // Signed out there is no Settings.
+            if (session != null) HeaderButton(R.drawable.ic_settings, stringResource(R.string.settings), { social.open(Route.Settings) }, Modifier.testTag("profile-gear"))
+        }
         if (session == null) {
             when {
                 state.sentTo != null -> CheckEmail(state.sentTo, model::useOtherEmail)
@@ -472,11 +477,37 @@ fun CollectionDetailPage(app: WingspotApp, kind: CollectionKind, key: String, lo
     }
 }
 
+/** An icon button of a header: 48 dp, with a spoken label. */
 @Composable
-fun PageHeader(title: String, onBack: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onBack) { Text("‹ " + stringResource(R.string.back)) }
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp))
+fun HeaderButton(
+    icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
+    tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
+) {
+    IconButton(onClick = onClick, modifier = modifier.size(48.dp)) { Icon(painterResource(icon), contentDescription = label, tint = tint) }
+}
+
+/** The three dots of a menu button. */
+@Composable
+fun MoreIcon() {
+    Icon(painterResource(R.drawable.ic_glyph_more), contentDescription = stringResource(R.string.more), tint = MaterialTheme.colorScheme.primary)
+}
+
+/** The top of a page: an arrow that goes back one screen, the title, and the page's own buttons on the right. */
+@Composable
+fun PageHeader(title: String, onBack: () -> Unit, actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        HeaderButton(R.drawable.ic_arrow_back, stringResource(R.string.back), onBack, Modifier.testTag("header-back"))
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
+        actions()
+    }
+}
+
+/** The top of a form or flow: an X that closes it, and the title. */
+@Composable
+fun CloseHeader(title: String, onClose: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        HeaderButton(R.drawable.ic_close, stringResource(R.string.close), onClose, Modifier.testTag("header-close"))
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
     }
 }
 

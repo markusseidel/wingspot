@@ -47,10 +47,7 @@ fun ComparePage(app: WingspotApp, model: SocialViewModel, id: String, name: Stri
     }
     LazyColumn(Modifier.fillMaxWidth().testTag("compare-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
-                Text(stringResource(R.string.compare_title), style = MaterialTheme.typography.titleLarge)
-            }
+            PageHeader(stringResource(R.string.compare_title), model::back)
         }
         val r = result
         when {

@@ -43,10 +43,7 @@ fun InboxPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMode
     // Pull to refresh, as on the iPhone: the activity and the requests to take over a friend's flight.
     val reload: suspend () -> Unit = { listOfNotNull(model.loadInbox(), model.loadCompanionRequests()).forEach { it.join() } }
     Column(Modifier.fillMaxWidth().testTag("inbox"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
-            Text(stringResource(R.string.activity_title), style = MaterialTheme.typography.titleLarge)
-            Box(Modifier.weight(1f))
+        PageHeader(stringResource(R.string.activity_title), model::back) {
             TextButton(onClick = model::markAllRead, enabled = model.inboxHasUnread, modifier = Modifier.testTag("mark-all-read")) { Text(stringResource(R.string.activity_mark_all_read)) }
         }
         when {

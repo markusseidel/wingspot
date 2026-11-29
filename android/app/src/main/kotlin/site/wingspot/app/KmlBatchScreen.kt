@@ -88,7 +88,7 @@ fun KmlBatchScreen(files: List<Uri>, state: CheckInState, reference: ReferenceSt
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("kml-batch")) {
-        Text(stringResource(R.string.kml_files_title), style = MaterialTheme.typography.titleLarge)
+        CloseHeader(stringResource(R.string.kml_files_title)) { model.closeKmlFiles(); model.close() }
         val done = added
         when {
             done != null -> {
@@ -140,7 +140,6 @@ fun KmlBatchScreen(files: List<Uri>, state: CheckInState, reference: ReferenceSt
                     },
                     enabled = selected.isNotEmpty(), modifier = Modifier.fillMaxWidth().testTag("kml-batch-add"),
                 ) { Text(stringResource(R.string.kml_batch_add, selected.size)) }
-                TextButton(onClick = { model.closeKmlFiles(); model.close() }) { Text(stringResource(R.string.cancel)) }
             }
         }
     }

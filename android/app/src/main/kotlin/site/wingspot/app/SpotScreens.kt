@@ -282,10 +282,7 @@ fun ReviewSpotsPage(app: WingspotApp, model: SocialViewModel) {
     // Pull to refresh, as on the iPhone.
     Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).testTag("review-spots"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
-            Text(stringResource(R.string.review_places), style = MaterialTheme.typography.titleLarge)
-        }
+        PageHeader(stringResource(R.string.review_places), model::back)
         val list = places
         when {
             list == null -> CircularProgressIndicator(Modifier.padding(16.dp))

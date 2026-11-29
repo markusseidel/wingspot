@@ -28,7 +28,15 @@ struct ProfileScreen: View {
                     ProfileDetailsView(profile: profile)
                 }
             }
-            .tabHeader("Profile")
+            .tabHeader("Profile") {
+                // A gear opens Settings, as well as the row further down. Signed out there is no Settings.
+                if case .signedIn(.some) = account.state {
+                    NavigationLink { SettingsView() } label: {
+                        Image(systemName: "gearshape").frame(width: 44, height: 44).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Settings")
+                }
+            }
             .navigationDestination(isPresented: $isSigningIn) {
                 EmailSignInView()
             }

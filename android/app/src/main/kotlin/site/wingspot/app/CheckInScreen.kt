@@ -88,6 +88,7 @@ fun CheckInScreen(state: CheckInState, reference: ReferenceState, model: CheckIn
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CloseHeader(stringResource(R.string.check_in), model::close)
         state.session?.takeIf { it.isActive(java.time.Instant.now()) }?.let { session ->
             Row(Modifier.fillMaxWidth().testTag("spot-session"), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -139,7 +140,7 @@ private fun SpottedForm(state: CheckInState, reference: ReferenceState, model: C
     SightingSpotField(airport?.id, inSession = session != null, spot = spot, onSpot = { spot = it })
     WhenField(whenChoice, { whenChoice = it }, photos, visitChoice)
     PhotoField(photos) { photos = it }
-    SaveBar(state, enabled = canSave, onSave = { model.save(registration, type, airport, photos, spot, whenChoice.moment()) }, onCancel = model::close)
+    SaveBar(state, enabled = canSave, onSave = { model.save(registration, type, airport, photos, spot, whenChoice.moment()) })
 }
 
 /**
@@ -203,7 +204,6 @@ private fun AirportForm(state: CheckInState, reference: ReferenceState, model: C
     SaveBar(
         state, enabled = airport != null,
         onSave = { model.saveAirport(airport!!, context, photos, tags.all(), spot, if (whenChoice.isNow) null else whenChoice.moment()) },
-        onCancel = model::close,
     )
 }
 
@@ -288,9 +288,14 @@ private fun FlownForm(state: CheckInState, reference: ReferenceState, model: Che
         }
     }
 
-    if (scanning) {
-        BoardingPassScanner(onPass = { scanning = false; handle(it) }, onClose = { scanning = false })
-        return
+    // Over the whole screen, so only the scanner's X shows. Back closes the scanner, and the form below stays as it is.
+    if (scanning) androidx.compose.ui.window.Dialog(
+        onDismissRequest = { scanning = false },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
+            BoardingPassScanner(onPass = { scanning = false; handle(it) }, onClose = { scanning = false })
+        }
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
@@ -384,7 +389,6 @@ private fun FlownForm(state: CheckInState, reference: ReferenceState, model: Che
                 returnTo = ReturnStart(destination!!, origin!!, day, cabin, tags.chosen), track = importedTrack,
             )
         },
-        onCancel = model::close,
     )
 
     if (pickDate) FlightDatePicker(day, onPick = { date = it.toString(); pickDate = false }, onDismiss = { pickDate = false })
@@ -448,7 +452,7 @@ fun FlownEditScreen(
     flight: LocalCheckIn, state: CheckInState, reference: ReferenceState, model: CheckInViewModel,
     existing: List<FeedPhoto> = emptyList(), onDeletePhoto: suspend (FeedPhoto) -> Boolean = { true },
 ) {
-    // Photos the check-in already has that were marked as removed: they are deleted when this screen is saved, and Cancel keeps them.
+    // Photos the check-in already has that were marked as removed: they are deleted when this screen is saved, and closing it keeps them.
     var removed by remember { mutableStateOf(emptySet<String>()) }
     var deleteFailed by remember { mutableStateOf(false) }
     val saveScope = rememberCoroutineScope()
@@ -468,7 +472,7 @@ fun FlownEditScreen(
     val tags = rememberTagChoice(flight.id)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.edit_flight), style = MaterialTheme.typography.titleLarge)
+        CloseHeader(stringResource(R.string.edit_flight), model::cancelEdit)
         Text(flight.title, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(stringResource(R.string.date_label))
@@ -498,7 +502,6 @@ fun FlownEditScreen(
                     if (!deleteFailed) model.saveEdit(flight.id, registration, type, keptType, flightNumber, cabin, seat, at, photos, tags.ifChanged())
                 }
             },
-            onCancel = model::cancelEdit,
         )
     }
 }
@@ -537,7 +540,7 @@ fun SimpleEditScreen(
         else -> if (checkIn.spotId == null) SpotChange.Keep else SpotChange.Clear
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(if (isVisit) R.string.edit_visit else R.string.edit_sighting), style = MaterialTheme.typography.titleLarge)
+        CloseHeader(stringResource(if (isVisit) R.string.edit_visit else R.string.edit_sighting), model::cancelEdit)
         Text(checkIn.title, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
         if (isVisit) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -571,7 +574,6 @@ fun SimpleEditScreen(
                     if (!deleteFailed) model.saveSimpleEdit(checkIn.id, registration, type?.icaoCode ?: keptType, if (isVisit) reason else null, photos, if (isVisit) tags.ifChanged() else null, spotChange, newMoment)
                 }
             },
-            onCancel = model::cancelEdit,
         )
     }
 }
@@ -766,10 +768,9 @@ private fun PhotoField(
 }
 
 @Composable
-private fun SaveBar(state: CheckInState, enabled: Boolean, onSave: () -> Unit, onCancel: () -> Unit) {
+private fun SaveBar(state: CheckInState, enabled: Boolean, onSave: () -> Unit) {
     if (state.saveFailed) Text(stringResource(R.string.error_unknown), color = MaterialTheme.colorScheme.error)
     Button(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth().testTag("save")) { Text(stringResource(R.string.save)) }
-    TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
 }
 
 /** A search box that offers a few matches; picking one fills it in. */
@@ -894,7 +895,7 @@ fun RecentCheckIns(items: List<LocalCheckIn>, onEdit: (UUID) -> Unit, onDelete: 
             var open by remember { mutableStateOf(false) }
             Box {
                 // A full-size touch target: small icon buttons are hard to hit.
-                IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp).testTag("more-${c.id}")) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp).testTag("more-${c.id}")) { MoreIcon() }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     if (c.kind == "flown") {
                         DropdownMenuItem(text = { Text(stringResource(R.string.edit_details)) }, onClick = { open = false; onEdit(c.id) })

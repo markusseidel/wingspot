@@ -80,8 +80,13 @@ struct CheckInSheet: View {
                 }
             }
             .toolbar {
+                // An X, not "Cancel": nothing is typed on this page, so closing loses nothing.
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    if #available(iOS 26, *) {
+                        Button(role: .close) { dismiss() }
+                    } else {
+                        Button("Close", systemImage: "xmark") { dismiss() }
+                    }
                 }
             }
         }
