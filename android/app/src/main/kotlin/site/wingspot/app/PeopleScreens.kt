@@ -95,11 +95,9 @@ fun PersonPage(app: WingspotApp, model: SocialViewModel, id: String, me: String)
     Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
-                Box(Modifier.weight(1f))
+            PageHeader("", model::back) {
                 if (person != null && id != me) Box {
-                    IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                    IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) { MoreIcon() }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.block)) }, onClick = { menu = false; confirmBlock = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.report)) }, onClick = { menu = false; reporting = true })

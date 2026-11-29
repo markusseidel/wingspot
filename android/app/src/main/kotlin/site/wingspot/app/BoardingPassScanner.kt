@@ -25,7 +25,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -73,11 +75,11 @@ fun BoardingPassScanner(onPass: (BoardingPass) -> Unit, onClose: () -> Unit) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it; asked = true }
     if (!allowed) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            HeaderButton(R.drawable.ic_close, stringResource(R.string.close), onClose, Modifier.align(Alignment.Start).testTag("scanner-close"))
             Text(stringResource(R.string.camera_needed), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.camera_why), style = MaterialTheme.typography.bodyMedium)
             if (asked) Text(stringResource(R.string.camera_denied), color = MaterialTheme.colorScheme.error)
             Button(onClick = { launcher.launch(Manifest.permission.CAMERA) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.allow_camera)) }
-            TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
         }
         return
     }
@@ -119,7 +121,13 @@ fun BoardingPassScanner(onPass: (BoardingPass) -> Unit, onClose: () -> Unit) {
         )
         Column(Modifier.align(Alignment.BottomCenter).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.scan_aim), color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = onClose) { Text(stringResource(R.string.cancel), color = androidx.compose.ui.graphics.Color.White) }
         }
+        // On a dark circle, so it shows on a bright camera picture too.
+        HeaderButton(
+            R.drawable.ic_close, stringResource(R.string.close), onClose,
+            Modifier.align(Alignment.TopStart).padding(8.dp)
+                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.5f), androidx.compose.foundation.shape.CircleShape).testTag("scanner-close"),
+            tint = androidx.compose.ui.graphics.Color.White,
+        )
     }
 }

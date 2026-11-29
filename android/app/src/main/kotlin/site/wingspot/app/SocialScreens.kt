@@ -140,6 +140,7 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.tab_feed), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp).weight(1f))
+                HeaderButton(R.drawable.ic_person_add, stringResource(R.string.find_people_button), { model.tab = Tab.EXPLORE }, Modifier.testTag("feed-header-find-people"))
                 Box {
                     IconButton(onClick = { model.open(Route.Inbox) }, modifier = Modifier.size(48.dp).testTag("open-inbox")) {
                         Icon(
@@ -159,7 +160,8 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
                 var menu by remember { mutableStateOf(false) }
                 Box {
                     TextButton(onClick = { menu = true }, modifier = Modifier.testTag("feed-sort")) {
-                        Text(stringResource(if (model.sort == FeedSort.CREATED) R.string.sort_checked_in else R.string.sort_flight_date) + " ▾")
+                        Text(stringResource(if (model.sort == FeedSort.CREATED) R.string.sort_checked_in else R.string.sort_flight_date))
+                        Icon(painterResource(R.drawable.ic_arrow_drop_down), contentDescription = null)
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.sort_checked_in)) }, onClick = { menu = false; model.chooseSort(FeedSort.CREATED) })
@@ -467,11 +469,9 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
     Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
-                Box(Modifier.weight(1f))
+            PageHeader("", model::back) {
                 if (shown != null) Box {
-                    IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp).testTag("page-more")) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                    IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp).testTag("page-more")) { MoreIcon() }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (shown.userId == me) {
                             if (localFlight) {
@@ -705,7 +705,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                             }
                         }
                         Box {
-                            IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp)) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                            IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp)) { MoreIcon() }
                             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                                 if (comment.userId == me || shown.userId == me) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = {
@@ -850,7 +850,7 @@ fun fullTime(iso: String, timeKnown: Boolean = true): String = try {
     ""
 }
 
-/** The photos of a check-in full screen, swiping between them. A tap on the close button leaves. */
+/** The photos of a check-in full screen, swiping between them. A tap on the X leaves. */
 @Composable
 private fun PhotoViewer(photos: List<FeedPhoto>, start: FeedPhoto, onClose: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
@@ -859,7 +859,7 @@ private fun PhotoViewer(photos: List<FeedPhoto>, start: FeedPhoto, onClose: () -
             androidx.compose.foundation.pager.HorizontalPager(pager) { page ->
                 RemoteImageFit(photos[page], Modifier.fillMaxSize())
             }
-            TextButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) { Text(stringResource(R.string.close), color = androidx.compose.ui.graphics.Color.White) }
+            HeaderButton(R.drawable.ic_close, stringResource(R.string.close), onClose, Modifier.align(Alignment.TopEnd).padding(8.dp), tint = androidx.compose.ui.graphics.Color.White)
         }
     }
 }

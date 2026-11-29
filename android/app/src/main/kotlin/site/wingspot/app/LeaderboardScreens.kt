@@ -52,10 +52,7 @@ fun LeaderboardPage(app: WingspotApp, model: SocialViewModel, me: String) {
     val format = NumberFormat.getIntegerInstance()
     LazyColumn(Modifier.fillMaxWidth().testTag("leaderboard"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
-                Text(stringResource(R.string.leaderboard_title), style = MaterialTheme.typography.titleLarge)
-            }
+            PageHeader(stringResource(R.string.leaderboard_title), model::back)
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
