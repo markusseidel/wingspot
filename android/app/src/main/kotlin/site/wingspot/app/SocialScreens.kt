@@ -134,7 +134,9 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
         onDispose { lifecycle.lifecycle.removeObserver(watcher) }
     }
     LaunchedEffect(me) { model.refreshUnread() }
-    LazyColumn(Modifier.fillMaxWidth().testTag("feed"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Pull to refresh, as on the iPhone: the announcements, the feed and the dot on the bell.
+    Refreshable(onRefresh = { listOfNotNull(announcements.refresh(), model.refresh()).forEach { it.join() }; model.refreshUnread() }, modifier = Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize().testTag("feed"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.tab_feed), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp).weight(1f))
@@ -173,10 +175,9 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
             FeedCard(item, me, state.photos[item.id].orEmpty(), onOpen = { model.open(item) }, onSalute = { model.toggleSalute(item.id) }, onPerson = { model.openPerson(item.userId) }, tags = state.tags[item.id].orEmpty(), badges = state.badges[item.id].orEmpty(), onEdit = checkIn?.let { vm -> { id -> vm.edit(id) } }, onRemoved = { model.remove(it) })
             if (item.id == state.items.lastOrNull()?.id) LaunchedEffect(item.id) { model.loadMore() }
         }
-        item {
-            if (state.isLoading) CircularProgressIndicator(Modifier.padding(16.dp))
-            else TextButton(onClick = { announcements.refresh(); model.refresh() }) { Text(stringResource(R.string.refresh)) }
-        }
+        // The first load and older pages show a spinner here; a pull shows its own at the top.
+        if (state.isLoadingMore || (state.isLoading && !state.hasLoaded)) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
+    }
     }
 }
 
@@ -421,7 +422,8 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
     val fromList = feed.items.firstOrNull { it.id == id } ?: model.opened[id]
     val shown = (loaded ?: fromList)?.let { l -> fromList?.let { l.copy(salutes = it.salutes, comments = it.comments, saluted = it.saluted) } ?: l }
 
-    LaunchedEffect(id) {
+    // Loads the check-in, its photos, tags and comments. Again on a pull to refresh.
+    suspend fun load() {
         try {
             loaded = app.social.checkIn(id)
             gone = loaded == null && fromList == null
@@ -432,11 +434,13 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
             comments = app.social.comments(id)
             model.setCommentCount(id, comments.size)
             extras = runCatching { app.social.commentExtras(id) }.getOrDefault(extras)
+            commentsFailed = false
         } catch (e: ApiException) {
             commentsFailed = true
         }
         localFlight = runCatching { app.checkIns.find(UUID.fromString(id)) != null }.getOrDefault(false)
     }
+    LaunchedEffect(id) { load() }
 
     // A photo added in the edit screen is shown at once, with a spinner, and swapped for the uploaded one when it is there.
     LaunchedEffect(id) {
@@ -454,7 +458,9 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
     }
 
     if (pickVisibility) VisibilityDialog(app, id, onClose = { pickVisibility = false })
-    LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Pull to refresh, as on the iPhone: the check-in, its photos, tags and comments.
+    Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
@@ -763,6 +769,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                 }
             }
         }
+    }
     }
 
     if (confirmLeave) {

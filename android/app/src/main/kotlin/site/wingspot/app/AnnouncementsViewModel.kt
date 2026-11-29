@@ -31,6 +31,7 @@ import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import site.wingspot.core.Announcement
 import site.wingspot.core.AnnouncementsApi
@@ -47,7 +48,7 @@ class AnnouncementsViewModel(private val api: AnnouncementsApi, private val pref
     val visible: StateFlow<List<Announcement>> = mutable.asStateFlow()
 
     /** Asks the server. A failed request leaves what is shown as it is. */
-    fun refresh() {
+    fun refresh(): Job =
         viewModelScope.launch {
             try {
                 all = api.fetch()
@@ -60,7 +61,6 @@ class AnnouncementsViewModel(private val api: AnnouncementsApi, private val pref
                 // Offline or an old server: keep the last list.
             }
         }
-    }
 
     fun dismiss(id: String) {
         prefs.dismissedAnnouncements = prefs.dismissedAnnouncements + id

@@ -94,6 +94,13 @@ public final class AccountStore {
         await start()
     }
 
+    /// Loads the profile again for pull to refresh. Unlike `reloadProfile`, the profile on screen stays until the new
+    /// one is there, and offline it simply stays.
+    public func refreshProfile() async {
+        guard let userID else { return }
+        await loadProfile(id: userID)
+    }
+
     public func sendSignInLink(email: String, language: String?) async throws {
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard EmailAddress.isPlausible(email) else { throw AccountError.invalidEmail }

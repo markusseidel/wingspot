@@ -1,9 +1,11 @@
 package site.wingspot.app
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
@@ -263,7 +265,8 @@ fun ReviewSpotsPage(app: WingspotApp, model: SocialViewModel) {
     var message by remember { mutableStateOf<Int?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-    LaunchedEffect(Unit) { places = try { app.social.pendingSpots() } catch (e: ApiException) { emptyList() } }
+    suspend fun load() { places = try { app.social.pendingSpots() } catch (e: ApiException) { places ?: emptyList() } }
+    LaunchedEffect(Unit) { load() }
 
     fun decide(place: SocialApi.PendingSpot, approve: Boolean, text: String?) {
         scope.launch {
@@ -276,7 +279,9 @@ fun ReviewSpotsPage(app: WingspotApp, model: SocialViewModel) {
         }
     }
 
-    Column(Modifier.fillMaxWidth().testTag("review-spots"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Pull to refresh, as on the iPhone.
+    Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).testTag("review-spots"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
             Text(stringResource(R.string.review_places), style = MaterialTheme.typography.titleLarge)
@@ -306,6 +311,7 @@ fun ReviewSpotsPage(app: WingspotApp, model: SocialViewModel) {
                 }
             }
         }
+    }
     }
     rejecting?.let { place ->
         androidx.compose.material3.AlertDialog(

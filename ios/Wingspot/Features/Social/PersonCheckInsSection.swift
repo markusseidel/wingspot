@@ -1,13 +1,12 @@
 import Account
 import SwiftUI
 
-/// The check-ins of one person that you may see, on their page.
+/// The check-ins of one person that you may see, on their page. The page owns [store], so a pull to refresh can wait for it.
 struct PersonCheckInsSection: View {
     let person: Person
+    let store: FeedStore?
 
     @Environment(AccountStore.self) private var account
-    @Environment(FeedStore.self) private var feed
-    @State private var store: FeedStore?
 
     /// Why nothing is shown. Most check-ins are shared with friends only, and friends follow each other.
     private var emptyMessage: LocalizedStringKey {
@@ -41,11 +40,6 @@ struct PersonCheckInsSection: View {
             }
         } header: {
             Text("Check-ins")
-        }
-        .task(id: person.id) {
-            let created = feed.personStore(for: person.id)
-            store = created
-            await created.refresh()
         }
     }
 }

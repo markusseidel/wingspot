@@ -1,6 +1,19 @@
 package site.wingspot.app
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -147,4 +160,29 @@ fun EmptyState(icon: Int, title: String, text: String, modifier: Modifier = Modi
         Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (action != null) Column(Modifier.padding(top = 12.dp)) { action() }
     }
+}
+
+/**
+ * Pull to refresh, the Android side of `.refreshable` on the iPhone (docs/UX-RULES-AUDIT.md step F). [content] must
+ * scroll (a LazyColumn or a Column with verticalScroll) and should fill the box, so a short list can still be pulled.
+ * [onRefresh] does the loading; the spinner stays until it returns. Screen readers get a "Refresh" action instead,
+ * because a pull can't be done with TalkBack.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Refreshable(onRefresh: suspend () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val scope = rememberCoroutineScope()
+    var refreshing by remember { mutableStateOf(false) }
+    val start: () -> Unit = {
+        if (!refreshing) scope.launch {
+            refreshing = true
+            try { onRefresh() } finally { refreshing = false }
+        }
+    }
+    val label = stringResource(R.string.refresh)
+    PullToRefreshBox(
+        isRefreshing = refreshing, onRefresh = start,
+        modifier = modifier.semantics { customActions = listOf(CustomAccessibilityAction(label) { start(); true }) },
+        content = content,
+    )
 }

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import site.wingspot.core.ApiException
 import site.wingspot.core.Celebration
@@ -36,9 +37,9 @@ class BadgesViewModel(private val api: SocialApi, private val prefs: Prefs) : Vi
         if (userId != null) refresh()
     }
 
-    fun refresh() {
-        val me = user ?: return
-        viewModelScope.launch {
+    fun refresh(): Job? {
+        val me = user ?: return null
+        return viewModelScope.launch {
             try {
                 val text = api.progressJson()
                 if (me != user) return@launch
