@@ -1,5 +1,6 @@
 import Account
 import SwiftUI
+import UIKit
 
 /// Requests a sign-in link. Opening the link in the email finishes sign-in, see `AccountStore.handle`.
 struct EmailSignInView: View {
@@ -9,6 +10,7 @@ struct EmailSignInView: View {
     @State private var isSending = false
     @State private var error: LocalizedStringResource?
     @FocusState private var isFocused: Bool
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         Group {
@@ -66,9 +68,27 @@ struct EmailSignInView: View {
         } description: {
             Text("We sent a link to \(address). Open it on this iPhone to sign in.")
         } actions: {
+            openMailButton
             Button("Use a different email") {
                 sentTo = nil
             }
+        }
+    }
+
+    /// Opens the mail app, so nobody has to leave the app to find the link. One installed app opens straight away; with
+    /// several the person picks one. Hidden when none of the known apps is installed.
+    @ViewBuilder private var openMailButton: some View {
+        let apps = MailApp.installed
+        if apps.count == 1, let app = apps.first {
+            Button("Open mail app") { openURL(app.url) }
+                .buttonStyle(.borderedProminent)
+        } else if apps.count > 1 {
+            Menu("Open mail app") {
+                ForEach(apps) { app in
+                    Button { openURL(app.url) } label: { Text(verbatim: app.name) }
+                }
+            }
+            .buttonStyle(.borderedProminent)
         }
     }
 
@@ -87,5 +107,26 @@ struct EmailSignInView: View {
                 self.error = error.accountMessage
             }
         }
+    }
+}
+
+/// The mail apps the "Open mail app" button knows, each with the link that opens it. They cover most iPhones. Every
+/// scheme is listed under `LSApplicationQueriesSchemes` in Info.plist, so the app may ask whether it is installed.
+struct MailApp: Identifiable {
+    let name: String
+    let url: URL
+    var id: String { name }
+
+    static let known: [MailApp] = [
+        MailApp(name: "Mail", url: URL(string: "message://")!),
+        MailApp(name: "Gmail", url: URL(string: "googlegmail://")!),
+        MailApp(name: "Outlook", url: URL(string: "ms-outlook://")!),
+        MailApp(name: "Yahoo Mail", url: URL(string: "ymail://")!),
+        MailApp(name: "Spark", url: URL(string: "readdle-spark://")!),
+        MailApp(name: "Proton Mail", url: URL(string: "protonmail://")!),
+    ]
+
+    @MainActor static var installed: [MailApp] {
+        known.filter { UIApplication.shared.canOpenURL($0.url) }
     }
 }

@@ -8,6 +8,7 @@
     <string name="check_email_title">Prüfe dein E-Mail-Postfach</string>
     <string name="check_email_body">Wir haben einen Link an %1$s geschickt. Öffne ihn auf diesem Handy, um dich anzumelden.</string>
     <string name="use_other_email">Andere E-Mail-Adresse verwenden</string>
+    <string name="open_mail_app">Mail-App öffnen</string>
     <string name="signed_in_as">Angemeldet als %1$s</string>
     <string name="sign_out">Abmelden</string>
     <string name="error_invalid_email">Bitte gib eine gültige E-Mail-Adresse ein.</string>
