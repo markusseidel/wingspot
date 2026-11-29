@@ -75,7 +75,8 @@ fun PersonPage(app: WingspotApp, model: SocialViewModel, id: String, me: String)
     // The person, whether you follow each other, their check-ins, and their level and earned badges where their privacy
     // allows (a failure there just leaves the card out). Again on a pull to refresh.
     suspend fun load() = kotlinx.coroutines.coroutineScope {
-        launch { progress = runCatching { app.social.personProgress(id) }.getOrNull() }
+        // A failed request keeps the card that is shown, as on the iPhone.
+        launch { runCatching { app.social.personProgress(id) }.onSuccess { progress = it } }
         try {
             person = app.social.person(id)
             notFound = person == null
