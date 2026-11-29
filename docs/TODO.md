@@ -30,6 +30,8 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 - [x] Add a KML route to a flight that is already saved (request from #236): "Add a route from a KML file" on the flight's page, both apps
 - [x] "Open mail app" button on the check-your-email screen after a sign-in link was sent
 - [ ] New badge ideas (details in `backend/private`, never in the repo)
+- [ ] Your year in review: full-screen cards and a share picture, December and January ([YEAR-IN-REVIEW-PLAN.md](YEAR-IN-REVIEW-PLAN.md); the decisions in section 15 are open)
+- [ ] Android: check-ins on the phone don't record their account, unlike iOS. Confirm with two accounts, then fix ([YEAR-IN-REVIEW-PLAN.md](YEAR-IN-REVIEW-PLAN.md) 4.4)
 
 ### Rename leftovers ([RENAME-WINGSPOTTED-PLAN.md](RENAME-WINGSPOTTED-PLAN.md))
 
