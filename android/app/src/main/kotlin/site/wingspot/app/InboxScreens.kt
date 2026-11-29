@@ -57,8 +57,7 @@ fun InboxPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMode
             }
             model.inbox.isEmpty() && model.companionRequests.isEmpty() -> Refreshable(reload, Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.activity_empty_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.activity_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    EmptyState(R.drawable.ic_bell, stringResource(R.string.activity_empty_title), stringResource(R.string.activity_empty))
                 }
             }
             else -> Refreshable(reload, Modifier.fillMaxSize()) { LazyColumn(Modifier.fillMaxSize()) {

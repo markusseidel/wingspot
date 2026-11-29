@@ -158,7 +158,7 @@ fun EmptyState(icon: Int, title: String, text: String, modifier: Modifier = Modi
         Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(56.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        if (action != null) Column(Modifier.padding(top = 12.dp)) { action() }
+        if (action != null) Column(Modifier.padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { action() }
     }
 }
 

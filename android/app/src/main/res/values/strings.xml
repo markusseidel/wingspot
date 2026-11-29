@@ -108,7 +108,9 @@
     <string name="tab_people">People</string>
     <string name="tab_account">Account</string>
     <string name="feed_failed">Couldn\'t load the feed. Please check your connection.</string>
-    <string name="feed_empty">Nothing here yet. Follow people to see what they check in.</string>
+    <string name="feed_empty_title">Your feed is empty</string>
+    <string name="find_people_button">Find people</string>
+    <string name="feed_empty">Check-ins from you and the people you follow appear here. Your check-ins show once they are uploaded and shared.</string>
     <string name="refresh">Refresh</string>
     <string name="dismiss">Dismiss</string>
     <string name="you">You</string>
@@ -182,10 +184,10 @@
     <string name="sharing_saved_n">Saved. %1$d existing check-ins changed.</string>
     <string name="blocked_title">Blocked people</string>
     <string name="unblock">Unblock</string>
-    <string name="sign_in_for_social">Sign in to see the feed and find people.</string>
+    <string name="sign_in_for_social">Sign in to see check-ins from people you follow.</string>
     <string name="tab_badges">Badges</string>
     <string name="tab_profile">Profile</string>
-    <string name="badges_sign_in">Sign in from the Profile tab, and your check-ins will earn badges.</string>
+    <string name="badges_sign_in">Sign in, and your check-ins will earn badges.</string>
     <string name="badges_failed">Couldn\'t load your badges. Check your connection and try again.</string>
     <string name="loading">Loading…</string>
     <string name="badges_earned">%1$d of %2$d badges earned</string>
@@ -409,7 +411,7 @@
     <string name="sort_checked_in">Check-in date</string>
     <string name="sort_flight_date">Flight date</string>
     <string name="empty_feed_title">Your feed</string>
-    <string name="empty_badges_title">Collect badges</string>
+    <string name="empty_badges_title">Earn badges</string>
     <string name="empty_profile_title">Your profile</string>
     <string name="with_label">With</string>
     <string name="optional">Optional</string>

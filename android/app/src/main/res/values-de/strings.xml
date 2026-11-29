@@ -108,7 +108,9 @@
     <string name="tab_people">Leute</string>
     <string name="tab_account">Konto</string>
     <string name="feed_failed">Der Feed konnte nicht geladen werden. Bitte prüfe deine Verbindung.</string>
-    <string name="feed_empty">Hier ist noch nichts. Folge Leuten, um zu sehen, was sie einchecken.</string>
+    <string name="feed_empty_title">Dein Feed ist leer</string>
+    <string name="find_people_button">Leute finden</string>
+    <string name="feed_empty">Hier erscheinen Check-ins von dir und von Leuten, denen du folgst. Deine Check-ins erscheinen, sobald sie hochgeladen und freigegeben sind.</string>
     <string name="refresh">Aktualisieren</string>
     <string name="dismiss">Schließen</string>
     <string name="you">Du</string>
@@ -182,10 +184,10 @@
     <string name="sharing_saved_n">Gespeichert. %1$d bisherige Check-ins geändert.</string>
     <string name="blocked_title">Blockierte Personen</string>
     <string name="unblock">Entblocken</string>
-    <string name="sign_in_for_social">Melde dich an, um den Feed zu sehen und Leute zu finden.</string>
+    <string name="sign_in_for_social">Melde dich an, um Check-ins von Leuten zu sehen, denen du folgst.</string>
     <string name="tab_badges">Badges</string>
     <string name="tab_profile">Profil</string>
-    <string name="badges_sign_in">Melde dich im Tab „Profil“ an, dann sammeln deine Check-ins Abzeichen.</string>
+    <string name="badges_sign_in">Melde dich an, dann sammeln deine Check-ins Badges.</string>
     <string name="badges_failed">Deine Abzeichen konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="loading">Lädt…</string>
     <string name="badges_earned">%1$d von %2$d Abzeichen erreicht</string>

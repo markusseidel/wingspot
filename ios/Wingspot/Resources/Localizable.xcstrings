@@ -5308,12 +5308,12 @@
         }
       }
     },
-    "Sign in from the Profile tab to see check-ins from people you follow." : {
+    "Sign in to see check-ins from people you follow." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melde dich im Tab Profil an, um Check-ins von Leuten zu sehen, denen du folgst."
+            "value" : "Melde dich an, um Check-ins von Leuten zu sehen, denen du folgst."
           }
         }
       }
@@ -5328,12 +5328,12 @@
         }
       }
     },
-    "Sign in from the Profile tab, and your check-ins will earn badges." : {
+    "Sign in, and your check-ins will earn badges." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melde dich im Tab „Profil“ an, dann sammeln deine Check-ins Badges."
+            "value" : "Melde dich an, dann sammeln deine Check-ins Badges."
           }
         }
       }

@@ -6,6 +6,7 @@ import WingspotCore
 
 /// The Feed tab: your check-ins and those of the people you follow, newest first.
 struct FeedScreen: View {
+    @Environment(\.openProfileTab) private var openProfileTab
     @Environment(AccountStore.self) private var account
     @Environment(FeedStore.self) private var feed
     @Environment(BadgeStore.self) private var badges
@@ -140,7 +141,10 @@ struct FeedScreen: View {
                 ContentUnavailableView {
                     Label("Your feed", systemImage: "list.bullet.rectangle")
                 } description: {
-                    Text("Sign in from the Profile tab to see check-ins from people you follow.")
+                    Text("Sign in to see check-ins from people you follow.")
+                } actions: {
+                    Button("Sign in") { openProfileTab() }
+                        .buttonStyle(.borderedProminent)
                 }
             } else if !terms.hasAccepted {
                 TermsScreen { terms.accept() }

@@ -170,7 +170,12 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
         }
         item { AnnouncementCards(announcements) }
         if (state.failed) item { Text(stringResource(R.string.feed_failed), color = MaterialTheme.colorScheme.error) }
-        if (state.hasLoaded && state.items.isEmpty() && !state.failed) item { Text(stringResource(R.string.feed_empty)) }
+        if (state.hasLoaded && state.items.isEmpty() && !state.failed) item {
+            // As on the iPhone: what shows up here, and the way to find people. Explore's search finds them.
+            EmptyState(R.drawable.ic_tab_feed, stringResource(R.string.feed_empty_title), stringResource(R.string.feed_empty)) {
+                Button(onClick = { model.tab = Tab.EXPLORE }, modifier = Modifier.testTag("feed-find-people")) { Text(stringResource(R.string.find_people_button)) }
+            }
+        }
         items(state.items, key = { it.id }) { item ->
             FeedCard(item, me, state.photos[item.id].orEmpty(), onOpen = { model.open(item) }, onSalute = { model.toggleSalute(item.id) }, onPerson = { model.openPerson(item.userId) }, tags = state.tags[item.id].orEmpty(), badges = state.badges[item.id].orEmpty(), onEdit = checkIn?.let { vm -> { id -> vm.edit(id) } }, onRemoved = { model.remove(it) })
             if (item.id == state.items.lastOrNull()?.id) LaunchedEffect(item.id) { model.loadMore() }

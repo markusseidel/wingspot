@@ -5,6 +5,7 @@ import WingspotCore
 
 /// The Badges tab: level and XP on top, then every badge with its progress.
 struct BadgesScreen: View {
+    @Environment(\.openProfileTab) private var openProfileTab
     @Environment(AccountStore.self) private var account
     @Environment(BadgeStore.self) private var badges
     @State private var filter = BadgeFilter.all
@@ -20,7 +21,10 @@ struct BadgesScreen: View {
                     ContentUnavailableView {
                         Label("Earn badges", systemImage: "rosette")
                     } description: {
-                        Text("Sign in from the Profile tab, and your check-ins will earn badges.")
+                        Text("Sign in, and your check-ins will earn badges.")
+                    } actions: {
+                        Button("Sign in") { openProfileTab() }
+                            .buttonStyle(.borderedProminent)
                     }
                 } else if let progress = badges.progress {
                     list(progress)
