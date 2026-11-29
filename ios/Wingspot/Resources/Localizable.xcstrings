@@ -4125,6 +4125,16 @@
         }
       }
     },
+    "Open mail app" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail-App öffnen"
+          }
+        }
+      }
+    },
     "Open system settings" : {
       "localizations" : {
         "de" : {

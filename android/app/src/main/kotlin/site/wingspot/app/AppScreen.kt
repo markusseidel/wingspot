@@ -284,9 +284,31 @@ internal fun SignInForm(isWorking: Boolean, onSend: (String) -> Unit, onPassword
 
 @Composable
 internal fun CheckEmail(address: String, onOther: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val mailApp = remember { mailAppIntent(context) }
     Text(stringResource(R.string.check_email_title), style = MaterialTheme.typography.titleLarge)
     Text(stringResource(R.string.check_email_body, address))
+    // Opens the mail app, so nobody has to leave the app to find the link. Hidden when the phone has none.
+    if (mailApp != null) Button(onClick = { runCatching { context.startActivity(mailApp) } }, modifier = Modifier.fillMaxWidth().testTag("open-mail")) {
+        Text(stringResource(R.string.open_mail_app))
+    }
     TextButton(onClick = onOther) { Text(stringResource(R.string.use_other_email)) }
+}
+
+/**
+ * The phone's email app: the one Android names as the email app (Gmail, Outlook, Samsung Email and most others), and if
+ * none does, the first app that handles email links. Android shows a choice when several apps qualify. Null without one.
+ */
+private fun mailAppIntent(context: android.content.Context): android.content.Intent? {
+    val packages = context.packageManager
+    val emailApp = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_APP_EMAIL)
+    if (packages.queryIntentActivities(emailApp, 0).isNotEmpty()) {
+        return android.content.Intent.makeMainSelectorActivity(android.content.Intent.ACTION_MAIN, android.content.Intent.CATEGORY_APP_EMAIL)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    val handler = packages.queryIntentActivities(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:")), 0)
+        .firstOrNull() ?: return null
+    return packages.getLaunchIntentForPackage(handler.activityInfo.packageName)?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
 }
 
 /** Airports and aircraft types, searched on the phone. The data is downloaded once and then works offline. */

@@ -27,6 +27,7 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 - [ ] #184: share a flight or check-in, and the link opens it (best with https links once the website is live)
 - [ ] #310: backup and restore is in the test builds; close the issue once the reporter confirms
 - [ ] Add a KML route to a flight that is already saved (request from #236)
+- [x] "Open mail app" button on the check-your-email screen after a sign-in link was sent
 - [ ] New badge ideas (details in `backend/private`, never in the repo)
 
 ### Rename leftovers ([RENAME-WINGSPOTTED-PLAN.md](RENAME-WINGSPOTTED-PLAN.md))
