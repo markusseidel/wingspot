@@ -136,7 +136,7 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
     LaunchedEffect(me) { model.refreshUnread() }
     // Pull to refresh, as on the iPhone: the announcements, the feed and the dot on the bell.
     Refreshable(onRefresh = { listOfNotNull(announcements.refresh(), model.refresh()).forEach { it.join() }; model.refreshUnread() }, modifier = Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().testTag("feed"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("feed"), state = model.feedList, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.tab_feed), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp).weight(1f))

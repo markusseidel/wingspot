@@ -18,7 +18,7 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 - [ ] Pull to refresh still missing: Explore ("Busy this week") on both apps, and alert rules on Android (part of Settings)
 - [x] G. Empty states with a next step and a button: signed-out Feed and Badges (iOS), empty Feed with "Find people" (Android), empty check-in history, empty Activity (Android look). An empty badge filter stays a plain line on both.
 - [x] H. Android back arrow and close X instead of text, and real icons for "⋮" and "▾"; gear for Settings on both apps; "Find people" in the Android Feed header; an X on the iPhone's check-in type picker ("Cancel" stays where it throws away input)
-- [ ] I. Tapping the active tab scrolls to the top (check iOS in the Simulator first)
+- [x] I. Tapping the active tab scrolls to the top (#411). From another tab, the first tap only shows the tab where it was left. iOS did not scroll by itself; it already went back from an open page.
 - [ ] J. Primary buttons (Check in, Save) pinned to the bottom of the screen
 - [ ] K. Undo after deleting (outbox holds the delete back for a few seconds)
 - [ ] L. Apple sign-in on Android and Google sign-in on iOS (console setup, owner's yes)

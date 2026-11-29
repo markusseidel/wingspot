@@ -123,7 +123,7 @@ fun ProfileTab(
 
     // Pull to refresh: your profile and your level and badges. Signed out there is nothing to load, so it ends at once.
     Refreshable(onRefresh = { if (me != null) { val progressJob = badges.refresh(); loadMine(); progressJob?.join() } }, modifier = Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(social.profileScroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tab_profile), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             // Signed out there is no Settings.
