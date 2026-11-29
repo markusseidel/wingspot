@@ -54,8 +54,10 @@ struct FeedScreen: View {
                     NavigationLink { PeopleView() } label: { headerIcon("person.badge.plus") }
                         .accessibilityLabel("Find people")
                     NavigationLink { InboxView() } label: {
+                        // The unread dot in the app's orange, not red: red is kept for errors and deleting
+                        // (docs/UX-RULES-AUDIT.md rule 13). The symbol leaves a gap around the dot, so it stays visible.
                         headerIcon(inbox.unread > 0 ? "bell.badge.fill" : "bell")
-                            .symbolRenderingMode(inbox.unread > 0 ? .multicolor : .monochrome)
+                            .symbolRenderingMode(.monochrome)
                     }
                     .accessibilityLabel(inbox.unread > 0 ? Text("Activity, \(inbox.unread) new") : Text("Activity"))
                 }

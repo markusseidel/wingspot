@@ -146,7 +146,13 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    if (model.unread > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(10.dp).background(MaterialTheme.colorScheme.error, CircleShape).testTag("inbox-dot"))
+                    // The unread dot in the app's orange, not red: red is kept for errors and deleting (docs/UX-RULES-AUDIT.md
+                    // rule 13). A ring in the background colour keeps it apart from the orange bell, like the gap on iOS.
+                    if (model.unread > 0) Box(
+                        Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 9.dp).size(12.dp)
+                            .background(MaterialTheme.colorScheme.background, CircleShape).padding(2.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape).testTag("inbox-dot"),
+                    )
                 }
                 var menu by remember { mutableStateOf(false) }
                 Box {

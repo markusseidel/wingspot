@@ -12,7 +12,7 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 - [x] B. Android asks for notifications after the first follow, salute or comment, with a reason, like iOS
 - [x] C. Haptics: Android gets them; iOS adds them for salute and follow
 - [x] D. Route map arrival marker not red
-- [ ] Owner: red or orange dot on the bell?
+- [x] The unread dot on the bell is orange (owner's choice), with a gap or ring around it
 - [ ] E. Android's middle tab opens the check-in form directly; recent check-ins move to a history page in Profile
 - [ ] F. Pull to refresh (all Android lists; Profile, person, collections and history on iOS)
 - [ ] G. Empty states with a next step and a button
