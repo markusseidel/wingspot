@@ -818,6 +818,9 @@ private fun <T> Picker(
 
 @Composable
 private fun ResultView(result: SavedResult, onReturn: (() -> Unit)?, onAnother: () -> Unit, onDone: () -> Unit) {
+    // A short buzz when the check-in is saved, as on the iPhone.
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    androidx.compose.runtime.LaunchedEffect(result) { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(result.title, style = MaterialTheme.typography.displaySmall, fontFamily = FontFamily.Monospace)
         when (result.kind) {

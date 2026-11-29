@@ -302,6 +302,23 @@ class SocialApiTests {
         server.enqueue(ok("3"))
         assertEquals(3, api.setSharing(SharingChoice.EVERYONE, true))
     }
+
+    @Test
+    fun aFollowASaluteAndACommentAreSocialActionsButTakingThemBackIsNot() = withApi { server, api, _ ->
+        var actions = 0
+        api.onSocialAction = { actions++ }
+        server.enqueue(ok("", 201)); api.follow(OTHER, ME)
+        server.enqueue(ok("""{"code":"23505","message":"duplicate"}""", 409)); api.follow(OTHER, ME)
+        server.enqueue(ok("", 201)); api.setSalute(true, CHECKIN, ME)
+        server.enqueue(ok("""[{"id":"c1","user_id":"$ME","body":"Nice","created_at":"2026-11-01T12:00:00+00:00"}]""", 201)); api.addComment("Nice", CHECKIN, ME)
+        server.enqueue(ok("""[{"id":"$OTHER","username":"anna","display_name":null}]""")); api.followByCode("ABCD2345")
+        assertEquals(5, actions, "follow (also when already following), salute, comment and follow by code")
+        server.enqueue(ok("[]")); api.followByCode("UNKNOWN1")
+        server.enqueue(ok("", 204)); api.setSalute(false, CHECKIN, ME)
+        server.enqueue(ok("", 204)); api.unfollow(OTHER, ME)
+        server.enqueue(ok("null")); api.setCommentSalute("c1", true)
+        assertEquals(5, actions, "an unknown code, taking a salute back, unfollowing and saluting a comment don't count")
+    }
 }
 
 class UsernameTests {

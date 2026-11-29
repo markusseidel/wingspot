@@ -8,10 +8,11 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 
 ### UX fixes ([UX-RULES-AUDIT.md](UX-RULES-AUDIT.md))
 
-- [ ] A. Tap targets: 44 pt on iOS (Feed header icons, announcement close, salute and comment), 48 dp on Android
-- [ ] B. Android asks for notifications after the first follow, salute or comment, with a reason, like iOS
-- [ ] C. Haptics: Android gets them; iOS adds them for salute and follow
-- [ ] D. Route map arrival marker not red (owner: red or orange dot on the bell?)
+- [x] A. Tap targets: 44 pt on iOS (Feed header icons, announcement close, salute and comment), 48 dp on Android
+- [x] B. Android asks for notifications after the first follow, salute or comment, with a reason, like iOS
+- [x] C. Haptics: Android gets them; iOS adds them for salute and follow
+- [x] D. Route map arrival marker not red
+- [ ] Owner: red or orange dot on the bell?
 - [ ] E. Android's middle tab opens the check-in form directly; recent check-ins move to a history page in Profile
 - [ ] F. Pull to refresh (all Android lists; Profile, person, collections and history on iOS)
 - [ ] G. Empty states with a next step and a button

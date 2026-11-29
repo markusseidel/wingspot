@@ -19,6 +19,7 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import site.wingspot.core.ApiException
@@ -30,6 +31,19 @@ object Push {
 
     /** False in a build made without google-services.json: there is nothing to register with. */
     fun isAvailable(context: Context): Boolean = FirebaseApp.getApps(context).isNotEmpty()
+
+    /** True while the app offers notifications, after the first follow, salute or comment ([socialActionHappened]). */
+    val isAsking = MutableStateFlow(false)
+
+    /**
+     * Called after a follow, a salute or a comment: a good moment to offer notifications, once, as on the iPhone. Only when
+     * the phone doesn't allow them yet (Android 13 and newer) and the app never asked before. Safe from any thread.
+     */
+    fun socialActionHappened(app: WingspotApp) {
+        if (!isAvailable(app) || isAllowed(app) || app.prefs.askedForNotifications) return
+        app.prefs.askedForNotifications = true
+        isAsking.value = true
+    }
 
     /** True when the phone lets the app show notifications (always on Android 12 and older). */
     fun isAllowed(context: Context): Boolean =

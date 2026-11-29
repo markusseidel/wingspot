@@ -110,9 +110,10 @@ struct FeedScreen: View {
         .onChange(of: scenePhase) { if scenePhase == .active, account.userID != nil { Task { await inbox.refreshCount() } } }
     }
 
-    /// The three icons at the top right share one size, so the gaps between them are even.
+    /// The three icons at the top right share one size, so the gaps between them are even. 44 pt is the smallest
+    /// comfortable tap target.
     private func headerIcon(_ name: String) -> some View {
-        Image(systemName: name).frame(width: 32, height: 32).contentShape(Rectangle())
+        Image(systemName: name).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
     @ViewBuilder private var content: some View {
@@ -229,6 +230,8 @@ struct FeedScreen: View {
 
 struct FeedCard: View {
     @AppStorage(DistanceUnit.storageKey) private var unit = DistanceUnit.kilometres
+    /// Counts taps on salute, for the haptic. Not the salute state itself, which also changes on a refresh or a rollback.
+    @State private var saluteTaps = 0
     let item: FeedItem
     let isOwn: Bool
     let photos: [FeedPhoto]
@@ -323,12 +326,21 @@ struct FeedCard: View {
                 photoCarousel
             }
             HStack(spacing: 20) {
-                Button(action: onSalute) {
+                // At least 44 pt high, so a near miss doesn't open the check-in instead.
+                Button {
+                    saluteTaps += 1
+                    onSalute()
+                } label: {
                     Label("\(item.salutes)", systemImage: item.saluted ? "hands.clap.fill" : "hands.clap")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .sensoryFeedback(.selection, trigger: saluteTaps)
                 .accessibilityLabel(item.saluted ? "Remove your salute. Salutes: \(item.salutes)" : "Salute. Salutes: \(item.salutes)")
                 Button(action: onOpen) {
                     Label("\(item.comments)", systemImage: "bubble.left")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Comments: \(item.comments)")
             }
@@ -479,7 +491,7 @@ struct AnnouncementCards: View {
                 Button { store.dismiss(item.id) } label: {
                     Image(systemName: "xmark")
                         .font(.footnote.bold())
-                        .frame(width: 32, height: 32)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)

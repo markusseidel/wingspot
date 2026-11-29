@@ -215,9 +215,11 @@ fun FeedCard(
             if (badges.isNotEmpty()) FeedBadgesLine(badges)
             if (photos.isNotEmpty()) PhotoCarousel(photos)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
                 CountAction(
                     icon = if (item.saluted) R.drawable.ic_glyph_salute_filled else R.drawable.ic_glyph_salute,
-                    count = item.salutes, description = stringResource(R.string.salute_count, item.salutes), tag = "salute", onClick = onSalute,
+                    count = item.salutes, description = stringResource(R.string.salute_count, item.salutes), tag = "salute",
+                    onClick = { haptic.performHapticFeedback(if (item.saluted) androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOff else androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn); onSalute() },
                 )
                 CountAction(
                     icon = R.drawable.ic_comments, count = item.comments, description = stringResource(R.string.comments_count, item.comments),
@@ -366,7 +368,9 @@ private fun SaluteButton(item: FeedItem, onSalute: () -> Unit) {
         Text(item.salutes.toString(), Modifier.padding(start = 8.dp), color = MaterialTheme.colorScheme.primary)
     }
     val modifier = Modifier.testTag("salute-page").semantics { contentDescription = label }
-    if (item.saluted) FilledTonalButton(onClick = onSalute, modifier = modifier) { content() } else OutlinedButton(onClick = onSalute, modifier = modifier) { content() }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val tap = { haptic.performHapticFeedback(if (item.saluted) androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOff else androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn); onSalute() }
+    if (item.saluted) FilledTonalButton(onClick = tap, modifier = modifier) { content() } else OutlinedButton(onClick = tap, modifier = modifier) { content() }
 }
 
 /** The saved route of a flight, as the flight page shows it: the numbers and the simplified line for the map. */

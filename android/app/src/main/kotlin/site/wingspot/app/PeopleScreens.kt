@@ -112,8 +112,10 @@ fun PersonPage(app: WingspotApp, model: SocialViewModel, id: String, me: String)
                     if (p.isPrivate) Text(stringResource(R.string.private_profile), style = MaterialTheme.typography.bodySmall)
                     if (followsYou) Text(stringResource(R.string.follows_you), style = MaterialTheme.typography.bodySmall)
                     if (id != me) {
+                        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
                         val toggle: () -> Unit = {
                             val now = !following
+                            haptic.performHapticFeedback(if (now) androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn else androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOff)
                             following = now
                             scope.launch {
                                 try { if (now) app.social.follow(id, me) else app.social.unfollow(id, me); page(null) } catch (e: ApiException) { following = !now }

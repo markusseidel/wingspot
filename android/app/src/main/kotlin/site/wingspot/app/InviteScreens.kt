@@ -46,6 +46,7 @@ import site.wingspot.core.SocialApi
 @Composable
 fun InvitePage(app: WingspotApp, model: SocialViewModel, me: String) {
     val scope = rememberCoroutineScope()
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val context = LocalContext.current
     var code by remember { mutableStateOf<String?>(null) }
     var typed by remember { mutableStateOf("") }
@@ -116,6 +117,7 @@ fun InvitePage(app: WingspotApp, model: SocialViewModel, me: String) {
                     }
                     if (person.userId in followed) Text(stringResource(R.string.following), style = MaterialTheme.typography.bodySmall)
                     else OutlinedButton(onClick = {
+                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn)
                         followed = followed + person.userId
                         scope.launch { try { app.social.follow(person.userId, me) } catch (e: ApiException) { followed = followed - person.userId } }
                     }) { Text(stringResource(R.string.follow)) }

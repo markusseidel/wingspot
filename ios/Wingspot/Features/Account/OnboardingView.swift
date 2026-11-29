@@ -32,9 +32,10 @@ struct OnboardingView: View {
                     }
                     .buttonStyle(.bordered)
                     // Coming from another phone: the routes and the check-ins that were only there (#310).
-                    Button("Restore from a backup") { isPickingBackup = true }
-                        .font(.footnote)
-                        .controlSize(.small)
+                    Button { isPickingBackup = true } label: {
+                        Text("Restore from a backup").frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .font(.footnote)
                 }
                 .controlSize(.large)
                 .padding(.horizontal)

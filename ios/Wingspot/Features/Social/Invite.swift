@@ -76,6 +76,8 @@ struct InviteView: View {
     @State private var message: LocalizedStringKey?
     @State private var suggestions: [PersonSuggestion] = []
     @State private var followed: Set<UUID> = []
+    /// Counts taps on follow, for the haptic.
+    @State private var followTaps = 0
     @State private var allowSuggestions = true
     @State private var allowLoaded = false
     @State private var confirmReset = false
@@ -136,13 +138,14 @@ struct InviteView: View {
                             if followed.contains(person.userID) {
                                 Text("Following").font(.footnote).foregroundStyle(.secondary)
                             } else {
-                                Button("Follow") { Task { await follow(person) } }.buttonStyle(.bordered)
+                                Button("Follow") { followTaps += 1; Task { await follow(person) } }.buttonStyle(.bordered)
                             }
                         }
                     }
                 } header: {
                     Text("People you may know")
                 }
+                .sensoryFeedback(.selection, trigger: followTaps)
             }
             Section {
                 if allowLoaded {
