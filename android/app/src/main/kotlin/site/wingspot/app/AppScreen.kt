@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -116,13 +114,14 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (!formOpen && page == null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
-                // Same order and symbols as the iPhone app: Feed, Explore, Check in, Badges, Profile.
+                // Same order and symbols as the iPhone app: Feed, Explore, Check in, Badges, Profile. The middle one opens
+                // the check-in form straight away instead of switching tabs, like the iPhone's sheet (docs/UX-RULES-AUDIT.md E).
                 for ((tab, label, icon) in listOf(
                     Triple(Tab.FEED, R.string.tab_feed, R.drawable.ic_tab_feed), Triple(Tab.EXPLORE, R.string.tab_explore, R.drawable.ic_tab_explore),
                     Triple(Tab.CHECK_IN, R.string.tab_check_in, R.drawable.ic_tab_check_in), Triple(Tab.BADGES, R.string.tab_badges, R.drawable.ic_tab_badges),
                     Triple(Tab.PROFILE, R.string.tab_profile, R.drawable.ic_tab_profile),
                 )) NavigationBarItem(
-                    selected = social.tab == tab, onClick = { social.tab = tab },
+                    selected = social.tab == tab, onClick = { if (tab == Tab.CHECK_IN) checkIn.open() else social.tab = tab },
                     icon = { Icon(painterResource(icon), contentDescription = null) }, label = { Text(stringResource(label)) }, colors = tabColors(), modifier = Modifier.testTag("tab-$tab"),
                 )
             }
@@ -156,6 +155,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                     page is Route.ExploreMap -> ExploreMapPage(app, me, checkInState.all, refState, social)
                     page is Route.AirportsMap -> AirportsMapPage(checkInState.all, refState, social)
                     page is Route.Collections -> CollectionsPage(app, checkInState.all, social, refState)
+                    page is Route.CheckInHistory -> Scrolling { CheckInHistoryPage(checkInState, checkIn, social::back) }
                     page is Route.CollectionDetail -> CollectionDetailPage(app, page.kind, page.key, checkInState.all, social, refState)
                     page is Route.Leaderboard && me != null -> LeaderboardPage(app, social, me)
                     page is Route.Invite && me != null -> InvitePage(app, social, me)
@@ -183,14 +183,8 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                             ),
                         ) { FeedTab(social, it, announcements, checkIn) }
                         Tab.EXPLORE -> Scrolling { ExploreTab(app, social, me, refState, checkInState.all) }
-                        Tab.CHECK_IN -> Scrolling {
-                            Spacer(Modifier.height(16.dp))
-                            Button(onClick = checkIn::open, modifier = Modifier.fillMaxWidth().testTag("open-check-in")) { Text(stringResource(R.string.check_in)) }
-                            if (checkInState.deleteFailed) {
-                                Text(stringResource(R.string.delete_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("delete-failed"))
-                            }
-                            RecentCheckIns(checkInState.recent, onEdit = checkIn::edit, onDelete = checkIn::delete)
-                        }
+                        // Never shown: the Check in tab opens the form (see the tab bar above).
+                        Tab.CHECK_IN -> Unit
                         Tab.BADGES -> {
                             val shareContext = androidx.compose.ui.platform.LocalContext.current
                             val shareScope = androidx.compose.runtime.rememberCoroutineScope()

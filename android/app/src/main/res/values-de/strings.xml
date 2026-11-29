@@ -49,7 +49,9 @@
     <string name="return_flight">Rückflug</string>
     <string name="check_in_another">Noch einen einchecken</string>
     <string name="done">Fertig</string>
-    <string name="recent_title">Deine Check-ins</string>
+    <string name="check_in_history">Check-in-Verlauf</string>
+    <string name="history_empty_title">Noch keine Check-ins</string>
+    <string name="history_empty">Hier erscheinen deine Check-ins.</string>
     <string name="state_pending">Wartet auf Upload</string>
     <string name="state_synced">Hochgeladen</string>
     <string name="state_rejected">Nicht akzeptiert</string>
