@@ -146,7 +146,13 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    if (model.unread > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(10.dp).background(MaterialTheme.colorScheme.error, CircleShape).testTag("inbox-dot"))
+                    // The unread dot in the app's orange, not red: red is kept for errors and deleting (docs/UX-RULES-AUDIT.md
+                    // rule 13). A ring in the background colour keeps it apart from the orange bell, like the gap on iOS.
+                    if (model.unread > 0) Box(
+                        Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 9.dp).size(12.dp)
+                            .background(MaterialTheme.colorScheme.background, CircleShape).padding(2.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape).testTag("inbox-dot"),
+                    )
                 }
                 var menu by remember { mutableStateOf(false) }
                 Box {
@@ -215,9 +221,11 @@ fun FeedCard(
             if (badges.isNotEmpty()) FeedBadgesLine(badges)
             if (photos.isNotEmpty()) PhotoCarousel(photos)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
                 CountAction(
                     icon = if (item.saluted) R.drawable.ic_glyph_salute_filled else R.drawable.ic_glyph_salute,
-                    count = item.salutes, description = stringResource(R.string.salute_count, item.salutes), tag = "salute", onClick = onSalute,
+                    count = item.salutes, description = stringResource(R.string.salute_count, item.salutes), tag = "salute",
+                    onClick = { haptic.performHapticFeedback(if (item.saluted) androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOff else androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn); onSalute() },
                 )
                 CountAction(
                     icon = R.drawable.ic_comments, count = item.comments, description = stringResource(R.string.comments_count, item.comments),
@@ -366,7 +374,9 @@ private fun SaluteButton(item: FeedItem, onSalute: () -> Unit) {
         Text(item.salutes.toString(), Modifier.padding(start = 8.dp), color = MaterialTheme.colorScheme.primary)
     }
     val modifier = Modifier.testTag("salute-page").semantics { contentDescription = label }
-    if (item.saluted) FilledTonalButton(onClick = onSalute, modifier = modifier) { content() } else OutlinedButton(onClick = onSalute, modifier = modifier) { content() }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val tap = { haptic.performHapticFeedback(if (item.saluted) androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOff else androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn); onSalute() }
+    if (item.saluted) FilledTonalButton(onClick = tap, modifier = modifier) { content() } else OutlinedButton(onClick = tap, modifier = modifier) { content() }
 }
 
 /** The saved route of a flight, as the flight page shows it: the numbers and the simplified line for the map. */

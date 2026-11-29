@@ -503,6 +503,9 @@
     <string name="invite_follow_title">%1$s folgen?</string>
     <string name="invite_follow_message">Die Person hat dich zu Wingspotted eingeladen. Du kannst jederzeit entfolgen.</string>
     <string name="not_now">Nicht jetzt</string>
+    <string name="push_ask_title">Mitteilungen erhalten?</string>
+    <string name="push_ask_message">Wingspotted kann dir sagen, wenn dir jemand folgt oder einen deiner Check-ins salutiert oder kommentiert. Du kannst das in den Einstellungen ändern.</string>
+    <string name="push_ask_turn_on">Einschalten</string>
     <string name="share_flown">Geflogen</string>
     <string name="share_airport">Flughafen</string>
     <string name="share_spotted">Gespottet</string>

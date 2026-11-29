@@ -25,6 +25,8 @@ struct CheckInDetailView: View {
     /// The photo the person is asked about deleting.
     @State private var photoToDelete: FeedPhoto?
     @State private var editing = false
+    /// Counts taps on salute, for the haptic.
+    @State private var saluteTaps = 0
     @State private var returnStart: ReturnStart?
     @State private var confirmDelete = false
     @State private var confirmLeave = false
@@ -412,10 +414,12 @@ struct CheckInDetailView: View {
     private var reactions: some View {
         Section {
             Button {
+                saluteTaps += 1
                 Task { await list.toggleSalute(shown.id) }
             } label: {
                 Label("\(current.salutes)", systemImage: current.saluted ? "hands.clap.fill" : "hands.clap")
             }
+            .sensoryFeedback(.selection, trigger: saluteTaps)
             .accessibilityLabel(current.saluted ? "Remove your salute. Salutes: \(current.salutes)" : "Salute. Salutes: \(current.salutes)")
         }
     }
@@ -583,9 +587,11 @@ struct CheckInDetailView: View {
         let extra = store.extras[comment.id] ?? CommentExtra()
         return HStack(spacing: 20) {
             if comment.userID != account.userID {
-                Button("Reply") {
+                Button {
                     text = CommentText.replying(to: comment.username, in: text)
                     commentFocused = true
+                } label: {
+                    Text("Reply").frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("Reply to \(comment.displayName ?? comment.username)"))
             }
@@ -596,6 +602,8 @@ struct CheckInDetailView: View {
                     Image(systemName: extra.saluted ? "hands.clap.fill" : "hands.clap")
                     if extra.salutes > 0 { Text("\(extra.salutes)") }
                 }
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
             }
             .accessibilityLabel(extra.saluted ? Text("Take back salute") : Text("Salute comment"))
             .accessibilityValue(Text("\(extra.salutes)"))
@@ -726,7 +734,8 @@ private struct FlownRouteMap: View {
                 Marker(noTitle, systemImage: "airplane.departure", coordinate: first).tint(.green)
             }
             if let last {
-                Marker(noTitle, systemImage: "airplane.arrival", coordinate: last).tint(.red)
+                // Arrival in the app's orange, not red: red is kept for errors and deleting (docs/UX-RULES-AUDIT.md rule 13).
+                Marker(noTitle, systemImage: "airplane.arrival", coordinate: last).tint(Color.accentColor)
             }
         }
         .frame(height: 220)

@@ -236,6 +236,9 @@ fun BadgeRow(badge: BadgeProgress) {
 fun CelebrationDialog(model: BadgesViewModel) {
     val state by model.state.collectAsState()
     if (state.celebrations.isEmpty()) return
+    // A short buzz for a new badge, as on the iPhone.
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    androidx.compose.runtime.LaunchedEffect(state.celebrations) { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm) }
     val langs = languages()
     AlertDialog(
         onDismissRequest = model::acknowledge,

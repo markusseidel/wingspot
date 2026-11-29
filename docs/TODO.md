@@ -1,12 +1,44 @@
 # Wingspot to-do list
 
-Last updated: 2026-11-06. Tick items off as you finish them.
+Last updated: 2026-11-29. Tick items off as you finish them.
 
-## Do next
+## Do next: open app work (2026-11-29)
 
-- [x] Send the licensing email to ICAO (draft at the end of this file)
-- [x] Start Phase 1 (iOS MVP)
-- [x] Finish Milestone 2: add Apple sign-in (code merged, switch it on in Supabase, see below)
+Every item lands on iOS and Android together. Changes are collected; a test build only when the owner asks for one.
+
+### UX fixes ([UX-RULES-AUDIT.md](UX-RULES-AUDIT.md))
+
+- [x] A. Tap targets: 44 pt on iOS (Feed header icons, announcement close, salute and comment), 48 dp on Android
+- [x] B. Android asks for notifications after the first follow, salute or comment, with a reason, like iOS
+- [x] C. Haptics: Android gets them; iOS adds them for salute and follow
+- [x] D. Route map arrival marker not red
+- [x] The unread dot on the bell is orange (owner's choice), with a gap or ring around it
+- [ ] E. Android's middle tab opens the check-in form directly; recent check-ins move to a history page in Profile
+- [ ] F. Pull to refresh (all Android lists; Profile, person, collections and history on iOS)
+- [ ] G. Empty states with a next step and a button
+- [ ] H. Android back arrow and close X instead of text; gear for Settings on both apps
+- [ ] I. Tapping the active tab scrolls to the top (check iOS in the Simulator first)
+- [ ] J. Primary buttons (Check in, Save) pinned to the bottom of the screen
+- [ ] K. Undo after deleting (outbox holds the delete back for a few seconds)
+- [ ] L. Apple sign-in on Android and Google sign-in on iOS (console setup, owner's yes)
+
+### Issues and requests
+
+- [ ] #184: share a flight or check-in, and the link opens it (best with https links once the website is live)
+- [ ] #310: backup and restore is in the test builds; close the issue once the reporter confirms
+- [ ] Add a KML route to a flight that is already saved (request from #236)
+- [ ] New badge ideas (details in `backend/private`, never in the repo)
+
+### Rename leftovers ([RENAME-WINGSPOTTED-PLAN.md](RENAME-WINGSPOTTED-PLAN.md))
+
+- [ ] Report alert text says "Wingspot: new report…": a new migration with "Wingspotted:"
+- [ ] Move the review accounts to `review@` and `planepal@wingspotted.app` (seed script, run on production after the owner's yes)
+- [ ] Android release build fails when the Google client ID is missing
+
+### Waiting for the website ([WEBSITE.md](WEBSITE.md))
+
+- [ ] Owner: postal address (c/o or imprint service), second contact, GitHub Pages privacy details, liability clause, legal read-through
+- [ ] Go live (`SITE_LIVE`), then switch the apps' legal links to `wingspotted.app` and turn on `pagesAreLive` on both apps
 
 ## Your tasks
 

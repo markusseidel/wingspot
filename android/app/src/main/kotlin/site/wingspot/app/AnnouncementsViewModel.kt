@@ -90,7 +90,7 @@ fun AnnouncementCards(model: AnnouncementsViewModel) {
                         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     }
                     val dismiss = stringResource(R.string.dismiss)
-                    IconButton(onClick = { model.dismiss(item.id) }, modifier = Modifier.size(40.dp).testTag("announcement-dismiss").semantics { contentDescription = dismiss }) {
+                    IconButton(onClick = { model.dismiss(item.id) }, modifier = Modifier.size(48.dp).testTag("announcement-dismiss").semantics { contentDescription = dismiss }) {
                         Text("✕", color = MaterialTheme.colorScheme.onSurface)
                     }
                 }

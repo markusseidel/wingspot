@@ -137,6 +137,13 @@ enum class ReportKind(val wire: String) { USER("user"), CHECKIN("checkin"), COMM
 class SocialApi(private val rest: Rest, private val storageUrl: String) {
     private val json get() = rest.json
 
+    /**
+     * Called after a follow, a salute on a check-in or a new comment went through, the moments the iPhone app picks to
+     * offer notifications (`socialActionHappened`). Not for taking a salute back, unfollowing or saluting a comment.
+     * Runs on the caller's thread.
+     */
+    var onSocialAction: (() -> Unit)? = null
+
     private fun enc(text: String) = URLEncoder.encode(text, "UTF-8")
 
     private fun feedParams(cursor: FeedCursor?, pageSize: Int, target: String? = null): String = buildJsonObject {
@@ -167,6 +174,7 @@ class SocialApi(private val rest: Rest, private val storageUrl: String) {
             } catch (e: ApiException.Failed) {
                 if (e.code != "23505") throw e // already saluted
             }
+            onSocialAction?.invoke()
         } else {
             rest.call("DELETE", "/rest/v1/salutes?user_id=eq.$me&checkin_id=eq.$checkIn")
         }
@@ -184,7 +192,7 @@ class SocialApi(private val rest: Rest, private val storageUrl: String) {
             "POST", "/rest/v1/comments?select=id,user_id,body,created_at,profiles(username,display_name)", payload,
             prefer = "return=representation",
         )
-        return json.decodeFromString(ListSerializer(CheckInComment.serializer()), text).first()
+        return json.decodeFromString(ListSerializer(CheckInComment.serializer()), text).first().also { onSocialAction?.invoke() }
     }
 
     /** A person named in a comment with @username. */
@@ -483,6 +491,7 @@ class SocialApi(private val rest: Rest, private val storageUrl: String) {
     suspend fun followByCode(code: String): InvitePerson? {
         val body = buildJsonObject { put("p_code", code) }.toString()
         return json.decodeFromString(ListSerializer(InvitePerson.serializer()), rest.call("POST", "/rest/v1/rpc/follow_by_code", body)).firstOrNull()
+            ?.also { onSocialAction?.invoke() }
     }
 
     suspend fun suggestions(): List<Suggestion> =
@@ -751,6 +760,7 @@ class SocialApi(private val rest: Rest, private val storageUrl: String) {
         } catch (e: ApiException.Failed) {
             if (e.code != "23505") throw e
         }
+        onSocialAction?.invoke()
     }
 
     suspend fun unfollow(id: String, me: String) {

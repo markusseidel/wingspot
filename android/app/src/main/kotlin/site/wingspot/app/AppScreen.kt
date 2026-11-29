@@ -64,20 +64,29 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     val page = social.stack.lastOrNull()
     // Badges follow the signed-in person and are refreshed when check-ins reach the server.
     val synced = checkInState.recent.count { it.syncState == site.wingspot.core.SyncState.SYNCED }
-    // On Android 13 and newer notifications need the person's yes. Asked once after signing in, so pushes can arrive
-    // without a trip into the settings; Push.register runs when it is given.
+    // On Android 13 and newer notifications need the person's yes. As on the iPhone, the app offers them once, after the
+    // first follow, salute or comment, with a sentence on why (Push.socialActionHappened); Push.register runs when given.
     val askForNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) Push.register(app) }
+    val isAskingForNotifications by Push.isAsking.collectAsState()
     LaunchedEffect(me) {
         badges.begin(me)
         if (me != null) {
             app.terms.sync(me)
             Push.register(app)
-            if (Push.isAvailable(app) && !Push.isAllowed(app) && !app.prefs.askedForNotifications) {
-                app.prefs.askedForNotifications = true
-                askForNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            }
         }
     }
+    if (isAskingForNotifications && me != null) AlertDialog(
+        onDismissRequest = { Push.isAsking.value = false },
+        title = { Text(stringResource(R.string.push_ask_title)) },
+        text = { Text(stringResource(R.string.push_ask_message)) },
+        confirmButton = {
+            TextButton(onClick = {
+                Push.isAsking.value = false
+                askForNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }, modifier = Modifier.testTag("push-ask-turn-on")) { Text(stringResource(R.string.push_ask_turn_on)) }
+        },
+        dismissButton = { TextButton(onClick = { Push.isAsking.value = false }) { Text(stringResource(R.string.not_now)) } },
+    )
     // The photos of the check-in being edited, so the edit screen can show them.
     LaunchedEffect(checkInState.editing?.id, me) { checkInState.editing?.let { if (me != null) social.ensurePhotos(it.id.toString()) } }
     // Also when it goes down: deleting a check-in can take a badge back.

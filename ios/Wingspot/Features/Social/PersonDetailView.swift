@@ -9,6 +9,8 @@ struct PersonDetailView: View {
     @Environment(SocialStore.self) private var social
     @Environment(\.dismiss) private var dismiss
     @State private var isWorking = false
+    /// Counts taps on follow and unfollow, for the haptic.
+    @State private var followTaps = 0
     @State private var confirmBlock = false
     @State private var report: ReportTarget?
     @State private var failure: AccountError?
@@ -40,12 +42,13 @@ struct PersonDetailView: View {
             }
             Section {
                 if person.isFollowing {
-                    Button("Unfollow", role: .destructive) { change { try await social.unfollow(person.id) } }
+                    Button("Unfollow", role: .destructive) { followTaps += 1; change { try await social.unfollow(person.id) } }
                 } else {
-                    Button("Follow") { change { try await social.follow(person.id) } }
+                    Button("Follow") { followTaps += 1; change { try await social.follow(person.id) } }
                 }
             }
             .disabled(isWorking)
+            .sensoryFeedback(.selection, trigger: followTaps)
             if let progress { PersonProgressSection(person: person, progress: progress) }
             if progress != nil, person.id != account.userID {
                 Section {

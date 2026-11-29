@@ -176,7 +176,8 @@ fun TrackMap(line: List<GeoCoordinate>, modifier: Modifier = Modifier) {
     ) {
         Polyline(points = points, color = color, width = 8f)
         Marker(state = MarkerState(points.first()), icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN))
-        Marker(state = MarkerState(points.last()), icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED))
+        // Arrival in the app's orange, not red: red is kept for errors and deleting (docs/UX-RULES-AUDIT.md rule 13).
+        Marker(state = MarkerState(points.last()), icon = BitmapDescriptorFactory.defaultMarker(ORANGE_HUE))
     }
 }
 
