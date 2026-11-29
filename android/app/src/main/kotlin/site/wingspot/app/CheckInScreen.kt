@@ -856,13 +856,24 @@ private fun ResultView(result: SavedResult, onReturn: (() -> Unit)?, onAnother: 
     }
 }
 
+/** Check-in history, opened from Profile as on the iPhone: the check-ins on this phone, newest first, to edit or delete. */
+@Composable
+fun CheckInHistoryPage(state: CheckInState, model: CheckInViewModel, onBack: () -> Unit) {
+    PageHeader(stringResource(R.string.check_in_history), onBack)
+    if (state.deleteFailed) {
+        Text(stringResource(R.string.delete_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("delete-failed"))
+    }
+    if (state.recent.isEmpty()) {
+        EmptyState(R.drawable.ic_glyph_binoculars, stringResource(R.string.history_empty_title), stringResource(R.string.history_empty))
+    } else {
+        RecentCheckIns(state.recent, onEdit = model::edit, onDelete = model::delete)
+    }
+}
+
 /** The last check-ins on this phone, with whether the server has them yet, and a menu to edit or delete each. */
 @Composable
 fun RecentCheckIns(items: List<LocalCheckIn>, onEdit: (UUID) -> Unit, onDelete: (UUID) -> Unit) {
-    if (items.isEmpty()) return
     var deleting by remember { mutableStateOf<LocalCheckIn?>(null) }
-    HorizontalDivider()
-    Text(stringResource(R.string.recent_title), style = MaterialTheme.typography.titleMedium)
     items.forEach { c ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

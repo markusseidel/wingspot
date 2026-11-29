@@ -133,6 +133,7 @@ fun ProfileTab(
             state.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("error")) }
             if (stats.checkIns > 0) StatsCard(stats, reference.database)
             OutlinedButton(onClick = { social.open(Route.Collections) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.collections)) }
+            OutlinedButton(onClick = { social.open(Route.CheckInHistory) }, modifier = Modifier.fillMaxWidth().testTag("open-history")) { Text(stringResource(R.string.check_in_history)) }
             OutlinedButton(onClick = { social.open(Route.Leaderboard) }, modifier = Modifier.fillMaxWidth().testTag("open-leaderboard")) { Text(stringResource(R.string.leaderboard_title)) }
             OutlinedButton(onClick = { social.open(Route.Invite) }, modifier = Modifier.fillMaxWidth().testTag("open-invite")) { Text(stringResource(R.string.invite_title)) }
             // Signed out there is no Settings, but that is when check-ins live only on this phone (#310).
@@ -156,7 +157,7 @@ fun ProfileTab(
                     Detail(stringResource(R.string.signed_in_as_short), session.user.email ?: session.user.id)
                 }
             }
-            for ((label, route) in listOf(R.string.collections to Route.Collections, R.string.leaderboard_title to Route.Leaderboard, R.string.invite_title to Route.Invite, R.string.edit_profile to Route.EditProfile, R.string.settings to Route.Settings)) {
+            for ((label, route) in listOf(R.string.collections to Route.Collections, R.string.check_in_history to Route.CheckInHistory, R.string.leaderboard_title to Route.Leaderboard, R.string.invite_title to Route.Invite, R.string.edit_profile to Route.EditProfile, R.string.settings to Route.Settings)) {
                 OutlinedButton(onClick = { social.open(route) }, modifier = Modifier.fillMaxWidth().testTag("profile-$label")) { Text(stringResource(label)) }
             }
             var canReview by remember { mutableStateOf(false) }

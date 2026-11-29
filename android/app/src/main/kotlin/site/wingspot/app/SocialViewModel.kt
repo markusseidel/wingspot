@@ -36,6 +36,8 @@ sealed class Route {
     object ExploreMap : Route()
     object AirportsMap : Route()
     object Collections : Route()
+    /** Every check-in on this phone, with its upload state, to edit or delete (Profile, as on the iPhone). */
+    object CheckInHistory : Route()
     /** The check-ins behind one entry of the collections: an aircraft, a type or an airport. */
     data class CollectionDetail(val kind: site.wingspot.core.CollectionKind, val key: String) : Route()
     object Leaderboard : Route()
@@ -88,7 +90,8 @@ class SocialViewModel(
         refresh()
     }
 
-    var tab: Tab by mutableStateOf(Tab.CHECK_IN)
+    /** The app starts on the Feed, as on the iPhone. Check in is never the shown tab: it opens the check-in form. */
+    var tab: Tab by mutableStateOf(Tab.FEED)
     val stack = mutableStateListOf<Route>()
     /** Check-ins opened from a person's page or by id, so the page has something to show before it is loaded again. */
     val opened = mutableMapOf<String, FeedItem>()
