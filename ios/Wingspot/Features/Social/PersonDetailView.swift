@@ -18,6 +18,9 @@ struct PersonDetailView: View {
     @Environment(AccountStore.self) private var account
     @Environment(SpotStore.self) private var spots
     @State private var progress: UserProgress?
+    /// This person's check-ins, made for each person and loaded again on a pull to refresh.
+    @State private var checkIns: FeedStore?
+    @Environment(FeedStore.self) private var feed
 
     var body: some View {
         List {
@@ -58,7 +61,7 @@ struct PersonDetailView: View {
                 }
             }
             if person.isFollowing { PersonAlertsSection(person: person) }
-            PersonCheckInsSection(person: person)
+            PersonCheckInsSection(person: person, store: checkIns)
             Section {
                 Button("Report") {
                     report = ReportTarget(kind: .user, id: person.id, subject: "@\(person.username)")
@@ -68,6 +71,17 @@ struct PersonDetailView: View {
             }
         }
         .task(id: person.id) { progress = await progressStore.progress(of: person.id) }
+        .task(id: person.id) {
+            let created = feed.personStore(for: person.id)
+            checkIns = created
+            await created.refresh()
+        }
+        // Pull to refresh: their level and badges, and their check-ins.
+        .refreshable {
+            await checkIns?.refresh()
+            // A failed request keeps the card that is shown.
+            if let fresh = await progressStore.progress(of: person.id) { progress = fresh }
+        }
         .task(id: person.id) { await spots.loadLabel(of: person.id) }
         .navigationTitle(Text(verbatim: "@\(person.username)"))
         .navigationBarTitleDisplayMode(.inline)

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -102,13 +103,14 @@ fun ProfileTab(
     var deleting by remember { mutableStateOf(false) }
     var exportedJson by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(me, reference.database) {
-        if (me == null) return@LaunchedEffect
+    suspend fun loadMine() {
+        if (me == null) return
         try {
             mine = app.social.myProfile(me)
             home = mine?.homeAirport?.let { id -> reference.database?.airport(id) }
         } catch (e: ApiException) { /* the details just stay empty offline */ }
     }
+    LaunchedEffect(me, reference.database) { loadMine() }
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         val text = exportedJson
@@ -118,7 +120,9 @@ fun ProfileTab(
         }
     }
 
-    Column(Modifier.fillMaxWidth().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Pull to refresh: your profile and your level and badges. Signed out there is nothing to load, so it ends at once.
+    Refreshable(onRefresh = { if (me != null) { val progressJob = badges.refresh(); loadMine(); progressJob?.join() } }, modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.tab_profile), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp))
         if (session == null) {
             when {
@@ -187,6 +191,7 @@ fun ProfileTab(
         }
         HorizontalDivider()
         SearchSection(reference, onSearch, onRetry)
+    }
     }
 
     if (confirmDelete) AlertDialog(
@@ -540,17 +545,21 @@ fun ReleaseNotesPage(app: WingspotApp, social: SocialViewModel) {
     var notes by remember { mutableStateOf(app.prefs.releaseNotesCache?.let(app.releaseNotes::decode).orEmpty()) }
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    suspend fun load() {
         try {
             notes = app.releaseNotes.fetch().sortedByDescending { it.build }
             app.prefs.releaseNotesCache = app.releaseNotes.encode(notes)
+            failed = false
         } catch (e: Exception) { failed = true }
         loading = false
     }
+    LaunchedEffect(Unit) { load() }
     val installed = BuildConfig.VERSION_CODE.toLong()
     val groups = groupReleaseNotes(notes, installed)
     val language = java.util.Locale.getDefault().language
-    Column(Modifier.fillMaxWidth().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Pull to refresh, as on the iPhone.
+    Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PageHeader(stringResource(R.string.whats_new), social::back)
         if (failed) Text(stringResource(R.string.release_notes_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (groups.newer.isNotEmpty()) {
@@ -562,6 +571,7 @@ fun ReleaseNotesPage(app: WingspotApp, social: SocialViewModel) {
             if (loading) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             else Text(stringResource(R.string.release_notes_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
     }
 }
 

@@ -127,6 +127,27 @@ struct AccountStoreTests {
         #expect(store.state == .signedIn(profile))
     }
 
+    @Test func refreshingTheProfileTakesTheNewOne() async throws {
+        let id = UUID()
+        let backend = FakeBackend(sessionUser: id, profile: Profile(id: id, username: "spotter"))
+        let store = AccountStore(backend: backend)
+        await store.start()
+        try await backend.saveProfile(Profile(id: id, username: "spotter_two"))
+        await store.refreshProfile()
+        #expect(store.state == .signedIn(Profile(id: id, username: "spotter_two")))
+    }
+
+    @Test func refreshingTheProfileOfflineKeepsTheShownOne() async {
+        let id = UUID()
+        let profile = Profile(id: id, username: "spotter")
+        let backend = FakeBackend(sessionUser: id, profile: profile)
+        let store = AccountStore(backend: backend)
+        await store.start()
+        await backend.fail(load: .offline)
+        await store.refreshProfile()
+        #expect(store.state == .signedIn(profile))
+    }
+
     @Test func staysSignedInWhileOffline() async {
         let backend = FakeBackend(sessionUser: UUID())
         await backend.fail(load: .offline)

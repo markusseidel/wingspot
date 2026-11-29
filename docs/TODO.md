@@ -14,7 +14,8 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 - [x] D. Route map arrival marker not red
 - [x] The unread dot on the bell is orange (owner's choice), with a gap or ring around it
 - [x] E. Android's middle tab opens the check-in form directly; recent check-ins move to a history page in Profile
-- [ ] F. Pull to refresh (all Android lists; Profile, person, collections and history on iOS)
+- [x] F. Pull to refresh: Android gets it where iOS has it (Feed, check-in page, Activity, Badges, spot review, release notes), and both apps on Profile and the person page. Collections and history hold only data on the phone, so no pull there.
+- [ ] Pull to refresh still missing: Explore ("Busy this week") on both apps, and alert rules on Android (part of Settings)
 - [ ] G. Empty states with a next step and a button
 - [ ] H. Android back arrow and close X instead of text; gear for Settings on both apps
 - [ ] I. Tapping the active tab scrolls to the top (check iOS in the Simulator first)

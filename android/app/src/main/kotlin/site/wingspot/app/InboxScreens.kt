@@ -19,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +40,8 @@ import site.wingspot.core.SocialApi
 fun InboxPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewModel) {
     LaunchedEffect(Unit) { model.loadInbox(); model.loadCompanionRequests() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // Pull to refresh, as on the iPhone: the activity and the requests to take over a friend's flight.
+    val reload: suspend () -> Unit = { listOfNotNull(model.loadInbox(), model.loadCompanionRequests()).forEach { it.join() } }
     Column(Modifier.fillMaxWidth().testTag("inbox"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
@@ -51,11 +55,13 @@ fun InboxPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMode
                 Text(stringResource(R.string.activity_failed), color = MaterialTheme.colorScheme.error)
                 TextButton(onClick = model::loadInbox) { Text(stringResource(R.string.refresh)) }
             }
-            model.inbox.isEmpty() && model.companionRequests.isEmpty() -> {
-                Text(stringResource(R.string.activity_empty_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.activity_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            model.inbox.isEmpty() && model.companionRequests.isEmpty() -> Refreshable(reload, Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.activity_empty_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.activity_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            else -> LazyColumn(Modifier.fillMaxWidth()) {
+            else -> Refreshable(reload, Modifier.fillMaxSize()) { LazyColumn(Modifier.fillMaxSize()) {
                 if (model.companionRequests.isNotEmpty()) {
                     item(key = "companion-title") { Text(stringResource(R.string.companion_requests_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 8.dp)) }
                     items(model.companionRequests, key = { "companion-" + it.checkInId }) { request ->
@@ -79,7 +85,7 @@ fun InboxPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMode
                     HorizontalDivider()
                     if (row.id == model.inbox.lastOrNull()?.id) LaunchedEffect(row.id) { model.loadMoreInbox() }
                 }
-            }
+            } }
         }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -71,10 +72,10 @@ fun PersonPage(app: WingspotApp, model: SocialViewModel, id: String, me: String)
         badges = badges + runCatching { app.social.badges(got.map { it.id }) }.getOrDefault(emptyMap())
     }
 
-    // Their level and earned badges, where their privacy allows. A failure just leaves the card out.
-    LaunchedEffect(id) { progress = runCatching { app.social.personProgress(id) }.getOrNull() }
-
-    LaunchedEffect(id) {
+    // The person, whether you follow each other, their check-ins, and their level and earned badges where their privacy
+    // allows (a failure there just leaves the card out). Again on a pull to refresh.
+    suspend fun load() = kotlinx.coroutines.coroutineScope {
+        launch { progress = runCatching { app.social.personProgress(id) }.getOrNull() }
         try {
             person = app.social.person(id)
             notFound = person == null
@@ -82,12 +83,16 @@ fun PersonPage(app: WingspotApp, model: SocialViewModel, id: String, me: String)
             following = id in out
             followsYou = id in inn
             page(null)
+            failed = false
         } catch (e: ApiException) {
             failed = true
         }
     }
+    LaunchedEffect(id) { load() }
 
-    LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Pull to refresh, as on the iPhone: the person, whether you follow each other, their level and check-ins.
+    Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = model::back) { Text("‹ " + stringResource(R.string.back)) }
@@ -165,6 +170,7 @@ fun PersonPage(app: WingspotApp, model: SocialViewModel, id: String, me: String)
             }, onPerson = {}, tags = tags[item.id].orEmpty(), badges = badges[item.id].orEmpty(), onRemoved = { gone -> items = items.filter { it.id != gone } })
         }
         if (more) item { TextButton(onClick = { scope.launch { items.lastOrNull()?.let { runCatching { page(FeedCursor(it.occurredAt, it.id)) } } } }) { Text(stringResource(R.string.load_more)) } }
+    }
     }
 
     if (confirmBlock) {

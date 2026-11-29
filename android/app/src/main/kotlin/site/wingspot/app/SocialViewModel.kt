@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import site.wingspot.core.ApiException
 import site.wingspot.core.FeedCursor
@@ -61,6 +62,8 @@ data class FeedState(
     val reachedEnd: Boolean = false,
     val hasLoaded: Boolean = false,
     val failed: Boolean = false,
+    /** Loading an older page at the end of the list, not a refresh. */
+    val isLoadingMore: Boolean = false,
 )
 
 /** The Feed tab's data and the pages opened from it: your check-ins and those of people you follow, newest first, in pages. */
@@ -156,9 +159,9 @@ class SocialViewModel(
     }
 
     /** Loads the first page. Nothing is marked read by looking: the person does that with "Mark all read". */
-    fun loadInbox() {
-        if (me() == null) return
-        viewModelScope.launch {
+    fun loadInbox(): Job? {
+        if (me() == null) return null
+        return viewModelScope.launch {
             try {
                 val page = api.activity(null, INBOX_PAGE)
                 inbox = page
@@ -177,9 +180,9 @@ class SocialViewModel(
     var companionRequests by mutableStateOf(emptyList<SocialApi.CompanionRequest>())
         private set
 
-    fun loadCompanionRequests() {
-        if (me() == null) return
-        viewModelScope.launch { try { companionRequests = api.companionRequests() } catch (e: ApiException) { } }
+    fun loadCompanionRequests(): Job? {
+        if (me() == null) return null
+        return viewModelScope.launch { try { companionRequests = api.companionRequests() } catch (e: ApiException) { } }
     }
 
     /** The request was answered: it is not open any more. */
@@ -242,12 +245,12 @@ class SocialViewModel(
 
     /** Loads the newest page. The first load tries a second time after a moment, because right after the app starts the
      *  network or the sign-in is often not ready yet, and an error that goes away by itself should not be shown. */
-    fun refresh() {
-        if (me() == null) return
+    fun refresh(): Job? {
+        if (me() == null) return null
         val mine = ++generation
         val first = !mutable.value.hasLoaded
-        mutable.value = mutable.value.copy(isLoading = true, failed = false)
-        viewModelScope.launch {
+        mutable.value = mutable.value.copy(isLoading = true, isLoadingMore = false, failed = false)
+        return viewModelScope.launch {
             for (attempt in 1..2) {
                 try {
                     val page = api.feed(null, PAGE, sort)
@@ -268,7 +271,7 @@ class SocialViewModel(
         val last = now.items.lastOrNull() ?: return
         if (now.isLoading || now.reachedEnd) return
         val mine = generation
-        mutable.value = now.copy(isLoading = true)
+        mutable.value = now.copy(isLoading = true, isLoadingMore = true)
         viewModelScope.launch {
             try {
                 val page = api.feed(FeedCursor(last.cursorTime ?: last.occurredAt, last.id), PAGE, sort)
@@ -277,10 +280,10 @@ class SocialViewModel(
                 val fresh = page.filter { it.id !in known }
                 mutable.value = mutable.value.copy(
                     items = mutable.value.items + fresh, photos = mutable.value.photos + loadPhotos(fresh), tags = mutable.value.tags + loadTags(fresh), badges = mutable.value.badges + loadBadges(fresh),
-                    isLoading = false, reachedEnd = page.size < PAGE,
+                    isLoading = false, isLoadingMore = false, reachedEnd = page.size < PAGE,
                 )
             } catch (e: ApiException) {
-                if (mine == generation) mutable.value = mutable.value.copy(isLoading = false, failed = true)
+                if (mine == generation) mutable.value = mutable.value.copy(isLoading = false, isLoadingMore = false, failed = true)
             }
         }
     }

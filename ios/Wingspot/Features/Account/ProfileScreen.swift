@@ -203,6 +203,11 @@ private struct ProfileDetailsView: View {
                 Text("Deletes your account, your check-ins, photos, comments and follows on our servers for good.")
             }
         }
+        // Pull to refresh: your profile, and your level and badges.
+        .refreshable {
+            await account.refreshProfile()
+            await badges.refresh()
+        }
         .sheet(item: $exportFile, onDismiss: removeExportFile) { ShareSheet(file: $0.url) }
         .alert("Couldn't export your data", isPresented: Binding(get: { exportFailure != nil }, set: { if !$0 { exportFailure = nil } })) {
             Button("OK", role: .cancel) {}

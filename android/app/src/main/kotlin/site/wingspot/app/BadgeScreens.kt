@@ -8,6 +8,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,7 +69,7 @@ fun BadgesTab(model: BadgesViewModel, signedIn: Boolean, onSignIn: () -> Unit, o
                     Button(onClick = onSignIn) { Text(stringResource(R.string.sign_in_title)) }
                 }
             }
-            progress != null -> BadgeList(progress, filter, { filter = it }, model::refresh, onShare)
+            progress != null -> BadgeList(progress, filter, { filter = it }, { model.refresh()?.join() }, onShare)
             state.refreshFailed -> {
                 Text(stringResource(R.string.badges_failed), color = MaterialTheme.colorScheme.error)
                 OutlinedButton(onClick = model::refresh) { Text(stringResource(R.string.try_again)) }
@@ -79,7 +80,7 @@ fun BadgesTab(model: BadgesViewModel, signedIn: Boolean, onSignIn: () -> Unit, o
 }
 
 @Composable
-private fun BadgeList(progress: UserProgress, filter: BadgeFilter, onFilter: (BadgeFilter) -> Unit, onRefresh: () -> Unit, onShare: (ShareCardModel) -> Unit) {
+private fun BadgeList(progress: UserProgress, filter: BadgeFilter, onFilter: (BadgeFilter) -> Unit, onRefresh: suspend () -> Unit, onShare: (ShareCardModel) -> Unit) {
     val levelWord = stringResource(R.string.share_level)
     val badgeWord = stringResource(R.string.share_badge)
     val langs = languages()
@@ -91,7 +92,9 @@ private fun BadgeList(progress: UserProgress, filter: BadgeFilter, onFilter: (Ba
         val categories = CATEGORY_ORDER + progress.badges.map { it.category }.distinct().filter { it !in CATEGORY_ORDER }.sorted()
         categories.mapNotNull { category -> progress.badges.filter { it.category == category && filter.matches(it) }.takeIf { it.isNotEmpty() }?.let { category to it } }
     }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Pull to refresh, as on the iPhone.
+    Refreshable(onRefresh, Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { LevelHeader(progress) }
         item {
             TextButton(onClick = { onShare(ShareCardModel(levelWord, levelText, rank, levelCaption, levelMessage)) }, modifier = Modifier.testTag("share-level")) { Text(stringResource(R.string.invite_share)) }
@@ -124,7 +127,7 @@ private fun BadgeList(progress: UserProgress, filter: BadgeFilter, onFilter: (Ba
         if (filter == BadgeFilter.ALL && progress.hiddenRemaining > 0 && progress.badges.none { it.category == "hidden" }) {
             item { Text(stringResource(R.string.hidden_left, progress.hiddenRemaining), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        item { TextButton(onClick = onRefresh) { Text(stringResource(R.string.refresh)) } }
+    }
     }
 }
 
