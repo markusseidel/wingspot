@@ -66,6 +66,7 @@ struct ProfileScreen: View {
                 signedOutContent.frame(minHeight: screen.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .scrollsToTopOnTabTap()
         }
     }
 
@@ -211,6 +212,7 @@ private struct ProfileDetailsView: View {
                 Text("Deletes your account, your check-ins, photos, comments and follows on our servers for good.")
             }
         }
+        .scrollsToTopOnTabTap()
         // Pull to refresh: your profile, and your level and badges.
         .refreshable {
             await account.refreshProfile()

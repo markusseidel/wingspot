@@ -36,6 +36,7 @@ struct ExploreScreen: View {
                 }
                 // Dragging the list or leaving the tab puts the keyboard away, so it never covers the tab bar.
                 .scrollDismissesKeyboard(.immediately)
+                .scrollsToTopOnTabTap()
             }
             .tabHeader("Explore") {
                 NavigationLink { ExploreMapView() } label: { Image(systemName: "map") }

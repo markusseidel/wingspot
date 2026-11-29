@@ -57,7 +57,11 @@ fun languages(): List<String> {
 
 /** The Badges tab: level and XP on top, then every badge with its progress. */
 @Composable
-fun BadgesTab(model: BadgesViewModel, signedIn: Boolean, onSignIn: () -> Unit, onShare: (ShareCardModel) -> Unit = {}) {
+fun BadgesTab(
+    model: BadgesViewModel, signedIn: Boolean, onSignIn: () -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
+    onShare: (ShareCardModel) -> Unit = {},
+) {
     val state by model.state.collectAsState()
     var filter by remember { mutableStateOf(BadgeFilter.ALL) }
     val progress = state.progress
@@ -69,7 +73,7 @@ fun BadgesTab(model: BadgesViewModel, signedIn: Boolean, onSignIn: () -> Unit, o
                     Button(onClick = onSignIn) { Text(stringResource(R.string.sign_in_title)) }
                 }
             }
-            progress != null -> BadgeList(progress, filter, { filter = it }, { model.refresh()?.join() }, onShare)
+            progress != null -> BadgeList(progress, filter, { filter = it }, { model.refresh()?.join() }, listState, onShare)
             state.refreshFailed -> {
                 Text(stringResource(R.string.badges_failed), color = MaterialTheme.colorScheme.error)
                 OutlinedButton(onClick = model::refresh) { Text(stringResource(R.string.try_again)) }
@@ -80,7 +84,10 @@ fun BadgesTab(model: BadgesViewModel, signedIn: Boolean, onSignIn: () -> Unit, o
 }
 
 @Composable
-private fun BadgeList(progress: UserProgress, filter: BadgeFilter, onFilter: (BadgeFilter) -> Unit, onRefresh: suspend () -> Unit, onShare: (ShareCardModel) -> Unit) {
+private fun BadgeList(
+    progress: UserProgress, filter: BadgeFilter, onFilter: (BadgeFilter) -> Unit, onRefresh: suspend () -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState, onShare: (ShareCardModel) -> Unit,
+) {
     val levelWord = stringResource(R.string.share_level)
     val badgeWord = stringResource(R.string.share_badge)
     val langs = languages()
@@ -94,7 +101,7 @@ private fun BadgeList(progress: UserProgress, filter: BadgeFilter, onFilter: (Ba
     }
     // Pull to refresh, as on the iPhone.
     Refreshable(onRefresh, Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { LevelHeader(progress) }
         item {
             TextButton(onClick = { onShare(ShareCardModel(levelWord, levelText, rank, levelCaption, levelMessage)) }, modifier = Modifier.testTag("share-level")) { Text(stringResource(R.string.invite_share)) }

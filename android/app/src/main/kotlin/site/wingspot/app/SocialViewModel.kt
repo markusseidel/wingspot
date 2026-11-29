@@ -82,6 +82,38 @@ class SocialViewModel(
     /** Where the list of one entry was left, so coming back to it from a check-in shows the same place. */
     fun detailList(key: String) = detailLists.getOrPut(key) { androidx.compose.foundation.lazy.LazyListState() }
 
+    /**
+     * Where each tab's list is, kept here so a tab shows the same place after another tab or a page. Tapping the shown
+     * tab again scrolls it to the top ([scrollToTop]).
+     */
+    var feedList = androidx.compose.foundation.lazy.LazyListState()
+        private set
+    var badgesList = androidx.compose.foundation.lazy.LazyListState()
+        private set
+    var exploreScroll = androidx.compose.foundation.ScrollState(0)
+        private set
+    var profileScroll = androidx.compose.foundation.ScrollState(0)
+        private set
+
+    suspend fun scrollToTop(tab: Tab) {
+        when (tab) {
+            Tab.FEED -> feedList.animateScrollToItem(0)
+            Tab.EXPLORE -> exploreScroll.animateScrollTo(0)
+            Tab.BADGES -> badgesList.animateScrollToItem(0)
+            Tab.PROFILE -> profileScroll.animateScrollTo(0)
+            // Never shown: it opens the check-in form.
+            Tab.CHECK_IN -> Unit
+        }
+    }
+
+    /** For another account: every tab starts at the top again. */
+    private fun forgetTabPlaces() {
+        feedList = androidx.compose.foundation.lazy.LazyListState()
+        badgesList = androidx.compose.foundation.lazy.LazyListState()
+        exploreScroll = androidx.compose.foundation.ScrollState(0)
+        profileScroll = androidx.compose.foundation.ScrollState(0)
+    }
+
     /** How the Feed tab is sorted. New check-ins show first by default. */
     var sort: FeedSort by mutableStateOf(initialSort)
         private set
@@ -368,6 +400,7 @@ class SocialViewModel(
         generation++
         mutable.value = FeedState()
         stack.clear()
+        forgetTabPlaces()
         opened.clear()
         unread = 0
         inbox = emptyList()

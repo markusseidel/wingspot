@@ -42,3 +42,81 @@ extension View {
         tabHeader(title) { EmptyView() }
     }
 }
+
+extension EnvironmentValues {
+    /// Goes up each time the bar button of the tab that is already shown is tapped.
+    @Entry var scrollToTopRequest = 0
+}
+
+extension View {
+    /// For the list at the root of a tab: tapping the tab's button again scrolls it back to the top.
+    func scrollsToTopOnTabTap() -> some View {
+        modifier(ScrollsToTopOnTabTap())
+    }
+}
+
+private struct ScrollsToTopOnTabTap: ViewModifier {
+    @Environment(\.scrollToTopRequest) private var request
+    /// Not while a page covers the list: that tap goes back to the list, which keeps its place. The next one scrolls.
+    @State private var isShown = false
+    /// The request to scroll for. It only moves on while the list is shown.
+    @State private var scrollRequest = 0
+
+    func body(content: Content) -> some View {
+        content
+            .background(ScrollToTop(request: scrollRequest))
+            .onAppear { isShown = true }
+            .onDisappear { isShown = false }
+            .onChange(of: request) {
+                if isShown { scrollRequest += 1 }
+            }
+    }
+}
+
+/// Scrolls the list in front of it to the very top. This goes through UIKit because SwiftUI's `ScrollPosition` has no
+/// effect on a `List`, and `ScrollViewReader` needs a first row to aim at and stops short of the top.
+private struct ScrollToTop: UIViewRepresentable {
+    let request: Int
+
+    final class Coordinator {
+        var done = 0
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIView {
+        context.coordinator.done = request
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        guard request != context.coordinator.done else { return }
+        context.coordinator.done = request
+        guard let scrollView = Self.scrollView(behind: view) else { return }
+        let top = CGPoint(x: scrollView.contentOffset.x, y: -scrollView.adjustedContentInset.top)
+        scrollView.setContentOffset(top, animated: !UIAccessibility.isReduceMotionEnabled)
+    }
+
+    /// The closest scroll view that covers this view, which lies behind the list and has its size.
+    private static func scrollView(behind view: UIView) -> UIScrollView? {
+        let area = view.convert(view.bounds, to: nil)
+        let middle = CGPoint(x: area.midX, y: area.midY)
+        var ancestor = view.superview
+        while let current = ancestor {
+            var queue = [current]
+            while !queue.isEmpty {
+                let next = queue.removeFirst()
+                if let scrollView = next as? UIScrollView, !scrollView.isHidden,
+                   scrollView.convert(scrollView.bounds, to: nil).contains(middle),
+                   scrollView.bounds.height > area.height / 2 {
+                    return scrollView
+                }
+                queue.append(contentsOf: next.subviews)
+            }
+            ancestor = current.superview
+        }
+        return nil
+    }
+}

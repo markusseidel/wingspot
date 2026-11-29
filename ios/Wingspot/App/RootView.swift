@@ -17,6 +17,8 @@ extension EnvironmentValues {
 struct RootView: View {
     @State private var selection: AppTab = .feed
     @State private var isCheckInPresented = false
+    /// How often each tab's button was tapped while that tab was already shown.
+    @State private var topRequests: [AppTab: Int] = [:]
     /// The form a shortcut of the app icon opened the sheet for (#349).
     @State private var requestedKind: CheckInKind?
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
@@ -31,19 +33,19 @@ struct RootView: View {
     var body: some View {
         TabView(selection: tabSelection) {
             Tab("Feed", systemImage: "list.bullet.rectangle", value: AppTab.feed) {
-                FeedScreen()
+                FeedScreen().environment(\.scrollToTopRequest, topRequests[.feed, default: 0])
             }
             Tab("Explore", systemImage: "map", value: AppTab.explore) {
-                ExploreScreen()
+                ExploreScreen().environment(\.scrollToTopRequest, topRequests[.explore, default: 0])
             }
             Tab("Check in", systemImage: "plus.circle.fill", value: AppTab.checkIn) {
                 Color.clear
             }
             Tab("Badges", systemImage: "rosette", value: AppTab.badges) {
-                BadgesScreen()
+                BadgesScreen().environment(\.scrollToTopRequest, topRequests[.badges, default: 0])
             }
             Tab("Profile", systemImage: "person.crop.circle", value: AppTab.profile) {
-                ProfileScreen()
+                ProfileScreen().environment(\.scrollToTopRequest, topRequests[.profile, default: 0])
             }
         }
         .environment(\.openProfileTab) { selection = .profile }
@@ -107,13 +109,16 @@ struct RootView: View {
         account.needsProfileSetup || (account.state == .signedOut && !hasSeenOnboarding)
     }
 
-    /// Selecting the check-in tab presents the sheet instead of switching tabs.
+    /// Selecting the check-in tab presents the sheet instead of switching tabs. Selecting the shown tab again asks it to
+    /// scroll to the top.
     private var tabSelection: Binding<AppTab> {
         Binding(
             get: { selection },
             set: { newValue in
                 if newValue == .checkIn {
                     isCheckInPresented = true
+                } else if newValue == selection {
+                    topRequests[newValue, default: 0] += 1
                 } else {
                     selection = newValue
                 }

@@ -110,6 +110,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     BackHandler(enabled = page != null) { social.back() }
     BackHandler(enabled = page == null && formOpen) { if (editing != null) checkIn.cancelEdit() else checkIn.close() }
 
+    val tabScrolls = androidx.compose.runtime.rememberCoroutineScope()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -121,7 +122,15 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                     Triple(Tab.CHECK_IN, R.string.tab_check_in, R.drawable.ic_tab_check_in), Triple(Tab.BADGES, R.string.tab_badges, R.drawable.ic_tab_badges),
                     Triple(Tab.PROFILE, R.string.tab_profile, R.drawable.ic_tab_profile),
                 )) NavigationBarItem(
-                    selected = social.tab == tab, onClick = { if (tab == Tab.CHECK_IN) checkIn.open() else social.tab = tab },
+                    selected = social.tab == tab,
+                    // A tap on the shown tab scrolls it to the top. From another tab it only shows the tab, where it was left.
+                    onClick = {
+                        when {
+                            tab == Tab.CHECK_IN -> checkIn.open()
+                            tab == social.tab -> tabScrolls.launch { social.scrollToTop(tab) }
+                            else -> social.tab = tab
+                        }
+                    },
                     icon = { Icon(painterResource(icon), contentDescription = null) }, label = { Text(stringResource(label)) }, colors = tabColors(), modifier = Modifier.testTag("tab-$tab"),
                 )
             }
@@ -182,13 +191,13 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                                 },
                             ),
                         ) { FeedTab(social, it, announcements, checkIn) }
-                        Tab.EXPLORE -> Scrolling { ExploreTab(app, social, me, refState, checkInState.all) }
+                        Tab.EXPLORE -> Scrolling(social.exploreScroll) { ExploreTab(app, social, me, refState, checkInState.all) }
                         // Never shown: the Check in tab opens the form (see the tab bar above).
                         Tab.CHECK_IN -> Unit
                         Tab.BADGES -> {
                             val shareContext = androidx.compose.ui.platform.LocalContext.current
                             val shareScope = androidx.compose.runtime.rememberCoroutineScope()
-                            BadgesTab(badges, me != null, { social.tab = Tab.PROFILE }) { card -> if (me != null) shareScope.launch { ShareCards.share(app, shareContext, me, card) } }
+                            BadgesTab(badges, me != null, { social.tab = Tab.PROFILE }, social.badgesList) { card -> if (me != null) shareScope.launch { ShareCards.share(app, shareContext, me, card) } }
                         }
                         // ProfileTab scrolls by itself; a second scroll around it crashes ("infinite height").
                         Tab.PROFILE -> ProfileTab(app, state, model, badges, social, refState, reference::search, reference::refresh, checkInState.all, checkIn::reload)
@@ -200,8 +209,8 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
 }
 
 @Composable
-private fun Scrolling(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+private fun Scrolling(state: androidx.compose.foundation.ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(state), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
 }
 
 /**

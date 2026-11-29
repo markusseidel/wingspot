@@ -83,6 +83,7 @@ struct BadgesScreen: View {
                 }
             }
         }
+        .scrollsToTopOnTabTap()
         .refreshable { await badges.refresh() }
     }
 

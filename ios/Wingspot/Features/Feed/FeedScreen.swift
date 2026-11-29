@@ -227,6 +227,7 @@ struct FeedScreen: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
+        .scrollsToTopOnTabTap()
         .refreshable {
             await announcements.refresh()
             await feed.refresh()
