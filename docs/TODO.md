@@ -16,7 +16,7 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 - [x] E. Android's middle tab opens the check-in form directly; recent check-ins move to a history page in Profile
 - [x] F. Pull to refresh: Android gets it where iOS has it (Feed, check-in page, Activity, Badges, spot review, release notes), and both apps on Profile and the person page. Collections and history hold only data on the phone, so no pull there.
 - [ ] Pull to refresh still missing: Explore ("Busy this week") on both apps, and alert rules on Android (part of Settings)
-- [ ] G. Empty states with a next step and a button
+- [x] G. Empty states with a next step and a button: signed-out Feed and Badges (iOS), empty Feed with "Find people" (Android), empty check-in history, empty Activity (Android look). An empty badge filter stays a plain line on both.
 - [ ] H. Android back arrow and close X instead of text; gear for Settings on both apps
 - [ ] I. Tapping the active tab scrolls to the top (check iOS in the Simulator first)
 - [ ] J. Primary buttons (Check in, Save) pinned to the bottom of the screen
@@ -27,7 +27,7 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 
 - [ ] #184: share a flight or check-in, and the link opens it (best with https links once the website is live)
 - [ ] #310: backup and restore is in the test builds; close the issue once the reporter confirms
-- [ ] Add a KML route to a flight that is already saved (request from #236)
+- [x] Add a KML route to a flight that is already saved (request from #236): "Add a route from a KML file" on the flight's page, both apps
 - [x] "Open mail app" button on the check-your-email screen after a sign-in link was sent
 - [ ] New badge ideas (details in `backend/private`, never in the repo)
 

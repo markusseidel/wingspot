@@ -864,7 +864,9 @@ fun CheckInHistoryPage(state: CheckInState, model: CheckInViewModel, onBack: () 
         Text(stringResource(R.string.delete_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("delete-failed"))
     }
     if (state.recent.isEmpty()) {
-        EmptyState(R.drawable.ic_glyph_binoculars, stringResource(R.string.history_empty_title), stringResource(R.string.history_empty))
+        EmptyState(R.drawable.ic_glyph_binoculars, stringResource(R.string.history_empty_title), stringResource(R.string.history_empty)) {
+            Button(onClick = model::open, modifier = Modifier.testTag("history-check-in")) { Text(stringResource(R.string.check_in)) }
+        }
     } else {
         RecentCheckIns(state.recent, onEdit = model::edit, onDelete = model::delete)
     }

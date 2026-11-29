@@ -6,6 +6,13 @@ enum AppTab: Hashable {
     case feed, explore, checkIn, badges, profile
 }
 
+extension EnvironmentValues {
+    /// Switches to the Profile tab, where signing in is. For the buttons of empty screens.
+    @Entry var openProfileTab: () -> Void = {}
+    /// Opens the check-in sheet, like the middle tab.
+    @Entry var openCheckIn: () -> Void = {}
+}
+
 /// Main navigation (concept §9): five destinations, the center one opens the check-in sheet.
 struct RootView: View {
     @State private var selection: AppTab = .feed
@@ -39,6 +46,8 @@ struct RootView: View {
                 ProfileScreen()
             }
         }
+        .environment(\.openProfileTab) { selection = .profile }
+        .environment(\.openCheckIn) { isCheckInPresented = true }
         .sheet(isPresented: $isCheckInPresented) {
             CheckInSheet(requested: $requestedKind)
         }

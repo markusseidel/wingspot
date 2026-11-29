@@ -5,6 +5,7 @@ import SwiftUI
 
 /// Everything checked in on this iPhone, newest first, with whether it has reached the server.
 struct CheckInHistoryView: View {
+    @Environment(\.openCheckIn) private var openCheckIn
     @Environment(AccountStore.self) private var account
     @Query(sort: \LocalCheckIn.occurredAt, order: .reverse) private var all: [LocalCheckIn]
 
@@ -22,6 +23,9 @@ struct CheckInHistoryView: View {
                     Label("No check-ins yet", systemImage: "binoculars")
                 } description: {
                     Text("Your check-ins will appear here.")
+                } actions: {
+                    Button("Check in") { openCheckIn() }
+                        .buttonStyle(.borderedProminent)
                 }
             } else {
                 List {
