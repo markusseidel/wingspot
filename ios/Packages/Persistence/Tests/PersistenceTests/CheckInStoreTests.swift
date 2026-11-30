@@ -82,6 +82,35 @@ private let dus = SpottedDraft.Place(airportID: 7, code: "DUS")
     if case .seenBefore(let count, _, _) = result.history { #expect(count == 2) } else { Issue.record("expected a count") }
 }
 
+/// Mine, another account's and one without an owner.
+private func threeOwners(_ me: UUID) -> [UUID?] { [me, UUID(), nil] }
+
+@MainActor @Test func anotherAccountsSightingsAreNotCounted() throws {
+    let store = CheckInStore(context: try makeContext())
+    let me = UUID()
+    for (index, owner) in threeOwners(me).enumerated() {
+        let time = Date(timeIntervalSince1970: Double(index + 1) * 1_000)
+        _ = try store.saveSpotted(SpottedDraft(registration: Registration("DAIMA")), ownerID: owner, at: time)
+    }
+    let later = Date(timeIntervalSince1970: 9_000)
+    let mine = try store.saveSpotted(SpottedDraft(registration: Registration("DAIMA")), ownerID: me, at: later)
+    guard case .seenBefore(let count, let lastSeen, _) = mine.history else { Issue.record("expected a count"); return }
+    #expect(count == 3)
+    #expect(lastSeen == Date(timeIntervalSince1970: 3_000))
+}
+
+@MainActor @Test func anotherAccountsFlightsAreNotCountedOnTheRoute() throws {
+    let store = CheckInStore(context: try makeContext())
+    let me = UUID()
+    let draft = FlownDraft(origin: fra, destination: SpottedDraft.Place(airportID: 7, code: "DUS"))
+    for owner in threeOwners(me) {
+        _ = try store.saveFlown(draft, ownerID: owner)
+    }
+    #expect(try store.saveFlown(draft, ownerID: me).timesOnRoute == 3)
+    // Signed out, the phone counts everything, as on Android.
+    #expect(try store.saveFlown(draft).timesOnRoute == 5)
+}
+
 @MainActor @Test func theFirstVisitToAnAirportIsReportedAsFirst() throws {
     let context = try makeContext()
     let result = try CheckInStore(context: context).saveAirport(AirportDraft(airportID: 3, code: "FRA", context: .arriving))
