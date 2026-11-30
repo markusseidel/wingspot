@@ -233,7 +233,7 @@ public struct CheckInStore {
             throw CheckInError.missingAircraft
         }
         // Only what happened before counts for "seen before": a backdated first sighting is a first time.
-        earlier = earlier.filter { $0.occurredAt < date }
+        earlier = Self.mine(earlier, ownerID).filter { $0.occurredAt < date }
 
         let id = UUID.v7(at: date)
         context.insert(LocalCheckIn(
@@ -285,9 +285,10 @@ public struct CheckInStore {
         guard draft.origin.airportID != draft.destination.airportID else { throw CheckInError.sameAirport }
         let from = draft.origin.airportID
         let to = draft.destination.airportID
-        let earlier = try history(FetchDescriptor(predicate: #Predicate {
+        let onRoute = try history(FetchDescriptor(predicate: #Predicate {
             $0.kind == "flown" && $0.originID == from && $0.destinationID == to
         }))
+        let earlier = Self.mine(onRoute, ownerID)
 
         let id = UUID.v7(at: date)
         let flight = draft.flightNumber?.filter { !$0.isWhitespace }.uppercased()
@@ -599,6 +600,12 @@ public struct CheckInStore {
                 createdAt: created
             ))
         }
+    }
+
+    /// This account's entries and those without an owner, as on Android. Signed out, everything.
+    private static func mine(_ entries: [LocalCheckIn], _ ownerID: UUID?) -> [LocalCheckIn] {
+        guard let ownerID else { return entries }
+        return entries.filter { $0.ownerID == nil || $0.ownerID == ownerID }
     }
 
     private func history(_ descriptor: FetchDescriptor<LocalCheckIn>) throws -> [LocalCheckIn] {
