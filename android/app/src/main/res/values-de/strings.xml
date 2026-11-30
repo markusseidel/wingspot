@@ -405,8 +405,9 @@
     <string name="seat_row_label">Sitz</string>
     <string name="distance_label">Entfernung</string>
     <string name="lookup_flight">Flug auf Flightradar24 nachschlagen</string>
-    <string name="lookup_aircraft">Flugzeug auf Flightradar24 nachschlagen</string>
-    <string name="lookup_footer">Öffnet Flightradar24 im Browser. Wingspotted sendet dorthin nichts.</string>
+    <string name="where_now">Wo ist es gerade?</string>
+    <string name="lookup_footer">Öffnet Flightradar24. Wingspotted gibt nur das Kennzeichen oder die Flugnummer im Link weiter.</string>
+    <string name="lookup_hint">Öffnet Flightradar24 außerhalb von Wingspotted</string>
     <string name="close">Schließen</string>
     <string name="salute_action">Salute</string>
     <string name="sort_checked_in">Check-in-Datum</string>

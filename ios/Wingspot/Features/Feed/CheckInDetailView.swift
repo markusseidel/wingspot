@@ -467,21 +467,10 @@ struct CheckInDetailView: View {
         }
     }
 
-    /// Links to look up your own flight on Flightradar24. Nothing from Wingspot is sent there.
+    /// Your own flights and sightings only: a link on someone else's check-in would point to where they are.
     @ViewBuilder private var lookup: some View {
-        let flightPage = isOwn && shown.kind == "flown" ? shown.flightNumber.flatMap(Flightradar24.flight) : nil
-        let aircraftPage = isOwn && shown.kind == "flown" ? shown.registration.flatMap { Registration($0) }.flatMap(Flightradar24.aircraft) : nil
-        if flightPage != nil || aircraftPage != nil {
-            Section {
-                if let flightPage {
-                    Link(destination: flightPage) { Label("Look up the flight on Flightradar24", systemImage: "arrow.up.right.square") }
-                }
-                if let aircraftPage {
-                    Link(destination: aircraftPage) { Label("Look up the aircraft on Flightradar24", systemImage: "arrow.up.right.square") }
-                }
-            } footer: {
-                Text("Opens Flightradar24 in your browser. Nothing from Wingspotted is sent there.")
-            }
+        if isOwn && (shown.kind == "flown" || shown.kind == "spotted") {
+            FlightradarLinks(flightNumber: shown.kind == "flown" ? shown.flightNumber : nil, registration: shown.registration)
         }
     }
 

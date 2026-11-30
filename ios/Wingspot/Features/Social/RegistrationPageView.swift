@@ -29,6 +29,7 @@ struct RegistrationPageView: View {
     var body: some View {
         List {
             header
+            FlightradarLinks(flightNumber: nil, registration: registration)
             yourSightings
             if account.userID != nil {
                 if terms.hasAccepted {

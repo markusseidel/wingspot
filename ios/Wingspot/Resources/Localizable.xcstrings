@@ -3295,16 +3295,6 @@
         }
       }
     },
-    "Look up the aircraft on Flightradar24" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flugzeug auf Flightradar24 nachschlagen"
-          }
-        }
-      }
-    },
     "Look up the flight on Flightradar24" : {
       "localizations" : {
         "de" : {
@@ -4141,16 +4131,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Systemeinstellungen öffnen"
-          }
-        }
-      }
-    },
-    "Opens Flightradar24 in your browser. Nothing from Wingspotted is sent there." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnet Flightradar24 im Browser. Wingspotted sendet dorthin nichts."
           }
         }
       }
@@ -7253,6 +7233,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup vom %1$@ von %2$@: %3$lld Routen, %4$lld Check-ins."
+          }
+        }
+      }
+    },
+    "Where is it now?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo ist es gerade?"
+          }
+        }
+      }
+    },
+    "Opens Flightradar24, outside Wingspotted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Flightradar24 außerhalb von Wingspotted"
+          }
+        }
+      }
+    },
+    "Opens Flightradar24. Wingspotted only passes the registration or flight number in the link." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Flightradar24. Wingspotted gibt nur das Kennzeichen oder die Flugnummer im Link weiter."
           }
         }
       }

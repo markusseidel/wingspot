@@ -1,0 +1,19 @@
+{
+  "about": "The Flightradar24 pages both apps link to. A null url means no link is shown.",
+  "aircraft": [
+    {"input": "D-AIMA", "url": "https://www.flightradar24.com/data/aircraft/d-aima"},
+    {"input": " daima ", "url": "https://www.flightradar24.com/data/aircraft/d-aima"},
+    {"input": "D AIMA", "url": "https://www.flightradar24.com/data/aircraft/d-aima"},
+    {"input": "n123ab", "url": "https://www.flightradar24.com/data/aircraft/n123ab"},
+    {"input": "", "url": null},
+    {"input": "   ", "url": null},
+    {"input": "D-AIMA/../x", "url": null}
+  ],
+  "flight": [
+    {"input": "LH400", "url": "https://www.flightradar24.com/data/flights/lh400"},
+    {"input": " lh 400 ", "url": "https://www.flightradar24.com/data/flights/lh400"},
+    {"input": "U2-8001", "url": "https://www.flightradar24.com/data/flights/u28001"},
+    {"input": "", "url": null},
+    {"input": " - ", "url": null}
+  ]
+}
