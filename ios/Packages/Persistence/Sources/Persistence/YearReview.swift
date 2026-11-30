@@ -197,10 +197,15 @@ public struct YearReview: Equatable, Sendable, Encodable {
             newAircraft = Self.positive(Set(inYear.compactMap(\.registration)).subtracting(before.compactMap(\.registration)).count)
         }
 
-        let unlocked = allBadges
-            .compactMap { badge in badge.unlockedAt.map { (id: badge.id, level: badge.level, at: $0) } }
-            .filter { $0.level > 0 && yearOf($0.at) == year }
-            .sorted { $0.at != $1.at ? $0.at > $1.at : $0.id < $1.id }
+        // Spelled out with types: an older compiler gives up on this as one chain.
+        let inThisYear: [(id: String, at: Date)] = allBadges.compactMap { (badge: Badge) -> (id: String, at: Date)? in
+            guard badge.level > 0, let at = badge.unlockedAt, yearOf(at) == year else { return nil }
+            return (badge.id, at)
+        }
+        let unlocked = inThisYear.sorted { (a: (id: String, at: Date), b: (id: String, at: Date)) -> Bool in
+            if a.at != b.at { return a.at > b.at }
+            return a.id < b.id
+        }
         newBadges = Self.positive(unlocked.count)
         badges = unlocked.isEmpty ? nil : unlocked.prefix(6).map(\.id)
     }
