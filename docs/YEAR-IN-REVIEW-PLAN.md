@@ -1,6 +1,6 @@
 # Your year in review: plan
 
-Date: 2026-11-29. Status: plan only, nothing is built. The open decisions are in section 15.
+Date: 2026-11-29. Status: step 1 (the calculation) is built on both apps; nothing shows in the apps yet. The decisions were taken on 2026-11-30 (section 15).
 
 A personal look back at the year, like Spotify Wrapped: a few full-screen cards you swipe through, and one picture to share.
 
@@ -23,7 +23,7 @@ A personal look back at the year, like Spotify Wrapped: a few full-screen cards 
 | English and German | More languages |
 | A server switch to turn it on and off | Push notification, Feed card with a button |
 
-**Name:** "Your 2026" as the title, "Your year in review" as the row that opens it. German: "Dein 2026" and "Dein Jahresrückblick". Don't use "Wrapped": it is Spotify's name for its feature (we have not done a trademark check). [CONCEPT.md](CONCEPT.md) §6.2 still says "Wingspot Wrapped".
+**Name:** "Your 2026" as the title, "Your year in review" as the row that opens it. German: "Dein 2026" and "Dein Jahresrückblick". Don't use "Wrapped": it is Spotify's name for its feature (we have not done a trademark check).
 
 **Relation to other plans:** [EXTENDED-STATS.md](EXTENDED-STATS.md) lists a year in review as step 4 and as a Pro feature. This plan builds it first and on its own, without the rest of that view. What we write here (the year filter, the shared test file) can be reused there.
 
@@ -129,7 +129,8 @@ Rules for all cards:
 
 - "Entries" below means the counted check-ins of the year **without** automatic visits, unless a card says otherwise.
 - A line without data is left out. A card without any line is left out. **Never show a zero as a result.**
-- When two things tie: the higher count wins, then the most recent, then the name in alphabetical order. This is the order `Collections` uses.
+- When two things tie: the higher count wins, then the most recent, then the name in alphabetical order. This is the order `Collections` uses. Longest flight: the distance counts instead of the count. Busiest month: the later month wins. A route's name is its two codes in the direction shown.
+- Countries are listed in alphabetical order of their code.
 - A "most …" line needs a count of **at least 2**. "Most seen: D-AIXP (1 time)" says nothing.
 - "New this year" lines show only when the logbook has at least one entry **before** 1 January. Without that, everything would be new.
 - Distances follow the km, mi or NM setting.
@@ -350,7 +351,7 @@ Each step is its own pull request for both apps. Nothing is merged or built with
 | Step | Contents | Done when |
 |---|---|---|
 | 0 | **Done (#418):** Android stores the owner of each check-in and filters and uploads by it, as iOS does | Done: tested with two accounts |
-| 1 | `YearReview` on both apps, the country lookup, the shared test file | Both apps pass the same cases |
+| 1 | **Built:** `YearReview` on both apps, the country lookup, the shared test file | Both apps pass the same cases |
 | 2 | The cards, the Profile row and signed-out button, the friendly page, the season and the flag, strings | Screen checks pass with the flag forced on |
 | 3 | Share picture, preview and the name switch | Pictures from both apps look the same |
 | 4 | Test build, tester feedback, fixes | Owner says it's ready |
@@ -385,24 +386,26 @@ Today is Sunday, 29 November. These are targets, not promises.
 |---|---|
 | Thin data makes it dull | Hide empty lines, friendly page below 5 entries, invite to import and backdate |
 | "My number is wrong" | The automatic-visit rule, fixed rules for year and ties, "From the check-ins on this phone" |
-| The total differs from the Profile | Decision 1. If it stays, the first card shows the three parts so the sum is clear |
+| The total differs from the Profile | Decision 1. The first card shows the three parts so the sum is clear |
 | iOS and Android disagree | One shared test file, side-by-side screen check |
 | A shared picture shows too much | Fixed list of what may be on it, preview, name off by default |
 | A serious bug after release | Turn the flag off. The row disappears the next time the app reads the config |
 | Not enough testing time | The cut order in section 13 |
 
-## 15. Decisions for the owner
+## 15. Decisions
 
-| # | Question | Recommendation |
+Taken by the owner on 2026-11-30.
+
+| # | Question | Decision |
 |---|---|---|
-| 1 | Should a flight count as 1 check-in in the review (the Profile counts it as 3)? | **Yes, 1.** It is what people expect. Changing the Profile number would be a separate task |
-| 2 | Free for everyone, or Pro? | **Free.** There is no billing yet, and shared pictures bring new users. CONCEPT §13 says Pro adds depth. Decide again before next December |
-| 3 | Name: "Your 2026" and "Your year in review"? | **Yes** |
-| 4 | Name and invite code on the share picture | **A switch, off by default.** The other choice is always on, like today's cards, which helps invites |
-| 5 | Season 1 December to 31 January? | **Yes** |
-| 6 | At least 5 check-ins before the cards show? | **Yes** |
-| 7 | A "catch of the year" you pick yourself? | **Later.** It needs a picker and has to remember the choice |
-| 8 | Fix the Android account problem (step 0) first, or next to the review? | **Done in #418** |
+| 1 | How does a flight count in the review (the Profile counts it as 3)? | **As 1 check-in.** Changing the Profile number would be a separate task |
+| 2 | Free for everyone, or Pro? | **Free.** There is no billing yet. CONCEPT §13 says Pro adds depth, so decide again before next December |
+| 3 | Name | **"Your 2026" and "Your year in review"** ("Dein 2026", "Dein Jahresrückblick") |
+| 4 | Name and invite code on the share picture | **A switch, off by default** |
+| 5 | Season | **1 December to 31 January** |
+| 6 | Smallest logbook for the cards | **5 check-ins** |
+| 7 | A "catch of the year" you pick yourself | **Later** |
+| 8 | The Android account problem (step 0) | **Done in #418** |
 
 ## 16. Later
 

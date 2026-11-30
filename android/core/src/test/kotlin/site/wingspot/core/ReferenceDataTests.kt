@@ -53,6 +53,11 @@ class ReferenceDataTests {
     }
 
     @Test
+    fun countryCodesLeaveOutUnknownAirports() = runBlocking {
+        assertEquals(mapOf(1L to "DE", 3L to "DE"), database().countryCodes(setOf(1L, 3L, 99L)))
+    }
+
+    @Test
     fun searchQueriesAreBuiltLikeOnTheIPhone() {
         assertEquals("\"munich\"*", SearchQuery.fts("Munich"))
         assertEquals("(\"crj900\"* OR (\"crj\"* \"900\"*))", SearchQuery.fts("crj900"))

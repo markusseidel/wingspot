@@ -92,6 +92,11 @@ class ReferenceDatabase private constructor(private val connection: SQLiteConnec
         { it.bindText(1, icao.trim().uppercase()) },
     ) { AircraftType(it.getText(0), it.getText(1), it.getText(2)) }.firstOrNull()
 
+    /** The country code of each of these airports, such as `DE`. Unknown ids are left out. */
+    suspend fun countryCodes(airportIds: Set<Long>): Map<Long, String> = airportIds.mapNotNull { id ->
+        query("SELECT country_code FROM airports WHERE id = ?", { it.bindLong(1, id) }) { id to it.getText(0) }.firstOrNull()
+    }.toMap()
+
     /** The airport with this IATA code. Boarding passes carry IATA codes. */
     suspend fun airport(iata: String): Airport? = query(
         """
