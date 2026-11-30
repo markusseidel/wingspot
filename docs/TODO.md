@@ -31,7 +31,7 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 - [x] "Open mail app" button on the check-your-email screen after a sign-in link was sent
 - [ ] New badge ideas (details in `backend/private`, never in the repo)
 - [ ] Your year in review: full-screen cards and a share picture, December and January ([YEAR-IN-REVIEW-PLAN.md](YEAR-IN-REVIEW-PLAN.md); the decisions in section 15 are open)
-- [ ] Android: check-ins on the phone don't record their account, unlike iOS. Confirm with two accounts, then fix ([YEAR-IN-REVIEW-PLAN.md](YEAR-IN-REVIEW-PLAN.md) 4.4)
+- [x] Android: each check-in on the phone keeps its account, as on iOS (#418). Older ones get the phone's account only when one account ever used it
 
 ### Rename leftovers ([RENAME-WINGSPOTTED-PLAN.md](RENAME-WINGSPOTTED-PLAN.md))
 

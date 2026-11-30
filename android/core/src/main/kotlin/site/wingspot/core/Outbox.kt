@@ -307,7 +307,7 @@ class Outbox(
                 // A server that doesn't have the function yet: nothing to restore, and nothing to keep retrying.
                 return Restored(added)
             }
-            added += store.restore(page)
+            added += store.restore(page, user)
             if (page.size < RESTORE_PAGE) break
             after = page.last().let { it.occurredAt to it.id }
         }
@@ -409,6 +409,7 @@ class Outbox(
             } catch (e: ApiException.Retry) {
                 return SyncOutcome.RetryLater
             } ?: return SyncOutcome.SignedOut
+            userId()?.let { user -> store.claim(batch.map { it.id }, user) }
             val results = try {
                 try {
                     uploadKeepingTheCore(batch, token)

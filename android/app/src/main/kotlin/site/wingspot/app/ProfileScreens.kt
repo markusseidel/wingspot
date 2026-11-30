@@ -219,7 +219,7 @@ fun ProfileTab(
                         model.deleteAccount()
                         social.clear(); badges.begin(null)
                         me?.let { app.prefs.forget(it) }
-                        app.checkIns.deleteEverything()
+                        me?.let { app.checkIns.deleteAccount(it) }
                         onLocalDataChanged()
                     } catch (e: ApiException) {
                         problem = R.string.delete_account_failed

@@ -127,6 +127,8 @@ data class LocalCheckIn(
     val syncedAt: Instant? = null,
     /** False for an entry that only has a day (a backdated check-in, #312): then no time of day is shown. */
     val timeKnown: Boolean = true,
+    /** The account it was saved with (#418). Null when saved signed out, and for older ones whose account isn't known. */
+    val ownerId: String? = null,
 ) {
     /** The check-in date: when it was saved here, else when it reached the server, else the date of the flight or sighting. */
     val enteredAt: Instant
@@ -139,6 +141,12 @@ data class LocalCheckIn(
             "airport" -> airportCode ?: "?"
             else -> registration ?: typeIcao ?: "?"
         }
+}
+
+/** The account ids that appear in the names of per-account settings, such as "firstSeen.<id>". */
+fun accountIdsIn(keys: Collection<String>): Set<String> {
+    val id = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+    return keys.flatMap { key -> id.findAll(key).map { it.value.lowercase() }.toList() }.toSet()
 }
 
 /** A photo waiting on the phone to go up with its check-in. The JPEG has no metadata. */
@@ -159,6 +167,43 @@ data class SpottedResult(val id: UUID, val subject: String, val history: History
  */
 class CheckInStore private constructor(private val connection: SQLiteConnection, private val tracks: FlightTrackFiles? = null) {
     private val lock = Mutex()
+
+    /** The signed-in account's id, or null when signed out. Every check-in keeps the one it was saved with. */
+    var owner: () -> String? = { null }
+
+    /**
+     * SQL for the check-ins the person on the phone works with, as on the iPhone: their own and those without an owner.
+     * Signed out, all of them.
+     */
+    private fun mine(column: String = "owner_id"): String {
+        val me = owner()?.lowercase() ?: return "1"
+        return "($column IS NULL OR $column = '${me.replace("'", "''")}')"
+    }
+
+    private fun setOwner(id: UUID, user: String?) {
+        if (user == null) return
+        connection.prepare("UPDATE checkins SET owner_id = ? WHERE id = ?").use { it.bindText(1, user.lowercase()); it.bindText(2, id.toString()); it.step() }
+    }
+
+    /** Gives check-ins saved signed out to the account that is about to upload them, so a failed try can't pass them to another one. */
+    suspend fun claim(ids: Collection<UUID>, user: String) = db {
+        for (id in ids) {
+            connection.prepare("UPDATE checkins SET owner_id = ? WHERE id = ? AND owner_id IS NULL").use {
+                it.bindText(1, user.lowercase()); it.bindText(2, id.toString()); it.step()
+            }
+        }
+    }
+
+    /**
+     * For check-ins saved before the phone kept their account (#418): when [known] and the restore records name exactly one
+     * account, they are its. With none or several they stay without an owner, because nothing says whose they are.
+     */
+    suspend fun adoptOldCheckIns(known: Set<String>) = db {
+        val accounts = known.map { it.lowercase() }.toMutableSet()
+        connection.prepare("SELECT user_id FROM restored").use { while (it.step()) accounts += it.getText(0).lowercase() }
+        val only = accounts.singleOrNull() ?: return@db
+        connection.prepare("UPDATE checkins SET owner_id = ? WHERE owner_id IS NULL").use { it.bindText(1, only); it.step() }
+    }
 
     /**
      * Saves a spotted check-in. Throws [IllegalArgumentException] without an aircraft. The registration is already
@@ -192,6 +237,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                 if (timeKnown) it.bindNull(13) else it.bindLong(13, 0)
                 it.step()
             }
+            setOwner(id, owner())
             SpottedResult(id, subject, if (before == null) History.FirstTime else History.SeenBefore(before.first + 1, before.second))
         }
     }
@@ -207,7 +253,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                 id, draft.place, draft.context, now, draft.latitude, draft.longitude, tagged = draft.tagged, sourceId = draft.sourceId,
                 spotId = draft.spotId, spotName = draft.spotName, timeKnown = timeKnown,
             )
-            AirportResult(id, draft.place.code, count("kind = 'airport' AND airport_id = ?") { it.bindLong(1, draft.place.airportId) })
+            AirportResult(id, draft.place.code, count("kind = 'airport' AND airport_id = ? AND ${mine()}") { it.bindLong(1, draft.place.airportId) })
         }
     }
 
@@ -232,6 +278,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
             if (timeKnown) it.bindNull(14) else it.bindLong(14, 0)
             it.step()
         }
+        setOwner(id, owner())
     }
 
     /**
@@ -241,7 +288,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
     suspend fun saveFlown(draft: FlownDraft, at: Instant = Instant.now(), id: UUID = Uuid7.generate(at.toEpochMilli())): FlownResult {
         require(draft.origin.airportId != draft.destination.airportId) { "A flight needs two different airports." }
         return db {
-            val earlier = count("kind = 'flown' AND origin_id = ? AND destination_id = ?") {
+            val earlier = count("kind = 'flown' AND origin_id = ? AND destination_id = ? AND ${mine()}") {
                 it.bindLong(1, draft.origin.airportId); it.bindLong(2, draft.destination.airportId)
             }
             val number = draft.flightNumber?.filterNot { it.isWhitespace() }?.uppercase()?.ifEmpty { null }
@@ -264,6 +311,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                 it.bindLong(14, System.currentTimeMillis())
                 it.step()
             }
+            setOwner(id, owner())
             insertAirport(Uuid7.generate(at.toEpochMilli()), draft.origin, VisitContext.DEPARTING, at, null, null, flightId = id)
             insertAirport(Uuid7.generate(at.toEpochMilli()), draft.destination, VisitContext.ARRIVING, at, null, null, flightId = id)
             FlownResult(id, "${draft.origin.code} → ${draft.destination.code}", earlier + 1)
@@ -291,10 +339,11 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                 """UPDATE checkins SET occurred_at = ? WHERE kind = 'airport' AND visit_context IN ('departing', 'arriving')
                        AND (flight_id = ? OR (flight_id IS NULL
                          AND occurred_at = (SELECT occurred_at FROM checkins WHERE id = ?)
-                         AND airport_id IN (SELECT origin_id FROM checkins WHERE id = ? UNION SELECT destination_id FROM checkins WHERE id = ?)))""",
+                         AND airport_id IN (SELECT origin_id FROM checkins WHERE id = ? UNION SELECT destination_id FROM checkins WHERE id = ?)
+                         AND owner_id IS (SELECT owner_id FROM checkins WHERE id = ?)))""",
             ).use {
                 it.bindLong(1, occurredAt.toEpochMilli())
-                for (i in 2..5) it.bindText(i, id.toString())
+                for (i in 2..6) it.bindText(i, id.toString())
                 it.step()
             }
             connection.prepare("UPDATE checkins SET occurred_at = ? WHERE id = ?").use {
@@ -449,9 +498,9 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
     suspend fun delete(id: UUID) = db {
         // The visits linked to the flight, and for visits without a link the ones found by time and airports.
         val visits = """SELECT v.id FROM checkins v, checkins f WHERE f.id = ? AND f.kind = 'flown' AND v.kind = 'airport'
-               AND v.visit_context IN ('departing', 'arriving') AND (v.flight_id = f.id OR (v.flight_id IS NULL AND v.occurred_at = f.occurred_at
+               AND v.visit_context IN ('departing', 'arriving') AND (v.flight_id = f.id OR (v.flight_id IS NULL AND v.occurred_at = f.occurred_at AND v.owner_id IS f.owner_id
                AND v.airport_id IN (f.origin_id, f.destination_id)
-               AND NOT EXISTS (SELECT 1 FROM checkins o WHERE o.kind = 'flown' AND o.id <> f.id AND o.occurred_at = f.occurred_at
+               AND NOT EXISTS (SELECT 1 FROM checkins o WHERE o.kind = 'flown' AND o.id <> f.id AND o.occurred_at = f.occurred_at AND o.owner_id IS f.owner_id
                                AND v.airport_id IN (o.origin_id, o.destination_id))))"""
         for (sql in listOf("DELETE FROM photos WHERE checkin_id IN ($visits)", "DELETE FROM checkins WHERE id IN ($visits)")) {
             connection.prepare(sql).use { it.bindText(1, id.toString()); it.step() }
@@ -508,7 +557,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
         connection.prepare(
             """SELECT p.id, p.checkin_id, p.jpeg, p.width, p.height FROM photos p
                JOIN checkins c ON c.id = p.checkin_id
-               WHERE p.sync_state = 'pending' AND c.sync_state = 'synced' ORDER BY p.created_at ASC""",
+               WHERE p.sync_state = 'pending' AND c.sync_state = 'synced' AND ${mine("c.owner_id")} ORDER BY p.created_at ASC""",
         ).use { s ->
             buildList {
                 while (s.step()) add(LocalPhoto(UUID.fromString(s.getText(0)), UUID.fromString(s.getText(1)), s.getBlob(2), s.getLong(3).toInt(), s.getLong(4).toInt()))
@@ -546,7 +595,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
     /** (count, last time) of spotted check-ins of this registration or type from before [before], or null. A backdated first sighting is a first time. */
     private fun timesSeen(subject: String, before: Instant): Pair<Int, Instant>? =
         connection.prepare(
-            "SELECT COUNT(*), MAX(occurred_at) FROM checkins WHERE kind = 'spotted' AND occurred_at < ? AND (registration = ? OR (registration IS NULL AND type_icao = ?))",
+            "SELECT COUNT(*), MAX(occurred_at) FROM checkins WHERE kind = 'spotted' AND occurred_at < ? AND (registration = ? OR (registration IS NULL AND type_icao = ?)) AND ${mine()}",
         ).use {
             it.bindLong(1, before.toEpochMilli()); it.bindText(2, subject); it.bindText(3, subject)
             it.step()
@@ -558,7 +607,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
      * Adds check-ins the server has and this phone doesn't, as [SyncState.SYNCED]. One this phone already has is left
      * as it is. Returns how many were added.
      */
-    suspend fun restore(items: List<LocalCheckIn>): Int = db {
+    suspend fun restore(items: List<LocalCheckIn>, user: String? = null): Int = db {
         var added = 0
         for (c in items) {
             connection.prepare(
@@ -579,6 +628,8 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                 it.step()
             }
             connection.prepare("SELECT changes()").use { it.step(); added += it.getLong(0).toInt() }
+            // The server only sends an account its own: this also settles one that was here without an owner, or a wrong one.
+            setOwner(c.id, user)
         }
         added
     }
@@ -611,7 +662,10 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                 long(26, if (synced) System.currentTimeMillis() else null)
                 it.step()
             }
-            connection.prepare("SELECT changes()").use { s -> s.step(); if (s.getLong(0) > 0) added.add(c.id) }
+            var isNew = false
+            connection.prepare("SELECT changes()").use { s -> s.step(); isNew = s.getLong(0) > 0 }
+            // As on the iPhone: one the server has keeps the file's account, or gets the signed-in one; an unsent one has none.
+            if (isNew) { added.add(c.id); if (c.syncState == SyncState.SYNCED) setOwner(c.id, c.ownerId ?: owner()) }
         }
         added
     }
@@ -630,8 +684,25 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
     /** Forgets which accounts were fetched from the server, so the next sign-in fetches again and adds what is missing. */
     suspend fun forgetRestored() = db { connection.execSQL("DELETE FROM restored") }
 
-    /** Every check-in on this phone, newest first. For the profile numbers and collections. */
-    suspend fun all(): List<LocalCheckIn> = select("ORDER BY occurred_at DESC, id DESC")
+    /** This account's check-ins (see [mine]), newest first. For the lists, the profile numbers and collections. */
+    suspend fun all(): List<LocalCheckIn> = select("WHERE ${mine()} ORDER BY occurred_at DESC, id DESC")
+
+    /** Every check-in on this phone, whoever saved it. For backups. */
+    suspend fun everything(): List<LocalCheckIn> = select("ORDER BY occurred_at DESC, id DESC")
+
+    /** Removes a deleted account's check-ins from this phone, with their photos and routes. Others stay. */
+    suspend fun deleteAccount(user: String) {
+        val theirs = everything().filter { it.ownerId == user.lowercase() }.map { it.id }
+        db {
+            for (id in theirs) {
+                for (sql in listOf("DELETE FROM photos WHERE checkin_id = ?", "DELETE FROM checkins WHERE id = ?")) {
+                    connection.prepare(sql).use { it.bindText(1, id.toString()); it.step() }
+                }
+                tracks?.delete(id)
+            }
+            connection.prepare("DELETE FROM restored WHERE user_id = ?").use { it.bindText(1, user); it.step() }
+        }
+    }
 
     /** Removes everything on this phone, for example after the account was deleted. */
     suspend fun deleteEverything() = db {
@@ -642,11 +713,11 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
     }
 
     /** Newest first. */
-    suspend fun recent(limit: Int = 50): List<LocalCheckIn> = select("ORDER BY occurred_at DESC, id DESC LIMIT $limit")
+    suspend fun recent(limit: Int = 50): List<LocalCheckIn> = select("WHERE ${mine()} ORDER BY occurred_at DESC, id DESC LIMIT $limit")
 
     /** The oldest not yet uploaded, in the order they were made. */
     suspend fun pending(limit: Int = 50): List<LocalCheckIn> =
-        select("WHERE sync_state = 'pending' ORDER BY occurred_at ASC, id ASC LIMIT $limit")
+        select("WHERE sync_state = 'pending' AND ${mine()} ORDER BY occurred_at ASC, id ASC LIMIT $limit")
 
     suspend fun markSynced(ids: Collection<UUID>) = setState(ids, "synced", null, syncedAt = System.currentTimeMillis())
 
@@ -681,7 +752,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
     private suspend fun select(tail: String): List<LocalCheckIn> = db {
         connection.prepare(
             """SELECT id, kind, occurred_at, registration, type_icao, airport_id, latitude, longitude, sync_state, reject_code,
-                      airport_code, origin_id, destination_id, origin_code, destination_code, flight_number, cabin, seat, visit_context, flight_id, tagged_ids, source_id, spot_id, spot_name, visit_id, saved_at, synced_at, time_known
+                      airport_code, origin_id, destination_id, origin_code, destination_code, flight_number, cabin, seat, visit_context, flight_id, tagged_ids, source_id, spot_id, spot_name, visit_id, saved_at, synced_at, time_known, owner_id
                FROM checkins $tail""",
         ).use { s ->
             buildList {
@@ -696,7 +767,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                             s.text(20)?.let { list -> list.split(",").filter { it.isNotBlank() }.map(UUID::fromString) },
                             s.text(21)?.let(UUID::fromString),
                             s.long(22), s.text(23), s.text(24)?.let(UUID::fromString),
-                            s.long(25)?.let(Instant::ofEpochMilli), s.long(26)?.let(Instant::ofEpochMilli), s.long(27) != 0L,
+                            s.long(25)?.let(Instant::ofEpochMilli), s.long(26)?.let(Instant::ofEpochMilli), s.long(27) != 0L, s.text(28),
                         ),
                     )
                 }
@@ -743,6 +814,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                 "destination_code" to "TEXT", "flight_number" to "TEXT", "cabin" to "TEXT", "seat" to "TEXT",
                 "visit_context" to "TEXT", "synced_at" to "INTEGER", "flight_id" to "TEXT", "tagged_ids" to "TEXT", "source_id" to "TEXT",
                 "spot_id" to "INTEGER", "spot_name" to "TEXT", "visit_id" to "TEXT", "saved_at" to "INTEGER", "time_known" to "INTEGER",
+                "owner_id" to "TEXT",
             )) if (name !in have) connection.execSQL("ALTER TABLE checkins ADD COLUMN $name $type")
             connection.execSQL("CREATE INDEX IF NOT EXISTS checkins_pending ON checkins (sync_state, occurred_at)")
             connection.execSQL(
