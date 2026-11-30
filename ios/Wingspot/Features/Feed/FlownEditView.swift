@@ -5,17 +5,28 @@ import SwiftData
 import SwiftUI
 import WingspotCore
 
-/// Where to look a flight or an aircraft up on Flightradar24. Wingspot sends nothing there: the link only opens the page.
-enum Flightradar24 {
-    /// The page of a flight number such as `LH400`, which lists the aircraft that flew it.
-    static func flight(_ flightNumber: String) -> URL? {
-        let code = flightNumber.filter { $0.isLetter || $0.isNumber }.lowercased()
-        return code.isEmpty ? nil : URL(string: "https://www.flightradar24.com/data/flights/\(code)")
-    }
+/// "Where is it now?" and the flight's page, both on Flightradar24. Nothing shows without a registration or flight number.
+struct FlightradarLinks: View {
+    let flightNumber: String?
+    let registration: String?
 
-    /// The page of a registration such as `D-AIMA`, with its type and history.
-    static func aircraft(_ registration: Registration) -> URL? {
-        URL(string: "https://www.flightradar24.com/data/aircraft/\(registration.value.lowercased())")
+    var body: some View {
+        let aircraftPage = registration.flatMap(Flightradar24.aircraft)
+        let flightPage = flightNumber.flatMap(Flightradar24.flight)
+        if aircraftPage != nil || flightPage != nil {
+            Section {
+                if let aircraftPage {
+                    Link(destination: aircraftPage) { Label("Where is it now?", systemImage: "arrow.up.right.square") }
+                        .accessibilityHint("Opens Flightradar24, outside Wingspotted")
+                }
+                if let flightPage {
+                    Link(destination: flightPage) { Label("Look up the flight on Flightradar24", systemImage: "arrow.up.right.square") }
+                        .accessibilityHint("Opens Flightradar24, outside Wingspotted")
+                }
+            } footer: {
+                Text("Opens Flightradar24. Wingspotted only passes the registration or flight number in the link.")
+            }
+        }
     }
 }
 
@@ -113,7 +124,7 @@ struct FlownEditView: View {
                     PhotoSection(photos: $photos, isPreparing: $isPreparingPhoto, limit: roomForPhotos, existing: existingPhotos, removedExisting: $removedPhotos, removable: onDeletePhoto != nil)
                 }
                 Section { CheckInVisibilityPicker(checkInID: flightID) }
-                lookup
+                FlightradarLinks(flightNumber: flightNumber, registration: registration?.value)
             }
             .pinnedButton("Save", disabled: saveDisabled) { Task { await save() } }
             .navigationTitle("Edit flight")
@@ -130,24 +141,6 @@ struct FlownEditView: View {
                 Text("Please try again.")
             }
             .task { load() }
-        }
-    }
-
-    /// Links to look up the aircraft, for a flight number or registration that is filled in.
-    @ViewBuilder private var lookup: some View {
-        let flightPage = Flightradar24.flight(flightNumber)
-        let aircraftPage = registration.flatMap(Flightradar24.aircraft)
-        if flightPage != nil || aircraftPage != nil {
-            Section {
-                if let flightPage {
-                    Link(destination: flightPage) { Label("Look up the flight on Flightradar24", systemImage: "arrow.up.right.square") }
-                }
-                if let aircraftPage {
-                    Link(destination: aircraftPage) { Label("Look up the aircraft on Flightradar24", systemImage: "arrow.up.right.square") }
-                }
-            } footer: {
-                Text("Opens Flightradar24 in your browser. Nothing from Wingspotted is sent there.")
-            }
         }
     }
 

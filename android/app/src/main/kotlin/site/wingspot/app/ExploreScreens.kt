@@ -353,6 +353,7 @@ fun RegistrationPage(app: WingspotApp, model: SocialViewModel, registration: Str
         Text(registration.uppercase(), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
         typeName?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         typeCode?.let { code -> OutlinedButton(onClick = { model.open(Route.TypePage(code)) }) { Text(stringResource(R.string.type_page, code)) } }
+        FlightradarLinks(null, registration)
         YouSection(mine.size, mine.minOfOrNull { it.occurredAt }, mine.maxOfOrNull { it.occurredAt }, R.string.not_seen_aircraft)
         RecentList(app, model, me, { app.social.registrationCheckIns(registration, it) }, onTypeFound = {
             if (typeCode == null) { typeCode = it.typeIcao; typeName = it.typeName }

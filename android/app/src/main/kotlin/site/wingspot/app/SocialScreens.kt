@@ -1,5 +1,6 @@
 package site.wingspot.app
 
+import androidx.compose.ui.semantics.onClick
 import android.graphics.BitmapFactory
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
@@ -643,14 +644,11 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                     }
                 }
             }
-            val flightPage = if (shown.userId == me && shown.kind == "flown") shown.flightNumber?.let(Flightradar24::flight) else null
-            val aircraftPage = if (shown.userId == me && shown.kind == "flown") shown.registration?.let(Flightradar24::aircraft) else null
-            if (flightPage != null || aircraftPage != null) item {
-                val uri = androidx.compose.ui.platform.LocalUriHandler.current
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    flightPage?.let { TextButton(onClick = { uri.openUri(it) }) { Text(stringResource(R.string.lookup_flight)) } }
-                    aircraftPage?.let { TextButton(onClick = { uri.openUri(it) }) { Text(stringResource(R.string.lookup_aircraft)) } }
-                    Text(stringResource(R.string.lookup_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Your own flights and sightings only: a link on someone else's check-in would point to where they are.
+            if (shown.userId == me && (shown.kind == "flown" || shown.kind == "spotted")) {
+                val flightNumber = if (shown.kind == "flown") shown.flightNumber else null
+                if (flightNumber?.let(Flightradar24::flight) != null || shown.registration?.let(Flightradar24::aircraft) != null) {
+                    item { FlightradarLinks(flightNumber, shown.registration) }
                 }
             }
             item {
@@ -954,5 +952,26 @@ private fun shareCardOf(item: site.wingspot.core.FeedItem, flown: String, airpor
         }
         "airport" -> item.airportCode?.let { ShareCardModel(airport, it, null, date, "$it (Wingspotted)") }
         else -> (item.registration ?: item.typeIcao)?.let { ShareCardModel(spotted, it, item.typeName, date, "$it (Wingspotted)") }
+    }
+}
+
+/** "Where is it now?" and the flight's page, both on Flightradar24. Nothing shows without a registration or flight number. */
+@Composable
+internal fun FlightradarLinks(flightNumber: String?, registration: String?) {
+    val aircraftPage = registration?.let(Flightradar24::aircraft)
+    val flightPage = flightNumber?.let(Flightradar24::flight)
+    if (aircraftPage == null && flightPage == null) return
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    // TalkBack reads this as what a double tap does.
+    val leaves = stringResource(R.string.lookup_hint)
+    val link = Modifier.semantics { onClick(label = leaves, action = null) }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        aircraftPage?.let {
+            TextButton(onClick = { runCatching { uri.openUri(it) } }, modifier = link.testTag("where-now")) { Text(stringResource(R.string.where_now)) }
+        }
+        flightPage?.let {
+            TextButton(onClick = { runCatching { uri.openUri(it) } }, modifier = link) { Text(stringResource(R.string.lookup_flight)) }
+        }
+        Text(stringResource(R.string.lookup_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
