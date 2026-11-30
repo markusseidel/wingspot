@@ -71,6 +71,8 @@ struct FlownEditView: View {
         return found.map { AircraftType(icaoCode: $0.icaoCode, manufacturer: $0.name, model: "") }
     }
 
+    private var saveDisabled: Bool { !loaded || isSaving || isPreparingPhoto || (hasRegistrationInput && registration == nil) }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -113,12 +115,13 @@ struct FlownEditView: View {
                 Section { CheckInVisibilityPicker(checkInID: flightID) }
                 lookup
             }
+            .pinnedButton("Save", disabled: saveDisabled) { Task { await save() } }
             .navigationTitle("Edit flight")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { Task { await save() } }.disabled(!loaded || isSaving || isPreparingPhoto || (hasRegistrationInput && registration == nil))
+                    Button("Save") { Task { await save() } }.disabled(saveDisabled)
                 }
             }
             .alert("Couldn't save this check-in", isPresented: $failed) {

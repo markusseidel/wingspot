@@ -106,12 +106,8 @@ struct AirportCheckInView: View {
             WhenSection(choice: $when, photos: photos)
 
             PhotoSection(photos: $photos, isPreparing: $isPreparingPhoto)
-
-            Section {
-                Button("Check in", action: save)
-                    .disabled(airport == nil || isPreparingPhoto)
-            }
         }
+        .pinnedButton("Check in", disabled: airport == nil || isPreparingPhoto, action: save)
     }
 
     private func save() {

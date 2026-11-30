@@ -11,12 +11,14 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -79,40 +81,42 @@ import site.wingspot.core.departureDay
 @Composable
 fun CheckInScreen(state: CheckInState, reference: ReferenceState, model: CheckInViewModel) {
     val result = state.result
-    if (state.kmlFiles.isNotEmpty()) {
-        KmlBatchScreen(state.kmlFiles, state, reference, model)
-        return
-    }
-    if (result != null) {
-        ResultView(result, onReturn = if (state.afterFlight != null) model::returnFromResult else null, onAnother = model::another, onDone = model::close)
-        return
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CloseHeader(stringResource(R.string.check_in), model::close)
-        state.session?.takeIf { it.isActive(java.time.Instant.now()) }?.let { session ->
-            Row(Modifier.fillMaxWidth().testTag("spot-session"), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.session_at, session.spotName), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(R.string.session_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                TextButton(onClick = model::endSession) { Text(stringResource(R.string.end_session)) }
-            }
+    if (state.kmlFiles.isNotEmpty() || result != null) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (state.kmlFiles.isNotEmpty()) KmlBatchScreen(state.kmlFiles, state, reference, model)
+            else ResultView(result!!, onReturn = if (state.afterFlight != null) model::returnFromResult else null, onAnother = model::another, onDone = model::close)
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((kind, label) in listOf(Kind.SPOTTED to R.string.spotted_title, Kind.AIRPORT to R.string.airport_title, Kind.FLOWN to R.string.flown_title)) {
-                FilterChip(selected = state.kind == kind, onClick = { model.chooseKind(kind) }, label = { Text(stringResource(label)) }, modifier = Modifier.testTag("kind-$kind"))
+        return
+    }
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CloseHeader(stringResource(R.string.check_in), model::close)
+        // The session and the kind chips scroll with the fields: pinned, they left no room above the keyboard.
+        val top: @Composable () -> Unit = {
+            state.session?.takeIf { it.isActive(java.time.Instant.now()) }?.let { session ->
+                Row(Modifier.fillMaxWidth().testTag("spot-session"), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.session_at, session.spotName), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.session_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(onClick = model::endSession) { Text(stringResource(R.string.end_session)) }
+                }
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((kind, label) in listOf(Kind.SPOTTED to R.string.spotted_title, Kind.AIRPORT to R.string.airport_title, Kind.FLOWN to R.string.flown_title)) {
+                    FilterChip(selected = state.kind == kind, onClick = { model.chooseKind(kind) }, label = { Text(stringResource(label)) }, modifier = Modifier.testTag("kind-$kind"))
+                }
             }
         }
         when (state.kind) {
-            Kind.SPOTTED -> SpottedForm(state, reference, model)
-            Kind.AIRPORT -> AirportForm(state, reference, model)
-            Kind.FLOWN -> FlownForm(state, reference, model)
+            Kind.SPOTTED -> SpottedForm(state, reference, model, top)
+            Kind.AIRPORT -> AirportForm(state, reference, model, top)
+            Kind.FLOWN -> FlownForm(state, reference, model, top)
         }
     }
 }
 
 @Composable
-private fun SpottedForm(state: CheckInState, reference: ReferenceState, model: CheckInViewModel) {
+private fun ColumnScope.SpottedForm(state: CheckInState, reference: ReferenceState, model: CheckInViewModel, top: @Composable () -> Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     var type by remember { mutableStateOf<AircraftType?>(null) }
     var airport by remember { mutableStateOf<Airport?>(null) }
@@ -129,17 +133,20 @@ private fun SpottedForm(state: CheckInState, reference: ReferenceState, model: C
         if (airport == null && session != null) airport = reference.database?.airport(session.airportId)
     }
 
-    Text(stringResource(R.string.spotted_title), style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(
-        value = input, onValueChange = { input = it }, singleLine = true,
-        label = { Text(stringResource(R.string.registration_label)) }, modifier = Modifier.fillMaxWidth().testTag("registration"),
-    )
-    RegistrationHint(input, registration, orType = true)
-    if (registration == null) TypePicker(reference, type) { type = it }
-    AirportPicker(stringResource(R.string.airport_label), reference, airport) { airport = it }
-    SightingSpotField(airport?.id, inSession = session != null, spot = spot, onSpot = { spot = it })
-    WhenField(whenChoice, { whenChoice = it }, photos, visitChoice)
-    PhotoField(photos) { photos = it }
+    FormFields {
+        top()
+        Text(stringResource(R.string.spotted_title), style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(
+            value = input, onValueChange = { input = it }, singleLine = true,
+            label = { Text(stringResource(R.string.registration_label)) }, modifier = Modifier.fillMaxWidth().testTag("registration"),
+        )
+        RegistrationHint(input, registration, orType = true)
+        if (registration == null) TypePicker(reference, type) { type = it }
+        AirportPicker(stringResource(R.string.airport_label), reference, airport) { airport = it }
+        SightingSpotField(airport?.id, inSession = session != null, spot = spot, onSpot = { spot = it })
+        WhenField(whenChoice, { whenChoice = it }, photos, visitChoice)
+        PhotoField(photos) { photos = it }
+    }
     SaveBar(state, enabled = canSave, onSave = { model.save(registration, type, airport, photos, spot, whenChoice.moment()) })
 }
 
@@ -170,7 +177,7 @@ internal fun SightingSpotField(
 }
 
 @Composable
-private fun AirportForm(state: CheckInState, reference: ReferenceState, model: CheckInViewModel) {
+private fun ColumnScope.AirportForm(state: CheckInState, reference: ReferenceState, model: CheckInViewModel, top: @Composable () -> Unit) {
     var airport by remember { mutableStateOf<Airport?>(null) }
     var context by rememberSaveable { mutableStateOf(VisitContext.SPOTTING) }
     var photos by remember { mutableStateOf(emptyList<PreparedPhoto>()) }
@@ -183,24 +190,27 @@ private fun AirportForm(state: CheckInState, reference: ReferenceState, model: C
         spot = null
         places = airport?.let { a -> runCatching { app.social.spotLocations(a.id) }.getOrDefault(emptyList()) } ?: emptyList()
     }
-    Text(stringResource(R.string.airport_title), style = MaterialTheme.typography.titleLarge)
-    AirportPicker(stringResource(R.string.airport_label), reference, airport) { airport = it }
-    if (places.isNotEmpty()) {
-        Text(stringResource(R.string.spotting_location_label), style = MaterialTheme.typography.labelLarge)
-        Row(Modifier.horizontalScroll(rememberScrollState()).testTag("spot-choices"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = spot == null, onClick = { spot = null }, label = { Text(stringResource(R.string.spot_none)) })
-            for (place in places) FilterChip(selected = spot?.id == place.id, onClick = { spot = place }, label = { Text(place.name) })
+    FormFields {
+        top()
+        Text(stringResource(R.string.airport_title), style = MaterialTheme.typography.titleLarge)
+        AirportPicker(stringResource(R.string.airport_label), reference, airport) { airport = it }
+        if (places.isNotEmpty()) {
+            Text(stringResource(R.string.spotting_location_label), style = MaterialTheme.typography.labelLarge)
+            Row(Modifier.horizontalScroll(rememberScrollState()).testTag("spot-choices"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = spot == null, onClick = { spot = null }, label = { Text(stringResource(R.string.spot_none)) })
+                for (place in places) FilterChip(selected = spot?.id == place.id, onClick = { spot = place }, label = { Text(place.name) })
+            }
         }
-    }
-    Text(stringResource(R.string.why_there), style = MaterialTheme.typography.labelLarge)
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (option in VisitContext.entries) {
-            FilterChip(selected = context == option, onClick = { context = option }, label = { Text(stringResource(visitTitle(option))) })
+        Text(stringResource(R.string.why_there), style = MaterialTheme.typography.labelLarge)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (option in VisitContext.entries) {
+                FilterChip(selected = context == option, onClick = { context = option }, label = { Text(stringResource(visitTitle(option))) })
+            }
         }
+        WithFriendsField(tags)
+        WhenField(whenChoice, { whenChoice = it }, photos)
+        PhotoField(photos) { photos = it }
     }
-    WithFriendsField(tags)
-    WhenField(whenChoice, { whenChoice = it }, photos)
-    PhotoField(photos) { photos = it }
     SaveBar(
         state, enabled = airport != null,
         onSave = { model.saveAirport(airport!!, context, photos, tags.all(), spot, if (whenChoice.isNow) null else whenChoice.moment()) },
@@ -209,7 +219,7 @@ private fun AirportForm(state: CheckInState, reference: ReferenceState, model: C
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun FlownForm(state: CheckInState, reference: ReferenceState, model: CheckInViewModel) {
+private fun ColumnScope.FlownForm(state: CheckInState, reference: ReferenceState, model: CheckInViewModel, top: @Composable () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // For a return flight the form starts with the route the other way round, the same day, and the cabin and friends of the flight before.
@@ -324,61 +334,64 @@ private fun FlownForm(state: CheckInState, reference: ReferenceState, model: Che
         state.incomingKml?.let { uri -> model.kmlTaken(); scope.launch { readKml(uri) } }
     }
 
-    Text(stringResource(R.string.flown_title), style = MaterialTheme.typography.titleLarge)
-    OutlinedButton(onClick = { scanning = true }, modifier = Modifier.fillMaxWidth().testTag("scan-pass")) { Text(stringResource(R.string.scan_boarding_pass)) }
-    OutlinedButton(
-        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !reading,
-        modifier = Modifier.fillMaxWidth(),
-    ) { Text(stringResource(if (reading) R.string.reading else R.string.read_from_picture)) }
-    // The server can switch the import off (docs/KML-IMPORT-PLAN.md).
-    val kmlImportOn = (context.applicationContext as WingspotApp).prefs.kmlImportOn
-    if (kmlImportOn) OutlinedButton(
-        onClick = { importPicker.launch(arrayOf("*/*")) }, enabled = !importing,
-        modifier = Modifier.fillMaxWidth().testTag("import-kml"),
-    ) { Text(stringResource(if (importing) R.string.reading else R.string.import_kml)) }
-    Text(stringResource(R.string.scan_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (kmlImportOn) Text(stringResource(R.string.import_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    notice?.let { (found, missing) ->
-        HorizontalDivider()
-        Text(stringResource(R.string.imported_title), style = MaterialTheme.typography.titleMedium)
-        if (found.isNotEmpty()) Text(stringResource(R.string.imported_found, found.map { stringResource(it) }.joinToString(", ")), modifier = Modifier.testTag("import-found"))
-        if (missing.isNotEmpty()) Text(stringResource(R.string.imported_missing, missing.map { stringResource(it) }.joinToString(", ")))
-        if (importedTrack.size >= 2) {
-            val flown = FlightTrack.lengthKm(importedTrack)
-            val direct = if (origin != null && destination != null && !sameAirport) {
-                GreatCircle.distanceKm(site.wingspot.core.GeoCoordinate(origin!!.latitude, origin!!.longitude), site.wingspot.core.GeoCoordinate(destination!!.latitude, destination!!.longitude))
-            } else null
-            val detour = direct?.let { FlightTrack.detour(flown, it) }
-            Text(
-                if (detour != null && detour.extraKm >= 1) {
-                    stringResource(R.string.track_summary_detour, importedTrack.size, unit.format(Math.round(flown).toInt()), unit.format(Math.round(detour.extraKm).toInt()), Math.round(detour.percent).toInt())
-                } else {
-                    stringResource(R.string.track_summary, importedTrack.size, unit.format(Math.round(flown).toInt()))
-                },
-                modifier = Modifier.testTag("import-track"),
-            )
-            // A big gap in the route makes the flown distance an estimate (#239).
-            if (FlightTrack.isEstimated(importedTrack)) {
-                Text(stringResource(R.string.route_gap_note, unit.format(Math.round(FlightTrack.largestGapKm(importedTrack)).toInt())), color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("import-estimated"))
+    FormFields {
+        top()
+        Text(stringResource(R.string.flown_title), style = MaterialTheme.typography.titleLarge)
+        OutlinedButton(onClick = { scanning = true }, modifier = Modifier.fillMaxWidth().testTag("scan-pass")) { Text(stringResource(R.string.scan_boarding_pass)) }
+        OutlinedButton(
+            onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !reading,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(if (reading) R.string.reading else R.string.read_from_picture)) }
+        // The server can switch the import off (docs/KML-IMPORT-PLAN.md).
+        val kmlImportOn = (context.applicationContext as WingspotApp).prefs.kmlImportOn
+        if (kmlImportOn) OutlinedButton(
+            onClick = { importPicker.launch(arrayOf("*/*")) }, enabled = !importing,
+            modifier = Modifier.fillMaxWidth().testTag("import-kml"),
+        ) { Text(stringResource(if (importing) R.string.reading else R.string.import_kml)) }
+        Text(stringResource(R.string.scan_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (kmlImportOn) Text(stringResource(R.string.import_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        notice?.let { (found, missing) ->
+            HorizontalDivider()
+            Text(stringResource(R.string.imported_title), style = MaterialTheme.typography.titleMedium)
+            if (found.isNotEmpty()) Text(stringResource(R.string.imported_found, found.map { stringResource(it) }.joinToString(", ")), modifier = Modifier.testTag("import-found"))
+            if (missing.isNotEmpty()) Text(stringResource(R.string.imported_missing, missing.map { stringResource(it) }.joinToString(", ")))
+            if (importedTrack.size >= 2) {
+                val flown = FlightTrack.lengthKm(importedTrack)
+                val direct = if (origin != null && destination != null && !sameAirport) {
+                    GreatCircle.distanceKm(site.wingspot.core.GeoCoordinate(origin!!.latitude, origin!!.longitude), site.wingspot.core.GeoCoordinate(destination!!.latitude, destination!!.longitude))
+                } else null
+                val detour = direct?.let { FlightTrack.detour(flown, it) }
+                Text(
+                    if (detour != null && detour.extraKm >= 1) {
+                        stringResource(R.string.track_summary_detour, importedTrack.size, unit.format(Math.round(flown).toInt()), unit.format(Math.round(detour.extraKm).toInt()), Math.round(detour.percent).toInt())
+                    } else {
+                        stringResource(R.string.track_summary, importedTrack.size, unit.format(Math.round(flown).toInt()))
+                    },
+                    modifier = Modifier.testTag("import-track"),
+                )
+                // A big gap in the route makes the flown distance an estimate (#239).
+                if (FlightTrack.isEstimated(importedTrack)) {
+                    Text(stringResource(R.string.route_gap_note, unit.format(Math.round(FlightTrack.largestGapKm(importedTrack)).toInt())), color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("import-estimated"))
+                }
             }
+            if (duplicate) Text(stringResource(R.string.imported_duplicate, normalizedNumber), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("import-duplicate"))
+            Text(stringResource(R.string.imported_check), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            HorizontalDivider()
         }
-        if (duplicate) Text(stringResource(R.string.imported_duplicate, normalizedNumber), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("import-duplicate"))
-        Text(stringResource(R.string.imported_check), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        HorizontalDivider()
+        AirportPicker(stringResource(R.string.from_label), reference, origin) { origin = it }
+        AirportPicker(stringResource(R.string.to_label), reference, destination) { destination = it }
+        if (sameAirport) Text(stringResource(R.string.same_airport), color = MaterialTheme.colorScheme.error)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text(stringResource(R.string.date_label))
+            TextButton(onClick = { pickDate = true }, modifier = Modifier.testTag("flight-date")) { Text(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(day)) }
+        }
+        FlightDetails(
+            flightNumber, { flightNumber = it }, input, { input = it }, registration, reference, type, { type = it }, cabin, { cabin = it }, seat, { seat = it },
+            recentTypes = RecentTypes.forFlight(state.all, flightNumber),
+        )
+        WithFriendsField(tags)
+        PhotoField(photos) { photos = it }
     }
-    AirportPicker(stringResource(R.string.from_label), reference, origin) { origin = it }
-    AirportPicker(stringResource(R.string.to_label), reference, destination) { destination = it }
-    if (sameAirport) Text(stringResource(R.string.same_airport), color = MaterialTheme.colorScheme.error)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Text(stringResource(R.string.date_label))
-        TextButton(onClick = { pickDate = true }, modifier = Modifier.testTag("flight-date")) { Text(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(day)) }
-    }
-    FlightDetails(
-        flightNumber, { flightNumber = it }, input, { input = it }, registration, reference, type, { type = it }, cabin, { cabin = it }, seat, { seat = it },
-        recentTypes = RecentTypes.forFlight(state.all, flightNumber),
-    )
-    WithFriendsField(tags)
-    PhotoField(photos) { photos = it }
     SaveBar(
         state, enabled = canSave,
         onSave = {
@@ -471,27 +484,29 @@ fun FlownEditScreen(
     var photos by remember { mutableStateOf(emptyList<PreparedPhoto>()) }
     val tags = rememberTagChoice(flight.id)
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CloseHeader(stringResource(R.string.edit_flight), model::cancelEdit)
-        Text(flight.title, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text(stringResource(R.string.date_label))
-            TextButton(onClick = { pickDate = true }, modifier = Modifier.testTag("flight-date")) { Text(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(chosenDay)) }
+        FormFields {
+            Text(flight.title, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(stringResource(R.string.date_label))
+                TextButton(onClick = { pickDate = true }, modifier = Modifier.testTag("flight-date")) { Text(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(chosenDay)) }
+            }
+            if (pickDate) FlightDatePicker(chosenDay, onPick = { day = it.toString(); pickDate = false }, onDismiss = { pickDate = false })
+            FlightDetails(
+                flightNumber, { flightNumber = it }, input, { input = it }, registration, reference, type, { type = it }, cabin, { cabin = it }, seat, { seat = it },
+                keptType = keptType, recentTypes = RecentTypes.forFlight(state.all, flightNumber, flight.id),
+            )
+            WithFriendsField(tags)
+            // The server's photos count too: a check-in restored on a new phone has none of its own copies here. A photo marked as
+            // removed makes room for one more.
+            val room = minOf(state.roomForPhotos, CheckInStore.MAX_PHOTOS - existing.size).coerceAtLeast(0) + removed.size
+            if (room > 0 || existing.isNotEmpty()) PhotoField(photos, room, existing, removed, { removed = removed + it.id }) { photos = it }
+            VisibilityRow(androidx.compose.ui.platform.LocalContext.current.applicationContext as WingspotApp, flight.id.toString())
         }
-        if (pickDate) FlightDatePicker(chosenDay, onPick = { day = it.toString(); pickDate = false }, onDismiss = { pickDate = false })
-        FlightDetails(
-            flightNumber, { flightNumber = it }, input, { input = it }, registration, reference, type, { type = it }, cabin, { cabin = it }, seat, { seat = it },
-            keptType = keptType, recentTypes = RecentTypes.forFlight(state.all, flightNumber, flight.id),
-        )
-        WithFriendsField(tags)
-        // The server's photos count too: a check-in restored on a new phone has none of its own copies here. A photo marked as
-        // removed makes room for one more.
-        val room = minOf(state.roomForPhotos, CheckInStore.MAX_PHOTOS - existing.size).coerceAtLeast(0) + removed.size
-        if (room > 0 || existing.isNotEmpty()) PhotoField(photos, room, existing, removed, { removed = removed + it.id }) { photos = it }
         if (deleteFailed) Text(stringResource(R.string.delete_photo_failed), color = MaterialTheme.colorScheme.error)
-        VisibilityRow(androidx.compose.ui.platform.LocalContext.current.applicationContext as WingspotApp, flight.id.toString())
         SaveBar(
-            state, enabled = input.isBlank() || registration != null,
+            state, label = R.string.save, enabled = input.isBlank() || registration != null,
             onSave = {
                 // The time stays as it was unless another day is chosen. Today keeps the real time, any other day uses midday.
                 val at = if (chosenDay == originalDay) null
@@ -539,35 +554,37 @@ fun SimpleEditScreen(
         spot != null -> if (spot!!.id == checkIn.spotId) SpotChange.Keep else SpotChange.Set(spot!!.id, spot!!.name)
         else -> if (checkIn.spotId == null) SpotChange.Keep else SpotChange.Clear
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CloseHeader(stringResource(if (isVisit) R.string.edit_visit else R.string.edit_sighting), model::cancelEdit)
-        Text(checkIn.title, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
-        if (isVisit) {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (option in VisitContext.entries) {
-                    FilterChip(selected = reason == option, onClick = { reason = option }, label = { Text(stringResource(visitTitle(option))) })
+        FormFields {
+            Text(checkIn.title, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
+            if (isVisit) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (option in VisitContext.entries) {
+                        FilterChip(selected = reason == option, onClick = { reason = option }, label = { Text(stringResource(visitTitle(option))) })
+                    }
                 }
+            } else {
+                OutlinedTextField(
+                    value = input, onValueChange = { input = it }, singleLine = true,
+                    label = { Text(stringResource(R.string.registration_label)) }, modifier = Modifier.fillMaxWidth(),
+                )
+                RegistrationHint(input, registration, orType = false)
+                if (keptType != null) Text(stringResource(R.string.type_kept, keptType), style = MaterialTheme.typography.bodySmall)
+                TypePicker(reference, type) { type = it }
+                SightingSpotField(checkIn.airportId, inSession = inSession, spot = spot, onSpot = { spot = it }, onLoaded = { spotsLoaded = it })
             }
-        } else {
-            OutlinedTextField(
-                value = input, onValueChange = { input = it }, singleLine = true,
-                label = { Text(stringResource(R.string.registration_label)) }, modifier = Modifier.fillMaxWidth(),
-            )
-            RegistrationHint(input, registration, orType = false)
-            if (keptType != null) Text(stringResource(R.string.type_kept, keptType), style = MaterialTheme.typography.bodySmall)
-            TypePicker(reference, type) { type = it }
-            SightingSpotField(checkIn.airportId, inSession = inSession, spot = spot, onSpot = { spot = it }, onLoaded = { spotsLoaded = it })
+            if (isVisit) WithFriendsField(tags)
+            if (!followsFlight) WhenField(whenChoice, { whenChoice = it }, photos)
+            // The server's photos count too: a check-in restored on a new phone has none of its own copies here. A photo marked as
+            // removed makes room for one more.
+            val room = minOf(state.roomForPhotos, CheckInStore.MAX_PHOTOS - existing.size).coerceAtLeast(0) + removed.size
+            if (room > 0 || existing.isNotEmpty()) PhotoField(photos, room, existing, removed, { removed = removed + it.id }) { photos = it }
+            VisibilityRow(app, checkIn.id.toString())
         }
-        if (isVisit) WithFriendsField(tags)
-        if (!followsFlight) WhenField(whenChoice, { whenChoice = it }, photos)
-        // The server's photos count too: a check-in restored on a new phone has none of its own copies here. A photo marked as
-        // removed makes room for one more.
-        val room = minOf(state.roomForPhotos, CheckInStore.MAX_PHOTOS - existing.size).coerceAtLeast(0) + removed.size
-        if (room > 0 || existing.isNotEmpty()) PhotoField(photos, room, existing, removed, { removed = removed + it.id }) { photos = it }
         if (deleteFailed) Text(stringResource(R.string.delete_photo_failed), color = MaterialTheme.colorScheme.error)
-        VisibilityRow(app, checkIn.id.toString())
         SaveBar(
-            state, enabled = isVisit || (hasAircraft && (input.isBlank() || registration != null)),
+            state, label = R.string.save, enabled = isVisit || (hasAircraft && (input.isBlank() || registration != null)),
             onSave = {
                 saveScope.launch {
                     deleteFailed = !deleteRemoved(existing, removed, onDeletePhoto) { removed = it }
@@ -767,10 +784,16 @@ private fun PhotoField(
     if (failed) Text(stringResource(R.string.photo_failed), color = MaterialTheme.colorScheme.error)
 }
 
+/** The fields of a form. They scroll between the header above and the button below. */
 @Composable
-private fun SaveBar(state: CheckInState, enabled: Boolean, onSave: () -> Unit) {
+private fun ColumnScope.FormFields(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+
+/** The form's button, pinned below its fields. */
+@Composable
+private fun SaveBar(state: CheckInState, enabled: Boolean, label: Int = R.string.check_in, onSave: () -> Unit) {
     if (state.saveFailed) Text(stringResource(R.string.error_unknown), color = MaterialTheme.colorScheme.error)
-    Button(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth().testTag("save")) { Text(stringResource(R.string.save)) }
+    Button(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("save")) { Text(stringResource(label)) }
 }
 
 /** A search box that offers a few matches; picking one fills it in. */

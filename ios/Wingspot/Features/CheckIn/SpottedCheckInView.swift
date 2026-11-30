@@ -106,12 +106,8 @@ struct SpottedCheckInView: View {
             WhenSection(choice: $when, photos: photos, visit: sessionVisitChoice)
 
             PhotoSection(photos: $photos, isPreparing: $isPreparingPhoto)
-
-            Section {
-                Button("Check in", action: save)
-                    .disabled(!canSave || isPreparingPhoto)
-            }
         }
+        .pinnedButton("Check in", disabled: !canSave || isPreparingPhoto, action: save)
         .onAppear {
             isFocused = true
             if let visit = sessionVisitChoice { when = visit }

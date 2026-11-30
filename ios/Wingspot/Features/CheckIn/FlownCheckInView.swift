@@ -239,7 +239,7 @@ struct FlownCheckInView: View {
                 }
             }
 
-            Section("Flight") {
+            Section {
                 TextField("Flight number, e.g. LH400", text: $flightNumber)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
@@ -261,19 +261,17 @@ struct FlownCheckInView: View {
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                 WithFriendsRow(selection: $tagged)
-            }
-
-            PhotoSection(photos: $tripPhotos, isPreparing: $isPreparingPhoto)
-
-            Section {
-                Button("Check in", action: save)
-                    .disabled(!canSave || isPreparingPhoto)
+            } header: {
+                Text("Flight")
             } footer: {
                 if hasRegistrationInput, registration == nil {
                     Text("Not a valid registration yet")
                 }
             }
+
+            PhotoSection(photos: $tripPhotos, isPreparing: $isPreparingPhoto)
         }
+        .pinnedButton("Check in", disabled: !canSave || isPreparingPhoto, action: save)
     }
 
     private var scanProblemTitle: LocalizedStringKey {
