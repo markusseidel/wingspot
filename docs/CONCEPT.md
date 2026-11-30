@@ -256,7 +256,7 @@ Supported aggregates: `count`, `count_distinct`, `sum` (distance), `max` (single
 - Tabs: Activity · Badges · Collection · Map · Photos.
 - **Collection** views: by type, by operator, by airport, by registration (with "times seen"), "most seen aircraft".
 - **Map:** airports visited (pins), routes flown (great-circle arcs), spotting locations.
-- Year in Review ("Wingspot Wrapped") — shareable story image every December.
+- Year in Review ("Your 2026") — shareable story image every December ([YEAR-IN-REVIEW-PLAN.md](YEAR-IN-REVIEW-PLAN.md)).
 
 ### 6.3 Airports & spotting locations
 Airports are the "venues". Each airport page has:

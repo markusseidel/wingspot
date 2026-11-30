@@ -120,6 +120,17 @@ public struct ReferenceDatabase: Sendable {
         }
     }
 
+    /// The country code of each of these airports, such as `DE`. Unknown ids are left out.
+    public func countryCodes(airportIDs: Set<Int>) async throws -> [Int: String] {
+        try await queue.read { db in
+            var codes = [Int: String]()
+            for id in airportIDs {
+                codes[id] = try String.fetchOne(db, sql: "SELECT country_code FROM airports WHERE id = ?", arguments: [id])
+            }
+            return codes
+        }
+    }
+
     /// The airport with this IATA code, such as `FRA`. Boarding passes carry IATA codes.
     public func airport(iata: String) async throws -> Airport? {
         let code = iata.trimmingCharacters(in: .whitespaces).uppercased()

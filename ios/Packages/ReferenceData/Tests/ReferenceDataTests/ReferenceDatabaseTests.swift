@@ -18,6 +18,10 @@ private func database() throws -> ReferenceDatabase {
     }
 }
 
+@Test func countryCodesLeaveOutUnknownAirports() async throws {
+    #expect(try await database().countryCodes(airportIDs: [1, 3, 99]) == [1: "XX", 3: "XX"])
+}
+
 @Test func anExactTypeCodeComesFirst() async throws {
     let results = try await database().searchTypes("b738")
     #expect(results.first?.icaoCode == "B738")
