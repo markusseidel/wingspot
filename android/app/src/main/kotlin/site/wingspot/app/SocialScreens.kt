@@ -964,13 +964,14 @@ internal fun FlightradarLinks(flightNumber: String?, registration: String?) {
     val uri = androidx.compose.ui.platform.LocalUriHandler.current
     // TalkBack reads this as what a double tap does.
     val leaves = stringResource(R.string.lookup_hint)
-    val link = Modifier.semantics { onClick(label = leaves, action = null) }
+    fun open(page: String) { runCatching { uri.openUri(page) } }
+    fun link(page: String) = Modifier.semantics { onClick(label = leaves) { open(page); true } }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         aircraftPage?.let {
-            TextButton(onClick = { runCatching { uri.openUri(it) } }, modifier = link.testTag("where-now")) { Text(stringResource(R.string.where_now)) }
+            TextButton(onClick = { open(it) }, modifier = link(it).testTag("where-now")) { Text(stringResource(R.string.where_now)) }
         }
         flightPage?.let {
-            TextButton(onClick = { runCatching { uri.openUri(it) } }, modifier = link) { Text(stringResource(R.string.lookup_flight)) }
+            TextButton(onClick = { open(it) }, modifier = link(it)) { Text(stringResource(R.string.lookup_flight)) }
         }
         Text(stringResource(R.string.lookup_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
