@@ -39,7 +39,9 @@ data class YearReview(
     val types: Int? = null,
     /** The type code. The screen shows the type's name when the reference data has it. */
     val topType: Top? = null,
-    /** Up to six badges unlocked or levelled up in the year, newest first. */
+    /** How many badges were unlocked or levelled up in the year. */
+    val newBadges: Int? = null,
+    /** Up to six of them, newest first. */
     val badges: List<String>? = null,
 ) {
     @Serializable
@@ -144,7 +146,7 @@ data class YearReview(
             val unlocked = badges
                 .filter { it.level > 0 && it.unlockedAt != null && yearOf(it.unlockedAt) == year }
                 .sortedWith(compareByDescending<Badge> { it.unlockedAt }.thenBy { it.id })
-                .take(6).map { it.id }
+                .map { it.id }
 
             return YearReview(
                 checkIns = own.size,
@@ -169,7 +171,8 @@ data class YearReview(
                 topAircraft = top(collections.aircraft),
                 types = positive(stats.types),
                 topType = top(collections.types),
-                badges = unlocked.ifEmpty { null },
+                newBadges = positive(unlocked.size),
+                badges = unlocked.take(6).ifEmpty { null },
             )
         }
 

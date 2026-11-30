@@ -76,7 +76,9 @@ public struct YearReview: Equatable, Sendable, Encodable {
     /// The type code. The screen shows the type's name when the reference data has it.
     public private(set) var topType: Top?
 
-    /// Up to six badges unlocked or levelled up in the year, newest first.
+    /// How many badges were unlocked or levelled up in the year.
+    public private(set) var newBadges: Int?
+    /// Up to six of them, newest first.
     public private(set) var badges: [String]?
 
     /// The year to show at this moment: the current one in December, the past one in January, otherwise none.
@@ -199,6 +201,7 @@ public struct YearReview: Equatable, Sendable, Encodable {
             .compactMap { badge in badge.unlockedAt.map { (id: badge.id, level: badge.level, at: $0) } }
             .filter { $0.level > 0 && yearOf($0.at) == year }
             .sorted { $0.at != $1.at ? $0.at > $1.at : $0.id < $1.id }
+        newBadges = Self.positive(unlocked.count)
         badges = unlocked.isEmpty ? nil : unlocked.prefix(6).map(\.id)
     }
 
