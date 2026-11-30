@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,10 +49,10 @@ private fun rememberAskForNotifications(app: WingspotApp, onResult: (Boolean) ->
 
 /** The kinds of notification you get, and the people you get alerts from. */
 @Composable
-fun NotificationSettings(app: WingspotApp, me: String) {
+fun NotificationSettings(app: WingspotApp, me: String, alertRules: MutableState<List<SocialApi.AlertRule>>) {
     val scope = rememberCoroutineScope()
     var prefs by remember { mutableStateOf<SocialApi.NotificationPrefs?>(null) }
-    var rules by remember { mutableStateOf(emptyList<SocialApi.AlertRule>()) }
+    var rules by alertRules
     var failed by remember { mutableStateOf(false) }
     var denied by remember { mutableStateOf(!Push.isAllowed(app)) }
     val ask = rememberAskForNotifications(app) { denied = !it }

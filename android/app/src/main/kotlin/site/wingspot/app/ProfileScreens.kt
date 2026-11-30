@@ -523,12 +523,15 @@ fun SettingsPage(app: WingspotApp, me: String?, social: SocialViewModel) {
         privacy = next
         scope.launch { try { app.social.setPrivacy(me!!, next) } catch (e: ApiException) { privacy = before; failed = true } }
     }
-    Column(Modifier.fillMaxWidth().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val alertRules = remember { mutableStateOf(emptyList<SocialApi.AlertRule>()) }
+    // Pull to refresh: privacy and the people you get alerts from (the iPhone has a page of its own for those).
+    Refreshable(onRefresh = { if (me != null) try { privacy = app.social.privacy(me); alertRules.value = app.social.alertRules(me); failed = false } catch (e: ApiException) { failed = true } }, modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PageHeader(stringResource(R.string.settings), social::back)
         if (me != null) {
             SocialSettings(app, me)
             HorizontalDivider()
-            NotificationSettings(app, me)
+            NotificationSettings(app, me, alertRules)
             HorizontalDivider()
             Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.titleMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -564,6 +567,7 @@ fun SettingsPage(app: WingspotApp, me: String?, social: SocialViewModel) {
             Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("version-line"))
         }
         TextButton(onClick = { social.open(Route.ReleaseNotes) }, modifier = Modifier.testTag("release-notes")) { Text(stringResource(R.string.whats_new)) }
+    }
     }
 }
 

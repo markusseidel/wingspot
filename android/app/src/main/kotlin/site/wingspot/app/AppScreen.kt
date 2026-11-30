@@ -196,7 +196,8 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                                 },
                             ),
                         ) { FeedTab(social, it, announcements, checkIn) }
-                        Tab.EXPLORE -> Scrolling(social.exploreScroll) { ExploreTab(app, social, me, refState, checkInState.all) }
+                        // ExploreTab scrolls by itself, as ProfileTab does.
+                        Tab.EXPLORE -> ExploreTab(app, social, me, refState, checkInState.all)
                         // Never shown: the Check in tab opens the form (see the tab bar above).
                         Tab.CHECK_IN -> Unit
                         Tab.BADGES -> {
