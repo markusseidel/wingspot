@@ -75,7 +75,7 @@ A backdated check-in without a time is stored at midday and marked (`timeKnown` 
 
 - Check-ins the server refused don't count (as on the Profile).
 - iOS also leaves out check-ins of another account and counts those made signed out.
-- **Android problem, found while checking this plan (from reading the code, not tested):** the Android database does not store which account a check-in belongs to, and signing out keeps the check-ins. If a second account signs in on the same phone, its numbers include the first account's entries. Check-ins that were still waiting to upload would also seem to go to the second account. This affects the Profile numbers today, not only the review. It needs its own test and fix (see 12, step 0).
+- **Android (fixed in #418):** it did not store which account a check-in belongs to. It does now, and counts them as iOS does. Check-ins saved before the fix get the phone's account only when exactly one account ever used the phone; otherwise they have no owner and count for every account on it.
 
 ### 4.5 Not every check-in is on every phone
 
@@ -327,7 +327,7 @@ A logbook has hundreds or a few thousand entries. Work it out off the main threa
 | No flights | No flight card |
 | Dates around 1 December and 1 February | The season rule |
 
-The check for another account's check-ins is tested on iOS today. Android gets it with step 0.
+The check for another account's check-ins is tested on both apps.
 
 Badge filtering is tested with made-up badge ids. Real hidden badge names never go into the repo.
 
@@ -349,13 +349,13 @@ Each step is its own pull request for both apps. Nothing is merged or built with
 
 | Step | Contents | Done when |
 |---|---|---|
-| 0 | **Separate fix:** confirm the Android account problem (4.4) with two test accounts, then store the owner of each check-in and filter and upload by it, as iOS does. Existing entries need a careful rule | The test with two accounts passes |
+| 0 | **Done (#418):** Android stores the owner of each check-in and filters and uploads by it, as iOS does | Done: tested with two accounts |
 | 1 | `YearReview` on both apps, the country lookup, the shared test file | Both apps pass the same cases |
 | 2 | The cards, the Profile row and signed-out button, the friendly page, the season and the flag, strings | Screen checks pass with the flag forced on |
 | 3 | Share picture, preview and the name switch | Pictures from both apps look the same |
 | 4 | Test build, tester feedback, fixes | Owner says it's ready |
 
-Step 0 doesn't block steps 1 to 3. It only matters on a phone used with two accounts. It should still be fixed soon, because it affects more than the review.
+Step 0 didn't block steps 1 to 3.
 
 Steps 1 to 3 could also be one larger pull request per platform, but three small ones are easier to check and keep both apps in step.
 
@@ -402,7 +402,7 @@ Today is Sunday, 29 November. These are targets, not promises.
 | 5 | Season 1 December to 31 January? | **Yes** |
 | 6 | At least 5 check-ins before the cards show? | **Yes** |
 | 7 | A "catch of the year" you pick yourself? | **Later.** It needs a picker and has to remember the choice |
-| 8 | Fix the Android account problem (step 0) first, or next to the review? | **Next to it, soon.** Start by confirming it |
+| 8 | Fix the Android account problem (step 0) first, or next to the review? | **Done in #418** |
 
 ## 16. Later
 

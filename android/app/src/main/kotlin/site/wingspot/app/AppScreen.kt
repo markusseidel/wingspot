@@ -68,6 +68,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     val askForNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) Push.register(app) }
     val isAskingForNotifications by Push.isAsking.collectAsState()
     LaunchedEffect(me) {
+        checkIn.reload()
         badges.begin(me)
         if (me != null) {
             app.terms.sync(me)
@@ -191,7 +192,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                                     model.deleteAccount()
                                     social.clear(); badges.begin(null)
                                     me?.let { app.prefs.forget(it) }
-                                    app.checkIns.deleteEverything()
+                                    me?.let { app.checkIns.deleteAccount(it) }
                                     checkIn.reload()
                                 },
                             ),

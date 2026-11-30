@@ -107,7 +107,7 @@ data class BackupCheckIn(
     @SerialName("source_id") val sourceId: String? = null,
     /** Schema 2: the server already has it, so restoring doesn't send it again. */
     @SerialName("on_server") val onServer: Boolean? = null,
-    /** Schema 2: the account it belongs to, written by the iPhone app. This app keeps one account's check-ins only. */
+    /** Schema 2: the account it belongs to. */
     @SerialName("owner_id") val ownerId: String? = null,
 )
 
@@ -186,7 +186,7 @@ data class BackupResult(val routes: Int = 0, val checkIns: Int = 0, val skipped:
 class BackupService(private val store: CheckInStore, private val tracks: FlightTrackFiles) {
     /** The whole logbook: every check-in and the routes on this phone. */
     suspend fun make(app: String, now: Instant = Instant.now()): BackupDocument {
-        val all = store.all()
+        val all = store.everything()
         val byId = all.associateBy { it.id }
         val features = tracks.ids().sortedBy { it.toString() }.mapNotNull { id ->
             val points = tracks.load(id)?.takeIf { it.size >= 2 } ?: return@mapNotNull null
@@ -209,7 +209,7 @@ class BackupService(private val store: CheckInStore, private val tracks: FlightT
 
     suspend fun preview(document: BackupDocument): BackupPreview {
         // A flight in the backup comes back with it, so its route shows too.
-        val here = store.all().map { it.id }.toSet() + document.checkins.mapNotNull { uuid(it.id) }
+        val here = store.everything().map { it.id }.toSet() + document.checkins.mapNotNull { uuid(it.id) }
         val routeIds = document.routes.features.mapNotNull { uuid(it.properties.checkinId) }
         return BackupPreview(
             document.created, document.platform, routeIds.size, document.checkins.size, routeIds.count { it in here },
@@ -255,7 +255,7 @@ class BackupService(private val store: CheckInStore, private val tracks: FlightT
             visitId = c.visitId?.toString(), originId = c.originId, originCode = c.originCode, destinationId = c.destinationId,
             destinationCode = c.destinationCode, flightNumber = c.flightNumber, cabin = c.cabin, seat = c.seat,
             flightId = c.flightId?.toString(), sourceId = c.sourceId?.toString(),
-            onServer = if (c.syncState == SyncState.SYNCED) true else null,
+            onServer = if (c.syncState == SyncState.SYNCED) true else null, ownerId = c.ownerId,
         )
 
         /**
@@ -275,7 +275,7 @@ class BackupService(private val store: CheckInStore, private val tracks: FlightT
                 destinationCode = b.destinationCode, flightNumber = b.flightNumber, cabin = b.cabin, seat = b.seat,
                 visitContext = b.visitContext, flightId = uuid(b.flightId), sourceId = uuid(b.sourceId), spotId = b.spotId,
                 spotName = b.spotName, visitId = uuid(b.visitId), savedAt = b.savedAt?.let(BackupDates::parse),
-                timeKnown = b.timeKnown != false,
+                timeKnown = b.timeKnown != false, ownerId = uuid(b.ownerId)?.toString(),
             )
         }
     }

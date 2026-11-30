@@ -19,7 +19,26 @@ class WingspotApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Push.createChannel(this)
+        // Before the next line, which creates the marker this one reads.
+        adoptOldCheckIns()
         afterAutoBackupRestore()
+    }
+
+    /**
+     * Once, on the first start of a version that keeps each check-in's account (#418): the older ones get the account of this
+     * phone if only one ever used it. Not for a logbook that came from a phone backup, whose settings stayed on the old phone.
+     */
+    private fun adoptOldCheckIns() {
+        val done = File(noBackupFilesDir, "owners-assigned")
+        if (done.exists()) return
+        runCatching {
+            if (File(noBackupFilesDir, "logbook-is-local").exists() && File(filesDir, "checkins.sqlite").exists()) {
+                val keys = listOf("prefs", "terms").flatMap { getSharedPreferences(it, MODE_PRIVATE).all.keys }
+                val known = site.wingspot.core.accountIdsIn(keys) + listOfNotNull(sessions.load()?.user?.id)
+                kotlinx.coroutines.runBlocking { checkIns.adoptOldCheckIns(known) }
+            }
+            done.createNewFile()
+        }
     }
 
     /**
@@ -39,7 +58,7 @@ class WingspotApp : Application() {
     val auth by lazy { SupabaseAuth(BuildConfig.SUPABASE_URL, BuildConfig.PUBLISHABLE_KEY) }
     /** The tracks of imported flights. They stay on this phone and are never uploaded. */
     val tracks by lazy { FlightTrackFiles(File(filesDir, "flight-tracks")) }
-    val checkIns by lazy { CheckInStore.open(File(filesDir, "checkins.sqlite").path, tracks) }
+    val checkIns by lazy { CheckInStore.open(File(filesDir, "checkins.sqlite").path, tracks).also { it.owner = { sessions.load()?.user?.id } } }
     val referenceInstaller by lazy { ReferenceDataInstaller(File(filesDir, "refdata"), BuildConfig.SUPABASE_URL + "/functions") }
     val prefs by lazy { Prefs(this) }
     val terms by lazy { TermsStore(this, site.wingspot.core.TermsApi(rest)).also { it.updateRequired = needsUpdate() } }
