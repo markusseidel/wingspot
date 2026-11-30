@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -851,9 +852,12 @@ private fun ResultView(result: SavedResult, onReturn: (() -> Unit)?, onAnother: 
             Kind.SPOTTED -> if (result.count <= 1) {
                 Text(stringResource(R.string.first_time), style = MaterialTheme.typography.titleLarge)
             } else {
-                Text(stringResource(R.string.seen_again, result.count), style = MaterialTheme.typography.titleLarge)
+                // "4th" in English, "4." in German, as the iPhone writes it.
+                val ordinal = android.icu.text.MessageFormat("{0,ordinal}", LocalConfiguration.current.locales[0]).format(arrayOf<Any>(result.count))
+                Text(stringResource(R.string.seen_again, ordinal), style = MaterialTheme.typography.titleLarge)
                 result.lastSeen?.let {
-                    Text(stringResource(R.string.last_time, DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(it.atZone(ZoneId.systemDefault()))))
+                    val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(it.atZone(ZoneId.systemDefault()))
+                    Text(result.lastPlace?.let { place -> stringResource(R.string.last_time_at, place, date) } ?: stringResource(R.string.last_time, date))
                 }
             }
             Kind.AIRPORT -> {

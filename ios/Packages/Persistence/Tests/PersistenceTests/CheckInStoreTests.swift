@@ -111,6 +111,26 @@ private func threeOwners(_ me: UUID) -> [UUID?] { [me, UUID(), nil] }
     #expect(try store.saveFlown(draft).timesOnRoute == 5)
 }
 
+// The same logbook as `flightsCountAsSeenAndATypeCountsEveryEntryOfIt` on Android.
+@MainActor @Test func flightsCountAsSeenAndATypeCountsEveryEntryOfIt() throws {
+    let store = CheckInStore(context: try makeContext())
+    func at(_ seconds: Double) -> Date { Date(timeIntervalSince1970: 1_000 + seconds) }
+    let vie = SpottedDraft.Place(airportID: 1, code: "VIE")
+    let type = SpottedDraft.AircraftTypeChoice(icaoCode: "A388", name: "Airbus A380-800")
+    _ = try store.saveSpotted(SpottedDraft(registration: Registration("D-AIMA"), type: type, place: vie), at: at(0))
+    _ = try store.saveFlown(
+        FlownDraft(origin: vie, destination: SpottedDraft.Place(airportID: 3, code: "FRA"), registration: Registration("D-AIMA"), type: type),
+        at: at(100)
+    )
+    // The flight's two airport visits don't count. The latest entry is the flight, which has no place.
+    let byRegistration = try store.saveSpotted(SpottedDraft(registration: Registration("D-AIMA")), at: at(200))
+    #expect(byRegistration.history == .seenBefore(count: 3, lastSeen: at(100), lastPlace: nil))
+    _ = try store.saveSpotted(SpottedDraft(type: type, place: vie), at: at(300))
+    // By type: the sighting and the flight with a registration, and the type-only sighting. The third entry above had no type.
+    let byType = try store.saveSpotted(SpottedDraft(type: type), at: at(400))
+    #expect(byType.history == .seenBefore(count: 4, lastSeen: at(300), lastPlace: "VIE"))
+}
+
 @MainActor @Test func theFirstVisitToAnAirportIsReportedAsFirst() throws {
     let context = try makeContext()
     let result = try CheckInStore(context: context).saveAirport(AirportDraft(airportID: 3, code: "FRA", context: .arriving))
