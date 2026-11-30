@@ -11,12 +11,16 @@ struct ExploreScreen: View {
     @Environment(SocialStore.self) private var social
     @Environment(TermsStore.self) private var terms
     @Environment(ReferenceDataStore.self) private var referenceData
+    @Environment(FeedStore.self) private var feed
     @Query private var all: [LocalCheckIn]
     @State private var query = ""
     @FocusState private var searchFocused: Bool
     @State private var airports: [Airport] = []
     @State private var types: [AircraftType] = []
     @State private var people: [Person] = []
+    /// The busy airports, held here so that a pull on the list can reload them. Nil until the first load.
+    @State private var busy: [ActiveAirport]?
+    @State private var busyFailed = false
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespaces) }
     private var isSearching: Bool { trimmed.count >= 2 }
@@ -31,18 +35,22 @@ struct ExploreScreen: View {
                         results
                     } else {
                         NearbyAirportsSection()
-                        if canSearchPeople { BusyAirportsSection() }
+                        if canSearchPeople { BusyAirportsSection(airports: busy, failed: busyFailed) }
                     }
                 }
                 // Dragging the list or leaving the tab puts the keyboard away, so it never covers the tab bar.
                 .scrollDismissesKeyboard(.immediately)
                 .scrollsToTopOnTabTap()
+                .refreshable { await loadBusy() }
             }
             .tabHeader("Explore") {
                 NavigationLink { ExploreMapView() } label: { Image(systemName: "map") }
                     .accessibilityLabel("Map")
             }
             .onDisappear { searchFocused = false }
+            // The counts depend on who may see what: another account starts with an empty list.
+            .onChange(of: account.userID) { busy = nil; busyFailed = false }
+            .task(id: BusyKey(user: account.userID, shown: canSearchPeople)) { await loadBusy() }
             .task(id: SearchKey(text: trimmed, dataVersion: referenceData.database?.dataVersion, people: canSearchPeople)) {
                 await search()
             }
@@ -68,6 +76,22 @@ struct ExploreScreen: View {
         .background(.background.secondary, in: .rect(cornerRadius: 12))
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
+    }
+
+    private struct BusyKey: Hashable {
+        let user: UUID?
+        let shown: Bool
+    }
+
+    /// Only for someone who sees the section. A failed reload keeps the list already shown.
+    private func loadBusy() async {
+        guard canSearchPeople else { return }
+        do {
+            busy = try await feed.activeAirports(days: 7, limit: 10)
+            busyFailed = false
+        } catch {
+            busyFailed = true
+        }
     }
 
     private struct SearchKey: Hashable {
@@ -249,24 +273,21 @@ struct NearbyAirportsSection: View {
 
 /// The airports with the most check-ins in the last week among the ones you may see.
 struct BusyAirportsSection: View {
-    @Environment(FeedStore.self) private var feed
-    @Environment(AccountStore.self) private var account
-    @State private var airports: [ActiveAirport] = []
-    @State private var hasLoaded = false
-    @State private var failed = false
+    let airports: [ActiveAirport]?
+    let failed: Bool
 
     var body: some View {
         Section {
-            if !hasLoaded {
+            if airports == nil {
                 if failed {
                     Label("Couldn't load this. Check your connection.", systemImage: "wifi.slash").foregroundStyle(.secondary)
                 } else {
                     ProgressView().frame(maxWidth: .infinity)
                 }
-            } else if airports.isEmpty {
+            } else if let airports, airports.isEmpty {
                 Text("Nothing yet this week.").foregroundStyle(.secondary)
             } else {
-                ForEach(airports) { airport in
+                ForEach(airports ?? []) { airport in
                     NavigationLink { AirportPageView(airportID: airport.airportID) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -287,15 +308,6 @@ struct BusyAirportsSection: View {
             Text("Busy this week")
         } footer: {
             Text("Counts include only check-ins you are allowed to see.")
-        }
-        .task(id: account.userID) {
-            do {
-                airports = try await feed.activeAirports(days: 7, limit: 10)
-                hasLoaded = true
-                failed = false
-            } catch {
-                failed = true
-            }
         }
     }
 }

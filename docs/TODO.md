@@ -15,7 +15,7 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 - [x] The unread dot on the bell is orange (owner's choice), with a gap or ring around it
 - [x] E. Android's middle tab opens the check-in form directly; recent check-ins move to a history page in Profile
 - [x] F. Pull to refresh: Android gets it where iOS has it (Feed, check-in page, Activity, Badges, spot review, release notes), and both apps on Profile and the person page. Collections and history hold only data on the phone, so no pull there.
-- [ ] Pull to refresh still missing: Explore ("Busy this week") on both apps, and alert rules on Android (part of Settings)
+- [x] Pull to refresh on Explore ("Busy this week") on both apps, and for alert rules on Android (in Settings)
 - [x] G. Empty states with a next step and a button: signed-out Feed and Badges (iOS), empty Feed with "Find people" (Android), empty check-in history, empty Activity (Android look). An empty badge filter stays a plain line on both.
 - [x] H. Android back arrow and close X instead of text, and real icons for "⋮" and "▾"; gear for Settings on both apps; "Find people" in the Android Feed header; an X on the iPhone's check-in type picker ("Cancel" stays where it throws away input)
 - [x] I. Tapping the active tab scrolls to the top (#411). From another tab, the first tap only shows the tab where it was left. iOS did not scroll by itself; it already went back from an open page.

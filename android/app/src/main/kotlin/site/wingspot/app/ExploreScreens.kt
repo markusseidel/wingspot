@@ -12,6 +12,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -83,7 +85,16 @@ fun ExploreTab(app: WingspotApp, model: SocialViewModel, me: String?, reference:
     // The keyboard goes away with the search key and when the tab is left, so it never covers the tab bar.
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { focus.clearFocus() } }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // The busy list is held here, so that a pull can wait for it. A failed reload keeps the list already shown.
+    var busy by remember(me) { mutableStateOf<List<ActiveAirport>?>(null) }
+    var busyFailed by remember(me) { mutableStateOf(false) }
+    suspend fun loadBusy() {
+        if (!canSearchPeople) return
+        try { busy = app.social.activeAirports(7, 10); busyFailed = false } catch (e: ApiException) { busyFailed = true }
+    }
+    LaunchedEffect(me, canSearchPeople) { loadBusy() }
+    Refreshable(onRefresh = { loadBusy() }, modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScroll(model.exploreScroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(stringResource(R.string.tab_explore), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             IconButton(onClick = { model.open(Route.ExploreMap) }, modifier = Modifier.testTag("explore-map")) {
@@ -138,8 +149,9 @@ fun ExploreTab(app: WingspotApp, model: SocialViewModel, me: String?, reference:
             if (!canSearchPeople) Text(stringResource(R.string.sign_in_to_find_people), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             NearbyAirports(app, model, reference)
-            if (canSearchPeople) BusyAirports(app, model)
+            if (canSearchPeople) BusyAirports(model, busy, busyFailed)
         }
+    }
     }
 }
 
@@ -201,14 +213,10 @@ private fun NearbyAirports(app: WingspotApp, model: SocialViewModel, reference: 
 
 /** The airports with the most check-ins in the last week among the ones you may see. */
 @Composable
-private fun BusyAirports(app: WingspotApp, model: SocialViewModel) {
-    var airports by remember { mutableStateOf<List<ActiveAirport>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { try { airports = app.social.activeAirports(7, 10); failed = false } catch (e: ApiException) { failed = true } }
+private fun BusyAirports(model: SocialViewModel, list: List<ActiveAirport>?, failed: Boolean) {
     SectionTitle(R.string.busy_this_week)
-    val list = airports
     when {
-        failed -> Text(stringResource(R.string.load_failed), color = MaterialTheme.colorScheme.error)
+        list == null && failed -> Text(stringResource(R.string.load_failed), color = MaterialTheme.colorScheme.error)
         list == null -> CircularProgressIndicator()
         list.isEmpty() -> Text(stringResource(R.string.nothing_this_week), color = MaterialTheme.colorScheme.onSurfaceVariant)
         else -> list.forEach { a ->
