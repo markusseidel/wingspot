@@ -94,13 +94,26 @@ private let dus = SpottedDraft.Place(airportID: 7, code: "DUS")
     #expect(saved.registration == nil)
 }
 
-@MainActor @Test func visitsCountEarlierCheckInsOfAnyKindAtThatAirport() throws {
+@MainActor @Test func visitsCountOnlyEarlierAirportVisitsThere() throws {
     let store = CheckInStore(context: try makeContext())
     _ = try store.saveSpotted(SpottedDraft(registration: Registration("DAIMA"), place: fra), at: Date(timeIntervalSince1970: 1_000))
     _ = try store.saveAirport(AirportDraft(airportID: 3, code: "FRA"), at: Date(timeIntervalSince1970: 2_000))
     _ = try store.saveAirport(AirportDraft(airportID: 7, code: "DUS"), at: Date(timeIntervalSince1970: 2_500))
     let result = try store.saveAirport(AirportDraft(airportID: 3, code: "FRA"), at: Date(timeIntervalSince1970: 3_000))
-    #expect(result.history == .visitedBefore(count: 3, lastVisit: Date(timeIntervalSince1970: 2_000)))
+    #expect(result.history == .visitedBefore(count: 2, lastVisit: Date(timeIntervalSince1970: 2_000)))
+    // A backdated visit from before all of them is the first.
+    let backdated = try store.saveAirport(AirportDraft(airportID: 3, code: "FRA"), at: Date(timeIntervalSince1970: 500))
+    #expect(backdated.history == .firstTime)
+}
+
+@MainActor @Test func anotherAccountsVisitsAreNotCounted() throws {
+    let store = CheckInStore(context: try makeContext())
+    let me = UUID()
+    for (owner, time) in [(me, 1_000.0), (UUID(), 2_000)] {
+        _ = try store.saveAirport(AirportDraft(airportID: 3, code: "FRA"), ownerID: owner, at: Date(timeIntervalSince1970: time))
+    }
+    let result = try store.saveAirport(AirportDraft(airportID: 3, code: "FRA"), ownerID: me, at: Date(timeIntervalSince1970: 3_000))
+    #expect(result.history == .visitedBefore(count: 2, lastVisit: Date(timeIntervalSince1970: 1_000)))
 }
 
 @MainActor @Test func aFlightIsSavedWithItsRouteAndCountsRepeats() throws {
