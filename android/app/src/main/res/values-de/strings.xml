@@ -44,8 +44,9 @@
     <string name="save">Speichern</string>
     <string name="cancel">Abbrechen</string>
     <string name="first_time">Zum ersten Mal gesehen!</string>
-    <string name="seen_again">Zum %1$d. Mal gesehen</string>
+    <string name="seen_again">Zum %1$s Mal gesehen</string>
     <string name="last_time">Zuletzt am %1$s</string>
+    <string name="last_time_at">Zuletzt in %1$s, %2$s</string>
     <string name="return_flight">Rückflug</string>
     <string name="check_in_another">Noch einen einchecken</string>
     <string name="done">Fertig</string>

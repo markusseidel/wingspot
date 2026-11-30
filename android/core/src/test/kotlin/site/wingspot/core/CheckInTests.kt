@@ -55,6 +55,27 @@ class CheckInStoreTests {
         assertEquals("A320", s.recent().first { it.registration == null }.typeIcao)
     }
 
+    // The same logbook as `flightsCountAsSeenAndATypeCountsEveryEntryOfIt` on the iPhone.
+    @Test
+    fun flightsCountAsSeenAndATypeCountsEveryEntryOfIt() = runBlocking {
+        val s = store()
+        val at = Instant.parse("2026-03-01T10:00:00Z")
+        val vie = Place(1, "VIE")
+        s.saveSpotted(SpottedDraft(registration = reg("D-AIMA"), typeIcao = "A388", airportId = 1, airportCode = "VIE"), at)
+        s.saveFlown(FlownDraft(vie, Place(3, "FRA"), registration = reg("D-AIMA"), typeIcao = "A388"), at.plusSeconds(100))
+        // The flight's two airport visits don't count. The latest entry is the flight, which has no place.
+        assertEquals(
+            History.SeenBefore(3, at.plusSeconds(100)),
+            s.saveSpotted(SpottedDraft(registration = reg("D-AIMA")), at.plusSeconds(200)).history,
+        )
+        s.saveSpotted(SpottedDraft(typeIcao = "A388", airportId = 1, airportCode = "VIE"), at.plusSeconds(300))
+        // By type: the sighting and the flight with a registration, and the type-only sighting. The third entry above had no type.
+        assertEquals(
+            History.SeenBefore(4, at.plusSeconds(300), "VIE"),
+            s.saveSpotted(SpottedDraft(typeIcao = "a388"), at.plusSeconds(400)).history,
+        )
+    }
+
     @Test
     fun pendingRowsComeOldestFirstAndStatesStick() = runBlocking {
         val s = store()

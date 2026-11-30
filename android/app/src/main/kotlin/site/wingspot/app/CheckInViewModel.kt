@@ -31,7 +31,9 @@ import site.wingspot.core.VisitContext
 enum class Kind { SPOTTED, AIRPORT, FLOWN }
 
 /** What the result page says after a save. [count] includes the check-in just saved; [lastSeen] is for spotted ones seen before. */
-data class SavedResult(val kind: Kind, val title: String, val count: Int, val lastSeen: Instant?, val trackPositions: Int = 0)
+data class SavedResult(
+    val kind: Kind, val title: String, val count: Int, val lastSeen: Instant?, val trackPositions: Int = 0, val lastPlace: String? = null,
+)
 
 /**
  * The first values of the flight form for a return flight: the route the other way round, the same day, and the cabin
@@ -193,10 +195,8 @@ class CheckInViewModel(
         if (!draft.hasAircraft) return
         run(photos) {
             val result = store.saveSpotted(draft, moment.at, timeKnown = moment.timeKnown)
-            result.id to SavedResult(
-                Kind.SPOTTED, result.subject,
-                (result.history as? History.SeenBefore)?.count ?: 1, (result.history as? History.SeenBefore)?.lastSeen,
-            )
+            val seen = result.history as? History.SeenBefore
+            result.id to SavedResult(Kind.SPOTTED, result.subject, seen?.count ?: 1, seen?.lastSeen, lastPlace = seen?.lastPlace)
         }
     }
 

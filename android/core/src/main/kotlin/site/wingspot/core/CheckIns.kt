@@ -156,7 +156,8 @@ data class LocalPhoto(val id: UUID, val checkInId: UUID, val jpeg: ByteArray, va
 /** How often this aircraft has been seen, counting the check-in just saved. */
 sealed class History {
     object FirstTime : History()
-    data class SeenBefore(val count: Int, val lastSeen: Instant) : History()
+    /** [lastPlace] is the airport code of the latest earlier entry, when it has one (a flight has none). */
+    data class SeenBefore(val count: Int, val lastSeen: Instant, val lastPlace: String? = null) : History()
 }
 
 data class SpottedResult(val id: UUID, val subject: String, val history: History)
@@ -218,7 +219,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
         require((draft.latitude == null) == (draft.longitude == null)) { "Latitude and longitude go together." }
         return db {
             val subject = draft.registration?.value ?: draft.typeIcao!!
-            val before = timesSeen(subject, now)
+            val before = timesSeen(subject, byRegistration = draft.registration != null, before = now)
             connection.prepare(
                 """INSERT INTO checkins (id, kind, occurred_at, registration, type_icao, airport_id, latitude, longitude, sync_state, airport_code, visit_id, spot_id, spot_name, saved_at, time_known)
                    VALUES (?, 'spotted', ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?)""",
@@ -239,7 +240,7 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
                 it.step()
             }
             setOwner(id, owner())
-            SpottedResult(id, subject, if (before == null) History.FirstTime else History.SeenBefore(before.first + 1, before.second))
+            SpottedResult(id, subject, before?.let { it.copy(count = it.count + 1) } ?: History.FirstTime)
         }
     }
 
@@ -605,16 +606,23 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
             if (count == 0) null else count to Instant.ofEpochMilli(it.getLong(1))
         }
 
-    /** (count, last time) of spotted check-ins of this registration or type from before [before], or null. A backdated first sighting is a first time. */
-    private fun timesSeen(subject: String, before: Instant): Pair<Int, Instant>? =
-        connection.prepare(
-            "SELECT COUNT(*), MAX(occurred_at) FROM checkins WHERE kind = 'spotted' AND occurred_at < ? AND (registration = ? OR (registration IS NULL AND type_icao = ?)) AND ${mine()}",
+    /**
+     * The earlier sightings and flights of this aircraft from before [before], or null. By type (no registration),
+     * every entry of the type counts, with or without a registration. The same rule as on the iPhone.
+     * A backdated first sighting is a first time.
+     */
+    private fun timesSeen(subject: String, byRegistration: Boolean, before: Instant): History.SeenBefore? {
+        val column = if (byRegistration) "registration" else "type_icao"
+        return connection.prepare(
+            """SELECT occurred_at, airport_code, COUNT(*) OVER () FROM checkins
+               WHERE kind IN ('spotted', 'flown') AND occurred_at < ? AND $column = ? AND ${mine()}
+               ORDER BY occurred_at DESC LIMIT 1""",
         ).use {
-            it.bindLong(1, before.toEpochMilli()); it.bindText(2, subject); it.bindText(3, subject)
-            it.step()
-            val count = it.getLong(0).toInt()
-            if (count == 0) null else count to Instant.ofEpochMilli(it.getLong(1))
+            it.bindLong(1, before.toEpochMilli()); it.bindText(2, if (byRegistration) subject else subject.uppercase())
+            if (!it.step()) null
+            else History.SeenBefore(it.getLong(2).toInt(), Instant.ofEpochMilli(it.getLong(0)), if (it.isNull(1)) null else it.getText(1))
         }
+    }
 
     /**
      * Adds check-ins the server has and this phone doesn't, as [SyncState.SYNCED]. One this phone already has is left
