@@ -90,6 +90,8 @@ struct ProfileEditorView: View {
         }
     }
 
+    private var saveDisabled: Bool { isSaving || !Username.isValid(normalizedUsername) }
+
     var body: some View {
         Form {
             photoSection
@@ -133,12 +135,14 @@ struct ProfileEditorView: View {
                 Text("Optional. Shown on your profile.")
             }
         }
+        // First-time setup is a short form without it, as on Android.
+        .pinnedButton("Save", shown: !isFirstSetup, disabled: saveDisabled, action: save)
         .navigationTitle(isFirstSetup ? "Create your profile" : "Edit profile")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save", action: save)
-                    .disabled(isSaving || !Username.isValid(normalizedUsername))
+                    .disabled(saveDisabled)
             }
         }
         .task(id: referenceData.database?.dataVersion) { await loadAirport() }

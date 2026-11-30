@@ -62,6 +62,8 @@ struct CheckInEditView: View {
         return true
     }
 
+    private var saveDisabled: Bool { !canSave || isSaving }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -102,12 +104,13 @@ struct CheckInEditView: View {
                 }
                 Section { CheckInVisibilityPicker(checkInID: checkInID) }
             }
+            .pinnedButton("Save", disabled: saveDisabled) { Task { await save() } }
             .navigationTitle(kind == "airport" ? "Edit visit" : "Edit sighting")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { Task { await save() } }.disabled(!canSave || isSaving)
+                    Button("Save") { Task { await save() } }.disabled(saveDisabled)
                 }
             }
             .alert("Couldn't save this check-in", isPresented: $failed) {

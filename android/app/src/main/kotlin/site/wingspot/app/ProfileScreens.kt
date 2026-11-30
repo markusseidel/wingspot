@@ -663,16 +663,18 @@ fun EditProfilePage(app: WingspotApp, me: String, reference: ReferenceState, soc
         } catch (e: ApiException) { error = R.string.error_offline }
     }
     val name = Username.normalized(username)
-    Column(Modifier.fillMaxWidth().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PageHeader(stringResource(R.string.edit_profile), social::back)
-        ProfilePhotoSection(app, me, displayName.ifBlank { username })
-        OutlinedTextField(username, { username = it }, singleLine = true, label = { Text(stringResource(R.string.username_label)) }, modifier = Modifier.fillMaxWidth())
-        if (username.isNotBlank() && !Username.isValid(name)) Text(stringResource(R.string.username_rule), style = MaterialTheme.typography.bodySmall)
-        OutlinedTextField(displayName, { displayName = it }, singleLine = true, label = { Text(stringResource(R.string.display_name_label)) }, modifier = Modifier.fillMaxWidth())
-        Text(stringResource(R.string.home_airport), style = MaterialTheme.typography.labelLarge)
-        AirportPickerPublic(reference, home) { home = it; homeChanged = true }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ProfilePhotoSection(app, me, displayName.ifBlank { username })
+            OutlinedTextField(username, { username = it }, singleLine = true, label = { Text(stringResource(R.string.username_label)) }, modifier = Modifier.fillMaxWidth())
+            if (username.isNotBlank() && !Username.isValid(name)) Text(stringResource(R.string.username_rule), style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(displayName, { displayName = it }, singleLine = true, label = { Text(stringResource(R.string.display_name_label)) }, modifier = Modifier.fillMaxWidth())
+            Text(stringResource(R.string.home_airport), style = MaterialTheme.typography.labelLarge)
+            AirportPickerPublic(reference, home) { home = it; homeChanged = true }
+        }
         error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        Button(enabled = loaded && Username.isValid(name), modifier = Modifier.fillMaxWidth().testTag("save-profile"), onClick = {
+        Button(enabled = loaded && Username.isValid(name), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("save-profile"), onClick = {
             scope.launch {
                 try {
                     app.social.saveProfile(me, name, displayName)

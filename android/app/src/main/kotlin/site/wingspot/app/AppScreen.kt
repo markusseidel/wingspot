@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -137,12 +138,16 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).safeDrawingPadding().padding(horizontal = 16.dp),
+            Modifier.fillMaxSize().padding(padding)
+                // Where a button is pinned to the bottom, the system bars count once, or it floats high above the keyboard.
+                .then(if (formOpen || page is Route.EditProfile) Modifier.consumeWindowInsets(padding) else Modifier)
+                .safeDrawingPadding().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalCheckIns provides checkInState.all) {
                 when {
-                    editing != null -> Scrolling {
+                    // The check-in and edit forms scroll by themselves, above their pinned button.
+                    editing != null -> {
                         // The photos the check-in has on the server can be deleted here.
                         val existing = socialState.photos[editing.id.toString()].orEmpty()
                         val deletePhoto: suspend (FeedPhoto) -> Boolean = { photo ->
@@ -151,7 +156,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                         if (editing.kind == "flown") FlownEditScreen(editing, checkInState, refState, checkIn, existing, deletePhoto)
                         else SimpleEditScreen(app, editing, checkInState, refState, checkIn, existing, deletePhoto)
                     }
-                    checkInState.isOpen -> Scrolling { CheckInScreen(checkInState, refState, checkIn) }
+                    checkInState.isOpen -> CheckInScreen(checkInState, refState, checkIn)
                     page is Route.CheckInPage && me != null -> CheckInPage(app, social, checkIn, page.id, me, refState)
                     page is Route.PersonPage && me != null -> PersonPage(app, social, page.id, me)
                     page is Route.ComparePage && me != null -> ComparePage(app, social, page.id, page.name, me)

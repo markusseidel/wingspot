@@ -120,3 +120,24 @@ private struct ScrollToTop: UIViewRepresentable {
         return nil
     }
 }
+
+extension View {
+    /// A form's main button, pinned to the bottom so it stays in reach while the fields scroll. The bar keeps one height:
+    /// if it grew while typing, it would cover the field.
+    func pinnedButton(
+        _ title: LocalizedStringKey, shown: Bool = true, disabled: Bool, action: @escaping () -> Void
+    ) -> some View {
+        safeAreaInset(edge: .bottom) {
+            if shown {
+                Button(action: action) {
+                    Text(title).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(disabled)
+                .padding()
+                .background(.regularMaterial)
+            }
+        }
+    }
+}
