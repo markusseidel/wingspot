@@ -81,8 +81,8 @@
     <string name="photo_hint">Ort und Kameradaten werden aus den Fotos entfernt, bevor sie gespeichert werden.</string>
     <string name="photo_failed">Dieses Foto konnte nicht gelesen werden.</string>
     <string name="remove">Entfernen</string>
-    <string name="airport_first">Erster Besuch an diesem Flughafen!</string>
-    <string name="airport_again">Besuch Nummer %1$d an diesem Flughafen</string>
+    <string name="airport_first">Zum ersten Mal an diesem Flughafen!</string>
+    <string name="airport_again">Besuch Nummer %1$d</string>
     <string name="route_first">Zum ersten Mal auf dieser Strecke!</string>
     <string name="route_again">%1$d-mal auf dieser Strecke geflogen</string>
     <string name="edit_flight">Flug bearbeiten</string>

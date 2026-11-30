@@ -214,7 +214,7 @@ class CheckInViewModel(
             storeSession(session)
             mutable.value = mutable.value.copy(session = session)
         }
-        result.id to SavedResult(Kind.AIRPORT, result.code, result.visitsHere, null)
+        result.id to SavedResult(Kind.AIRPORT, result.code, result.visitsHere, result.lastVisit)
     }
 
     fun saveFlight(

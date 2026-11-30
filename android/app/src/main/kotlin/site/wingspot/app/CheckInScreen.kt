@@ -856,10 +856,15 @@ private fun ResultView(result: SavedResult, onReturn: (() -> Unit)?, onAnother: 
                     Text(stringResource(R.string.last_time, DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(it.atZone(ZoneId.systemDefault()))))
                 }
             }
-            Kind.AIRPORT -> Text(
-                stringResource(if (result.count <= 1) R.string.airport_first else R.string.airport_again, result.count),
-                style = MaterialTheme.typography.titleLarge,
-            )
+            Kind.AIRPORT -> {
+                Text(
+                    stringResource(if (result.count <= 1) R.string.airport_first else R.string.airport_again, result.count),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                result.lastSeen?.let {
+                    Text(stringResource(R.string.last_time, DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(it.atZone(ZoneId.systemDefault()))))
+                }
+            }
             Kind.FLOWN -> {
                 Text(
                     stringResource(if (result.count <= 1) R.string.route_first else R.string.route_again, result.count),

@@ -81,8 +81,8 @@
     <string name="photo_hint">Location and camera data are removed from the photos before they are saved.</string>
     <string name="photo_failed">This photo couldn\'t be read.</string>
     <string name="remove">Remove</string>
-    <string name="airport_first">First visit to this airport!</string>
-    <string name="airport_again">Visit number %1$d to this airport</string>
+    <string name="airport_first">First time at this airport!</string>
+    <string name="airport_again">Visit number %1$d</string>
     <string name="route_first">First time on this route!</string>
     <string name="route_again">Flown %1$d times on this route</string>
     <string name="edit_flight">Edit flight</string>

@@ -85,7 +85,8 @@ data class FlownDraft(
 
 data class FlownResult(val id: UUID, val route: String, val timesOnRoute: Int)
 
-data class AirportResult(val id: UUID, val code: String, val visitsHere: Int)
+/** [visitsHere] counts this visit and the earlier ones, sightings not included; [lastVisit] is the latest earlier one. */
+data class AirportResult(val id: UUID, val code: String, val visitsHere: Int, val lastVisit: Instant? = null)
 
 enum class SyncState { PENDING, SYNCED, REJECTED }
 
@@ -249,11 +250,12 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
     ): AirportResult {
         require((draft.latitude == null) == (draft.longitude == null)) { "Latitude and longitude go together." }
         return db {
+            val before = visitsBefore(draft.place.airportId, now)
             insertAirport(
                 id, draft.place, draft.context, now, draft.latitude, draft.longitude, tagged = draft.tagged, sourceId = draft.sourceId,
                 spotId = draft.spotId, spotName = draft.spotName, timeKnown = timeKnown,
             )
-            AirportResult(id, draft.place.code, count("kind = 'airport' AND airport_id = ? AND ${mine()}") { it.bindLong(1, draft.place.airportId) })
+            AirportResult(id, draft.place.code, (before?.first ?: 0) + 1, before?.second)
         }
     }
 
@@ -591,6 +593,17 @@ class CheckInStore private constructor(private val connection: SQLiteConnection,
 
     private fun count(where: String, table: String = "checkins", bind: (SQLiteStatement) -> Unit): Int =
         connection.prepare("SELECT COUNT(*) FROM $table WHERE $where").use { bind(it); it.step(); it.getLong(0).toInt() }
+
+    /** (count, last time) of the visits to this airport from before [before], or null. */
+    private fun visitsBefore(airportId: Long, before: Instant): Pair<Int, Instant>? =
+        connection.prepare(
+            "SELECT COUNT(*), MAX(occurred_at) FROM checkins WHERE kind = 'airport' AND airport_id = ? AND occurred_at < ? AND ${mine()}",
+        ).use {
+            it.bindLong(1, airportId); it.bindLong(2, before.toEpochMilli())
+            it.step()
+            val count = it.getLong(0).toInt()
+            if (count == 0) null else count to Instant.ofEpochMilli(it.getLong(1))
+        }
 
     /** (count, last time) of spotted check-ins of this registration or type from before [before], or null. A backdated first sighting is a first time. */
     private fun timesSeen(subject: String, before: Instant): Pair<Int, Instant>? =

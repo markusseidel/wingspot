@@ -258,7 +258,9 @@ public struct CheckInStore {
     /// Saves an airport visit locally and reports whether this airport has been seen before.
     public func saveAirport(_ draft: AirportDraft, ownerID: UUID? = nil, at date: Date = Date(), timeKnown: Bool = true) throws -> AirportResult {
         let airportID = draft.airportID
-        let earlier = try history(FetchDescriptor(predicate: #Predicate { $0.airportID == airportID })).filter { $0.occurredAt < date }
+        // Visits only, not sightings there: this account's and those without an owner, as on Android.
+        let earlier = try history(FetchDescriptor(predicate: #Predicate { $0.airportID == airportID && $0.kind == "airport" }))
+            .filter { $0.occurredAt < date && (ownerID == nil || $0.ownerID == nil || $0.ownerID == ownerID) }
 
         let id = UUID.v7(at: date)
         context.insert(LocalCheckIn(

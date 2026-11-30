@@ -37,6 +37,31 @@ class AirportAndFlownStoreTests {
     }
 
     @Test
+    fun sightingsAndLaterVisitsAreNotCountedAsVisits() = runBlocking {
+        val s = store()
+        val at = Instant.parse("2026-03-10T10:00:00Z")
+        s.saveSpotted(SpottedDraft(registration = Registration.parse("DAIMA")!!, airportId = FRA.airportId, airportCode = FRA.code), at)
+        val first = s.saveAirport(AirportDraft(FRA), at.plusSeconds(60))
+        assertEquals(1, first.visitsHere)
+        assertEquals(null, first.lastVisit)
+        val second = s.saveAirport(AirportDraft(FRA), at.plusSeconds(120))
+        assertEquals(2, second.visitsHere)
+        assertEquals(at.plusSeconds(60), second.lastVisit)
+        // A backdated visit from before all of them is the first.
+        assertEquals(1, s.saveAirport(AirportDraft(FRA), at.minusSeconds(60)).visitsHere)
+    }
+
+    @Test
+    fun anotherAccountsVisitsAreNotCounted() = runBlocking {
+        val s = store()
+        val at = Instant.parse("2026-03-10T10:00:00Z")
+        s.owner = { "other" }
+        s.saveAirport(AirportDraft(FRA), at)
+        s.owner = { "me" }
+        assertEquals(1, s.saveAirport(AirportDraft(FRA), at.plusSeconds(60)).visitsHere)
+    }
+
+    @Test
     fun changingTheDayOfAFlightMovesItsAirportVisitsToo() = runBlocking {
         val s = store()
         val day = Instant.parse("2026-03-01T10:00:00Z")
