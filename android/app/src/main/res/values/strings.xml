@@ -675,4 +675,15 @@
     <string name="year_thin_title">Your %1$s is just getting started</string>
     <string name="year_thin_text">Your year in review needs at least %1$d check-ins from %2$s.</string>
     <string name="year_import">Import KML files</string>
+    <string name="year_share_title">My %1$s</string>
+    <string name="year_share_message">%1$s on Wingspotted.</string>
+    <string name="year_share_name">Show my name and invite code</string>
+    <string name="year_label_check_ins">Check-ins</string>
+    <string name="year_label_flights">Flights</string>
+    <string name="year_label_distance">Distance</string>
+    <string name="year_label_airports">Airports</string>
+    <string name="year_label_countries">Countries</string>
+    <string name="year_label_aircraft">Aircraft</string>
+    <string name="year_label_favourite_type">Favourite type</string>
+    <string name="year_label_top_airport">Most visited airport</string>
 </resources>

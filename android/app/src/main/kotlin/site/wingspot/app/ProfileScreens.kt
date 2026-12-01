@@ -209,7 +209,7 @@ fun ProfileTab(
 
     reviewYear?.let { year ->
         YearReviewDialog(
-            app, year, local, reference.database, if (me == null) null else progress.progress,
+            app, year, local, reference.database, if (me == null) null else progress.progress, me,
             onCheckIn = onCheckIn, onImport = onImport, onClose = { reviewYear = null },
         )
     }

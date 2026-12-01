@@ -65,7 +65,7 @@ object ShareCards {
     }
 
     /** Draws wrapped text that shrinks until it fits in [maxLines]. Returns its height. */
-    private fun paragraph(canvas: Canvas, text: String, x: Float, y: Float, width: Float, size: Float, color: Int, maxLines: Int, bold: Boolean = true): Float {
+    fun paragraph(canvas: Canvas, text: String, x: Float, y: Float, width: Float, size: Float, color: Int, maxLines: Int, bold: Boolean = true): Float {
         var textSize = size
         var layout: StaticLayout
         while (true) {

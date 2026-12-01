@@ -1,6 +1,6 @@
 # Your year in review: plan
 
-Date: 2026-11-29. Status: steps 1 and 2 (the calculation, the cards and the switch) are built on both apps. Nothing shows to users until the server switch is on. The decisions were taken on 2026-11-30 (section 15).
+Date: 2026-11-29. Status: steps 1 to 3 (the calculation, the cards, the switch and the share picture) are built on both apps. Nothing shows to users until the server switch is on. The decisions were taken on 2026-11-30 (section 15).
 
 A personal look back at the year, like Spotify Wrapped: a few full-screen cards you swipe through, and one picture to share.
 
@@ -248,7 +248,7 @@ Example of card 2:
 ## 8. Share picture
 
 - 1080 × 1920 (story size). A new layout next to the existing share cards, not a change to them.
-- Content: "Wingspotted", "My 2026" (German "Mein 2026"), the numbers and favourites of the summary card, and `wingspotted.app`. Print the address only once the website is live.
+- Content: "Wingspotted", "My 2026" (German "Mein 2026"), the numbers and favourites of the summary card, and `wingspotted.app`. Print the address only once the website is live: the picture shows it when the apps' "pages are live" switch is on (`pagesAreLive`, `PAGES_ARE_LIVE`).
 - Keep roughly the top and bottom 250 pixels free of important text, because story apps put their buttons there.
 - iOS: `ImageRenderer`, as today. Android: `Canvas`, as today.
 - A preview is shown first. Then the system share sheet opens. The app posts nothing by itself.
@@ -353,7 +353,7 @@ Each step is its own pull request for both apps. Nothing is merged or built with
 | 0 | **Done (#418):** Android stores the owner of each check-in and filters and uploads by it, as iOS does | Done: tested with two accounts |
 | 1 | **Built:** `YearReview` on both apps, the country lookup, the shared test file | Both apps pass the same cases |
 | 2 | **Built:** the cards, the Profile row and signed-out button, the friendly page, the season and the flag, strings | Screen checks pass with the flag on |
-| 3 | Share picture, preview and the name switch | Pictures from both apps look the same |
+| 3 | **Built:** share picture, preview and the name switch | Pictures from both apps look the same |
 | 4 | Test build, tester feedback, fixes | Owner says it's ready |
 
 Step 0 didn't block steps 1 to 3.

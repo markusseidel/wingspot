@@ -68,6 +68,8 @@ struct YearReviewView: View {
     let checkIns: [LocalCheckIn]
     let userID: UUID?
     let progress: UserProgress?
+    /// Who may be named on the share picture; nil signed out.
+    let myName: String?
     let next: (YearReviewNext) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -76,6 +78,7 @@ struct YearReviewView: View {
     @AppStorage(KmlSwitches.importKey) private var kmlImportOn = true
     @State private var loaded: Loaded?
     @State private var page = 0
+    @State private var isSharing = false
 
     private static let orange = Color(red: 1.0, green: 0.42, blue: 0.10)
 
@@ -103,6 +106,9 @@ struct YearReviewView: View {
         }
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
+        .sheet(isPresented: $isSharing) {
+            if let loaded { YearSharePreview(model: shareModel(loaded), myName: myName) }
+        }
         .task(id: referenceData.database?.dataVersion) { await load() }
     }
 
@@ -185,15 +191,28 @@ struct YearReviewView: View {
             TabView(selection: $page) {
                 ForEach(Array(cards.enumerated()), id: \.element) { index, kind in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            card(kind, loaded)
+                        VStack(spacing: 24) {
+                            VStack(alignment: .leading, spacing: 14) {
+                                card(kind, loaded)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            // One element for VoiceOver: the card reads as its title and then its lines.
+                            .accessibilityElement(children: .combine)
+                            .accessibilityValue(Text("Card \(index + 1) of \(cards.count)"))
+                            if kind == .summary {
+                                Button { isSharing = true } label: {
+                                    HStack(spacing: 8) {
+                                        Image(systemName: "square.and.arrow.up").accessibilityHidden(true)
+                                        Text("Share")
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.large)
+                            }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(32)
                         .frame(minHeight: screen.size.height - 60, alignment: .center)
-                        // One element for VoiceOver: the card reads as its title and then its lines.
-                        .accessibilityElement(children: .combine)
-                        .accessibilityValue(Text("Card \(index + 1) of \(cards.count)"))
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     // A tap on the right half moves on, on the left half back, like a story.
@@ -208,6 +227,21 @@ struct YearReviewView: View {
             .tabViewStyle(.page(indexDisplayMode: .always))
         }
         .padding(.top, 44)
+    }
+
+    /// The numbers and favourites of the summary card.
+    private func shareModel(_ loaded: Loaded) -> YearShareModel {
+        let review = loaded.review
+        var numbers = [YearShareModel.Row(label: String(localized: "Check-ins"), value: review.checkIns.formatted())]
+        if let value = review.flights { numbers.append(.init(label: String(localized: "Flights"), value: value.formatted())) }
+        if let km = review.flightKm { numbers.append(.init(label: String(localized: "Distance"), value: unit.format(km: km))) }
+        if let value = review.airports { numbers.append(.init(label: String(localized: "Airports"), value: value.formatted())) }
+        if let countries = review.countries { numbers.append(.init(label: String(localized: "Countries"), value: countries.count.formatted())) }
+        if let value = review.aircraft { numbers.append(.init(label: String(localized: "Aircraft"), value: value.formatted())) }
+        var favourites = [YearShareModel.Row]()
+        if let top = review.topType { favourites.append(.init(label: String(localized: "Favourite type"), value: loaded.typeName ?? top.name)) }
+        if let top = review.topAirport { favourites.append(.init(label: String(localized: "Most visited airport"), value: top.name)) }
+        return YearShareModel(year: yearText, numbers: numbers, favourites: favourites)
     }
 
     // MARK: - Cards
