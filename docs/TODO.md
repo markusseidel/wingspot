@@ -165,12 +165,8 @@ In this order:
 - [x] Change the `aircraft.data_status` default to `user_submitted`
 - [x] Add indexes for the 17 unindexed foreign keys
 - [x] Deploy that migration to hosted, with the next approved deploy
-- [ ] Leave the legacy `anon` and `service_role` keys before they stop working at the end of 2026 (checked 2026-12-01):
-  - [x] The apps and the hosted functions' user requests use the publishable key; the database sends no legacy key
-  - [x] The functions' admin client prefers the new secret key (code)
-  - [ ] Check that the hosted functions have `SUPABASE_SECRET_KEYS`, then deploy `me`, `checkins` and `send-push` (owner's yes)
-  - [ ] Deactivate both legacy keys and test account deletion, photo deletion and push (owner's yes)
-  - [ ] Remove the to-do from `backend/README.md`
+- [x] Leave the legacy `anon` and `service_role` keys before they stop working at the end of 2026 (done 2026-12-01): `me`, `checkins` and `send-push` deployed with the new secret key (#433), both legacy keys disabled in the dashboard, then push, photo deletion and account deletion tested on a phone
+- [ ] Push: Apple once refused a send with `TooManyProviderTokenUpdates` (2026-12-01). Likely cause, not proven: `providerToken` signs a new token on every run. Check and, if so, reuse the token
 
 - [x] Deploy badges to hosted, with the next approved deploy: the migration `20261105200000_badges.sql` and the changed `me` function. Do this before any build that shows badges
 - [ ] Fill in the island flag and runway lengths in the airport data, then switch on `island_hopper` and `short_field` (set their `valid_from` to null)
