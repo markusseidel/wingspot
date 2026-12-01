@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, verify } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { describe, test } from "node:test";
-import { deliver, payload, providerToken, render } from "../supabase/functions/send-push/apns.ts";
+import { cachedProviderToken, deliver, payload, providerToken, render } from "../supabase/functions/send-push/apns.ts";
 
 const row = (overrides = {}) => ({
   id: "r1", kind: "salute", actor_id: "a1", actor_username: "anna", actor_name: null, checkin_id: "c1",
@@ -190,5 +190,36 @@ describe("the send-push endpoint", () => {
     const wrong = await fetch(url, { method: "POST", headers: { apikey: status.ANON_KEY, "x-push-secret": "nope" } });
     assert.equal(wrong.status, 401);
     assert.equal((await fetch(url, { headers: { apikey: status.ANON_KEY } })).status, 405);
+  });
+});
+
+describe("one token for many runs (issue #435)", () => {
+  const memory = () => {
+    let saved = null;
+    return { get: async () => saved, save: async (token) => { saved = token; }, peek: () => saved };
+  };
+
+  test("the first run signs and keeps a token, the next runs reuse it", async () => {
+    const store = memory();
+    const first = await cachedProviderToken(config, 1_800_000_000, store);
+    assert.equal(store.peek(), first);
+    // A signature is different every time: a second signing would give another string.
+    assert.equal(await cachedProviderToken(config, 1_800_000_050, store), first);
+    assert.equal(await cachedProviderToken(config, 1_800_000_900, store), first);
+  });
+
+  test("a broken store still gives a token", async () => {
+    const broken = { get: async () => { throw new Error("down"); }, save: async () => { throw new Error("down"); } };
+    assert.equal((await cachedProviderToken(config, 1_800_000_000, broken)).split(".").length, 3);
+  });
+
+  test("deliver asks for the token once for a whole run", async () => {
+    const apple = fakeApple({});
+    let asked = 0;
+    const rows = [row({ id: "r1" }), row({ id: "r2" })];
+    await deliver(rows, config, 1_800_000_000, apple.fetchImpl, null, async () => { asked++; return "token-from-the-store"; });
+    assert.equal(asked, 1);
+    assert.equal(apple.calls.length, 2);
+    assert.ok(apple.calls.every((call) => call.init.headers.authorization === "bearer token-from-the-store"));
   });
 });

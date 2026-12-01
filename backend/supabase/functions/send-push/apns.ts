@@ -173,6 +173,28 @@ export async function providerToken(config: ApnsConfig, nowSeconds: number): Pro
   return `${input}.${base64url(signature)}`;
 }
 
+/** Where the signed token is kept between runs. Every run starts on a fresh instance, so memory is not enough. */
+export interface TokenStore {
+  get(): Promise<string | null>;
+  save(token: string): Promise<void>;
+}
+
+/**
+ * The same token for every run for about half an hour (the store decides), so Apple doesn't see a new one each time
+ * (issue #435). If the store fails, a new token is signed, which is what happened before.
+ */
+export async function cachedProviderToken(config: ApnsConfig, nowSeconds: number, store: TokenStore): Promise<string> {
+  try {
+    const saved = await store.get();
+    if (saved) return saved;
+  } catch { /* sign a new one */ }
+  const fresh = await providerToken(config, nowSeconds);
+  try {
+    await store.save(fresh);
+  } catch { /* the next run signs again */ }
+  return fresh;
+}
+
 const HOSTS = { sandbox: "https://api.sandbox.push.apple.com", production: "https://api.push.apple.com" };
 /** Apple's answers that mean this token will never work again. */
 const DEAD_REASONS = new Set(["BadDeviceToken", "Unregistered", "DeviceTokenNotForTopic"]);
@@ -223,9 +245,10 @@ export interface Outcome {
 export async function deliver(
   rows: PushRow[], config: ApnsConfig | null, nowSeconds: number, fetchImpl: typeof fetch = fetch,
   android: AndroidSender | null = null,
+  appleToken: (config: ApnsConfig, nowSeconds: number) => Promise<string> = providerToken,
 ): Promise<Outcome[]> {
   const wantsApple = config !== null && rows.some((row) => row.devices.some((d) => (d.platform ?? "ios") === "ios"));
-  const token = wantsApple ? await providerToken(config, nowSeconds) : "";
+  const token = wantsApple ? await appleToken(config, nowSeconds) : "";
   const androidToken = android !== null && rows.some((row) => row.devices.some((d) => d.platform === "android"))
     ? await android.token(nowSeconds, fetchImpl)
     : null;
