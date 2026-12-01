@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient, type User } from "npm:@supabase/supabase-js@2.49.4";
+import { pickKey } from "./keys.ts";
 
 export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -26,11 +27,8 @@ export function subpath(request: Request): string[] {
   return new URL(request.url).pathname.split("/").filter(Boolean).slice(1);
 }
 
-/** Supabase lists publishable keys by name. The legacy anon key covers environments without them. */
-function apiKey(): string {
-  const keys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
-  return keys ? JSON.parse(keys).default : Deno.env.get("SUPABASE_ANON_KEY")!;
-}
+const apiKey = () => pickKey(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"), Deno.env.get("SUPABASE_ANON_KEY"));
+const secretKey = () => pickKey(Deno.env.get("SUPABASE_SECRET_KEYS"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
 
 function client(authorization?: string): SupabaseClient {
   return createClient(Deno.env.get("SUPABASE_URL")!, apiKey(), {
@@ -47,7 +45,7 @@ export const publicClient = () => client();
  * account. Only use it after `authenticate`, and only for the person that call returned.
  */
 export const serviceClient = () =>
-  createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 

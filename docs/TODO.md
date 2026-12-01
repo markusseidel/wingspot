@@ -165,9 +165,11 @@ In this order:
 - [x] Change the `aircraft.data_status` default to `user_submitted`
 - [x] Add indexes for the 17 unindexed foreign keys
 - [x] Deploy that migration to hosted, with the next approved deploy
-- [ ] Confirm the live functions use the publishable key, before legacy anon keys end at the end of 2026:
-  - [ ] Update the signup test script, which still uses the anon key
-  - [ ] Briefly deactivate the anon key and test
+- [ ] Leave the legacy `anon` and `service_role` keys before they stop working at the end of 2026 (checked 2026-12-01):
+  - [x] The apps and the hosted functions' user requests use the publishable key; the database sends no legacy key
+  - [x] The functions' admin client prefers the new secret key (code)
+  - [ ] Check that the hosted functions have `SUPABASE_SECRET_KEYS`, then deploy `me`, `checkins` and `send-push` (owner's yes)
+  - [ ] Deactivate both legacy keys and test account deletion, photo deletion and push (owner's yes)
   - [ ] Remove the to-do from `backend/README.md`
 
 - [x] Deploy badges to hosted, with the next approved deploy: the migration `20261105200000_badges.sql` and the changed `me` function. Do this before any build that shows badges
