@@ -738,6 +738,7 @@ private struct FlownRouteDrawing: View {
 }
 
 /// The route on a map that can be moved and zoomed, with a button that brings the whole route back.
+/// A route too wide for the map even on the whole screen is drawn large instead, so both ends show (#447).
 private struct FlownRouteFullScreen: View {
     let route: FlownRouteMap
 
@@ -746,20 +747,27 @@ private struct FlownRouteFullScreen: View {
 
     var body: some View {
         NavigationStack {
-            route.map(position: $position, interactionModes: [.pan, .zoom])
-                .ignoresSafeArea(edges: .bottom)
-                .safeAreaInset(edge: .bottom) {
-                    Button("Whole route") { withAnimation { position = route.wholeRoute } }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                        .padding()
+            GeometryReader { box in
+                if FlightTrack.fitsMap(route.line, width: box.size.width, height: box.size.height) {
+                    route.map(position: $position, interactionModes: [.pan, .zoom])
+                        .ignoresSafeArea(edges: .bottom)
+                        .safeAreaInset(edge: .bottom) {
+                            Button("Whole route") { withAnimation { position = route.wholeRoute(in: box.size) } }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.large)
+                                .padding()
+                        }
+                        .onAppear { position = route.wholeRoute(in: box.size) }
+                } else {
+                    FlownRouteDrawing(line: route.line)
                 }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
-                }
-                .navigationBarTitleDisplayMode(.inline)
+            }
+            .background(Color(.secondarySystemBackground).ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+            }
+            .navigationBarTitleDisplayMode(.inline)
         }
-        .onAppear { position = route.wholeRoute }
     }
 }
 
@@ -778,9 +786,17 @@ private struct FlownRouteMap: View {
         Button { isFullScreen = true } label: {
             GeometryReader { box in
                 if FlightTrack.fitsMap(line, width: box.size.width, height: box.size.height) {
-                    map(position: .constant(wholeRoute), interactionModes: [])
+                    map(position: .constant(wholeRoute(in: box.size)), interactionModes: [])
                 } else {
-                    FlownRouteDrawing(line: line)
+                    VStack(spacing: 0) {
+                        FlownRouteDrawing(line: line)
+                        Text("Too long for the small map. Tap to open it larger.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(.secondarySystemBackground))
+                    }
                 }
             }
                 .allowsHitTesting(false)
@@ -804,8 +820,8 @@ private struct FlownRouteMap: View {
         .fullScreenCover(isPresented: $isFullScreen) { FlownRouteFullScreen(route: self) }
     }
 
-    /// The whole route, for the start position and the "Whole route" button.
-    var wholeRoute: MapCameraPosition { .rect(Self.rect(for: line)) }
+    /// The whole route with 24 points of room on each side of a map this big, for the start position and the "Whole route" button.
+    func wholeRoute(in size: CGSize) -> MapCameraPosition { .rect(Self.rect(for: line, in: size)) }
 
     func map(position: Binding<MapCameraPosition>, interactionModes: MapInteractionModes) -> some View {
         let first = line.first.map(Self.coordinate), last = line.last.map(Self.coordinate)
@@ -862,7 +878,7 @@ private struct FlownRouteMap: View {
 
     /// The box around the route with some room. It is worked out from the unwrapped longitudes, so a route over the date
     /// line gets a box that spans the meridian instead of one that covers the whole world.
-    private static func rect(for line: [GeoCoordinate]) -> MKMapRect {
+    private static func rect(for line: [GeoCoordinate], in view: CGSize) -> MKMapRect {
         guard let minLongitude = line.map(\.longitude).min(), let maxLongitude = line.map(\.longitude).max(),
               let minLatitude = line.map(\.latitude).min(), let maxLatitude = line.map(\.latitude).max() else { return .world }
         let size = MKMapSize.world
@@ -874,7 +890,9 @@ private struct FlownRouteMap: View {
         while left >= size.width { left -= size.width }
         while left < 0 { left += size.width }
         let rect = MKMapRect(x: left, y: top, width: max(width, 1), height: max(bottom - top, 1))
-        let room = max(rect.width, rect.height) * 0.2 + 2_000
+        // 24 points on each side, on whichever side limits the fit (the same room as FlightTrack.fitsMap).
+        let perPoint = max(rect.width / max(view.width - 48, 1), rect.height / max(view.height - 48, 1))
+        let room = perPoint * 24 + 2_000
         var origin = rect.origin.x - room
         while origin < 0 { origin += size.width }
         return MKMapRect(x: origin, y: max(0, rect.origin.y - room), width: min(rect.width + 2 * room, size.width), height: rect.height + 2 * room)
