@@ -1,6 +1,6 @@
 # Your year in review: plan
 
-Date: 2026-11-29. Status: step 1 (the calculation) is built on both apps; nothing shows in the apps yet. The decisions were taken on 2026-11-30 (section 15).
+Date: 2026-11-29. Status: steps 1 and 2 (the calculation, the cards and the switch) are built on both apps. Nothing shows to users until the server switch is on. The decisions were taken on 2026-11-30 (section 15).
 
 A personal look back at the year, like Spotify Wrapped: a few full-screen cards you swipe through, and one picture to share.
 
@@ -109,7 +109,7 @@ The numbers are worked out each time the review opens, so a new check-in shows u
 - The review shows only when the flag is on **and** the date is in the season.
 - The apps remember the last answer, so it works offline afterwards.
 - Turning it on or off is a change on the production database. It happens only on the owner's yes.
-- For testing, debug builds get a way to force the flag and a date. Release and beta builds don't.
+- For testing, debug builds can force the flag and a date. Release, TestFlight and beta builds can't. iPhone (debug build only): start it with `SIMCTL_CHILD_WINGSPOT_YEAR_REVIEW=2026-12-15`. Android: build with `-PwingspotYearReview=2026-12-15`. The Android beta is a debug build too, so its workflow must never pass this.
 - Beta testers get the real flag, so it has to be on while they test. Only builds with this feature read it.
 
 ### 5.3 Entry points
@@ -352,7 +352,7 @@ Each step is its own pull request for both apps. Nothing is merged or built with
 |---|---|---|
 | 0 | **Done (#418):** Android stores the owner of each check-in and filters and uploads by it, as iOS does | Done: tested with two accounts |
 | 1 | **Built:** `YearReview` on both apps, the country lookup, the shared test file | Both apps pass the same cases |
-| 2 | The cards, the Profile row and signed-out button, the friendly page, the season and the flag, strings | Screen checks pass with the flag forced on |
+| 2 | **Built:** the cards, the Profile row and signed-out button, the friendly page, the season and the flag, strings | Screen checks pass with the flag on |
 | 3 | Share picture, preview and the name switch | Pictures from both apps look the same |
 | 4 | Test build, tester feedback, fixes | Owner says it's ready |
 

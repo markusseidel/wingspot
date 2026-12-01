@@ -43,6 +43,15 @@ class Prefs(context: Context) {
         prefs.edit().putBoolean("kmlImportOn", value).apply()
     }
 
+    /** True when the server switched "Your year in review" on. Off until it says so. Compose reads it. */
+    var yearReviewOn: Boolean by mutableStateOf(prefs.getBoolean("yearReviewOn", false))
+        private set
+
+    fun rememberYearReview(value: Boolean) {
+        yearReviewOn = value
+        prefs.edit().putBoolean("yearReviewOn", value).apply()
+    }
+
     /** The last minimum Android version the server sent (docs/MINIMUM-AGE-PLAN.md 4a), null when none is known. */
     val minimumVersion: String? get() = prefs.getString("minimumAppVersion", null)
 

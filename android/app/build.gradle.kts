@@ -31,6 +31,7 @@ android {
         buildConfigField("boolean", "MAPS_KEY_SET", (mapsKey.isNotBlank()).toString())
         buildConfigField("String", "SUPABASE_URL", "\"$url\"")
         buildConfigField("String", "PUBLISHABLE_KEY", "\"$key\"")
+        buildConfigField("String", "YEAR_REVIEW_DATE", "\"\"")
     }
 
     // The upload key is never in the repository. The beta workflow gives its location and passwords as environment
@@ -58,6 +59,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // For local testing of "Your year in review": -PwingspotYearReview=2026-12-15 shows it as on that day, with the
+            // server switch on. The beta is a debug build too, so its workflow must never pass this.
+            buildConfigField("String", "YEAR_REVIEW_DATE", "\"${providers.gradleProperty("wingspotYearReview").getOrElse("")}\"")
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
         }

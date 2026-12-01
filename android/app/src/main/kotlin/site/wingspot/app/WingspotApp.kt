@@ -82,6 +82,8 @@ class WingspotApp : Application() {
         applyMinimumVersion()
         val kml = site.wingspot.core.KmlSwitches.from(config.featureFlags)
         prefs.rememberKmlImport(kml.importOn)
+        // "Your year in review" shows only when the server says so (docs/YEAR-IN-REVIEW-PLAN.md 5.2).
+        prefs.rememberYearReview(config.featureFlags[YearReviewGate.FLAG] ?: false)
         if (!kml.keepRoutes) tracks.deleteAll()
     }
 

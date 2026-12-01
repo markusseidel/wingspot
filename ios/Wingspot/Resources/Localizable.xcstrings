@@ -187,6 +187,16 @@
         }
       }
     },
+    "%@ times around the Earth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-mal um die Erde"
+          }
+        }
+      }
+    },
     "%@ → %@ · %@%@" : {
       "localizations" : {
         "de" : {
@@ -328,6 +338,16 @@
         }
       }
     },
+    "%lld%% of the way around the Earth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% des Wegs um die Erde"
+          }
+        }
+      }
+    },
     "1 hour" : {
       "localizations" : {
         "de" : {
@@ -431,6 +451,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wer den Link öffnet, den Code scannt oder eintippt, kann dir in einem Schritt folgen."
+          }
+        }
+      }
+    },
+    "A full backup of your check-ins and routes, in the Wingspotted folder of your iCloud Drive. Wingspotted keeps the latest backup and the one before it. Apple stores it; Wingspotted can't read it. Each iPhone writes its own file, named after it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein vollständiges Backup deiner Check-ins und Routen im Ordner Wingspotted in deinem iCloud Drive. Wingspotted behält das neueste Backup und das davor. Apple speichert es; Wingspotted kann es nicht lesen. Jedes iPhone schreibt eine eigene Datei mit seinem Namen."
           }
         }
       }
@@ -713,6 +743,16 @@
         }
       }
     },
+    "Aircraft: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flugzeuge: %lld"
+          }
+        }
+      }
+    },
     "Airlines" : {
       "localizations" : {
         "de" : {
@@ -773,6 +813,16 @@
         }
       }
     },
+    "Airport visits: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flughafenbesuche: %lld"
+          }
+        }
+      }
+    },
     "Airports" : {
       "localizations" : {
         "de" : {
@@ -819,6 +869,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flughäfen, an denen du spottest oder die du besuchst, erscheinen hier."
+          }
+        }
+      }
+    },
+    "Airports: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flughäfen: %lld"
           }
         }
       }
@@ -974,12 +1034,52 @@
         }
       }
     },
+    "Back up now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt sichern"
+          }
+        }
+      }
+    },
+    "Back up to iCloud Drive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud Drive sichern"
+          }
+        }
+      }
+    },
+    "Backing up…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gesichert …"
+          }
+        }
+      }
+    },
     "Backup" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup"
+          }
+        }
+      }
+    },
+    "Backup of %@ from %@: %lld routes, %lld check-ins." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup vom %1$@ von %2$@: %3$lld Routen, %4$lld Check-ins."
           }
         }
       }
@@ -1090,6 +1190,16 @@
         }
       }
     },
+    "Busiest month: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stärkster Monat: %@"
+          }
+        }
+      }
+    },
     "Business" : {
       "localizations" : {
         "de" : {
@@ -1180,6 +1290,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapitän"
+          }
+        }
+      }
+    },
+    "Card %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Card %1$lld of %2$lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte %1$lld von %2$lld"
           }
         }
       }
@@ -1335,6 +1461,16 @@
         }
       }
     },
+    "Check-ins: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-ins: %lld"
+          }
+        }
+      }
+    },
     "Chief Pilot" : {
       "localizations" : {
         "de" : {
@@ -1361,6 +1497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähle eine KML-Datei eines Flugs."
+          }
+        }
+      }
+    },
+    "Choose a file…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei auswählen …"
           }
         }
       }
@@ -1637,6 +1783,16 @@
         }
       }
     },
+    "Couldn't download the backup from iCloud Drive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Backup konnte nicht aus iCloud Drive geladen werden"
+          }
+        }
+      }
+    },
     "Couldn't export your data" : {
       "localizations" : {
         "de" : {
@@ -1874,6 +2030,16 @@
         }
       }
     },
+    "Countries: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länder: %lld"
+          }
+        }
+      }
+    },
     "Counts include only check-ins you are allowed to see." : {
       "localizations" : {
         "de" : {
@@ -1924,6 +2090,16 @@
         }
       }
     },
+    "Daily" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Täglich"
+          }
+        }
+      }
+    },
     "Date" : {
       "localizations" : {
         "de" : {
@@ -1940,6 +2116,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datum des Flugs oder der Sichtung"
+          }
+        }
+      }
+    },
+    "Days out: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage unterwegs: %lld"
           }
         }
       }
@@ -1980,6 +2166,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konto endgültig löschen?"
+          }
+        }
+      }
+    },
+    "Delete my account" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein Konto löschen"
           }
         }
       }
@@ -2034,6 +2230,16 @@
         }
       }
     },
+    "Deleting the account also removes its check-ins from this iPhone. Make a backup in Settings first if you want to keep them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Löschen des Kontos werden auch seine Check-ins auf diesem iPhone entfernt. Wenn du sie behalten möchtest, mach vorher in den Einstellungen ein Backup."
+          }
+        }
+      }
+    },
     "Departing" : {
       "localizations" : {
         "de" : {
@@ -2084,6 +2290,16 @@
         }
       }
     },
+    "Different types: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschiedene Typen: %lld"
+          }
+        }
+      }
+    },
     "Dismiss" : {
       "localizations" : {
         "de" : {
@@ -2110,6 +2326,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geflogene Strecke"
+          }
+        }
+      }
+    },
+    "Distance: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strecke: %@"
           }
         }
       }
@@ -2365,6 +2591,16 @@
         }
       }
     },
+    "Favourite type: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieblingstyp: %@"
+          }
+        }
+      }
+    },
     "Feed" : {
       "localizations" : {
         "de" : {
@@ -2557,6 +2793,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Flights with a route"
+          }
+        }
+      }
+    },
+    "Flights: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flüge: %lld"
           }
         }
       }
@@ -2757,6 +3003,16 @@
         }
       }
     },
+    "From the check-ins on this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus den Check-ins auf diesem iPhone."
+          }
+        }
+      }
+    },
     "From your Flightradar24 file. The route stays on this iPhone." : {
       "localizations" : {
         "de" : {
@@ -2869,6 +3125,16 @@
         }
       }
     },
+    "I am 16 or older" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin 16 oder älter"
+          }
+        }
+      }
+    },
     "I earned the badge %@ on Wingspotted." : {
       "localizations" : {
         "de" : {
@@ -2921,6 +3187,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ich war in %@ (Wingspotted)."
+          }
+        }
+      }
+    },
+    "I'm younger than 16" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin jünger als 16"
+          }
+        }
+      }
+    },
+    "Import KML files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KML-Dateien importieren"
           }
         }
       }
@@ -2978,6 +3264,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gemeinsam"
+          }
+        }
+      }
+    },
+    "In iCloud Drive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud Drive"
           }
         }
       }
@@ -3088,6 +3384,16 @@
         }
       }
     },
+    "Keep the backup file somewhere safe: the routes are only on your phones and in this file." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewahre die Backup-Datei sicher auf: Die Routen gibt es nur auf deinen Handys und in dieser Datei."
+          }
+        }
+      }
+    },
     "Keeping yours links the two flights. Replacing changes only the flight data: your photos, notes and comments stay." : {
       "localizations" : {
         "de" : {
@@ -3115,6 +3421,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zuletzt"
+          }
+        }
+      }
+    },
+    "Last backup: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Backup: %@"
           }
         }
       }
@@ -3161,6 +3477,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zuletzt am %@"
+          }
+        }
+      }
+    },
+    "Latest backup, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuestes Backup, %@"
           }
         }
       }
@@ -3221,6 +3547,22 @@
         }
       }
     },
+    "Level %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Level %1$lld · %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level %1$lld · %2$@"
+          }
+        }
+      }
+    },
     "Link or coordinates from a maps app" : {
       "localizations" : {
         "de" : {
@@ -3274,6 +3616,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Longest flown route"
+          }
+        }
+      }
+    },
+    "Longest: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längster Flug: %@"
           }
         }
       }
@@ -3388,6 +3740,36 @@
         }
       }
     },
+    "Missing flights? Add earlier check-ins." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlen Flüge? Trage frühere Check-ins nach."
+          }
+        }
+      }
+    },
+    "Missing flights? Import KML files or add earlier check-ins." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlen Flüge? Importiere KML-Dateien oder trage frühere Check-ins nach."
+          }
+        }
+      }
+    },
+    "Monthly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monatlich"
+          }
+        }
+      }
+    },
     "More" : {
       "localizations" : {
         "de" : {
@@ -3444,6 +3826,26 @@
         }
       }
     },
+    "Most flown: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am häufigsten geflogen: %@"
+          }
+        }
+      }
+    },
+    "Most visited: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am häufigsten besucht: %@"
+          }
+        }
+      }
+    },
     "Museum or airshow" : {
       "localizations" : {
         "de" : {
@@ -3460,6 +3862,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "Name of this iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name dieses iPhones"
           }
         }
       }
@@ -3490,6 +3902,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neue Aktivität in Wingspotted"
+          }
+        }
+      }
+    },
+    "New airports: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Flughäfen: %lld"
           }
         }
       }
@@ -3534,6 +3956,16 @@
         }
       }
     },
+    "New to you: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu für dich: %lld"
+          }
+        }
+      }
+    },
     "Newer than your version" : {
       "localizations" : {
         "de" : {
@@ -3550,6 +3982,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neueste zuerst"
+          }
+        }
+      }
+    },
+    "Next backup: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Backup: %@"
           }
         }
       }
@@ -3617,6 +4059,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch keine Hinweise. Öffne das Profil von jemandem, dem du folgst, um einen einzurichten."
+          }
+        }
+      }
+    },
+    "No backup yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Backup."
           }
         }
       }
@@ -3881,6 +4333,16 @@
         }
       }
     },
+    "Nothing to back up yet: your logbook is empty." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts zu sichern: Dein Logbuch ist leer."
+          }
+        }
+      }
+    },
     "Nothing to compare" : {
       "localizations" : {
         "de" : {
@@ -3977,6 +4439,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
           }
         }
       }
@@ -4131,6 +4603,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Systemeinstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Opens Flightradar24, outside Wingspotted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Flightradar24 außerhalb von Wingspotted"
+          }
+        }
+      }
+    },
+    "Opens Flightradar24. Wingspotted only passes the registration or flight number in the link." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Flightradar24. Wingspotted gibt nur das Kennzeichen oder die Flugnummer im Link weiter."
           }
         }
       }
@@ -4328,6 +4820,16 @@
         }
       }
     },
+    "Please update Wingspotted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte aktualisiere Wingspotted"
+          }
+        }
+      }
+    },
     "Position" : {
       "localizations" : {
         "de" : {
@@ -4364,6 +4866,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bereite vor …"
+          }
+        }
+      }
+    },
+    "Previous backup, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriges Backup, %@"
           }
         }
       }
@@ -4517,6 +5029,22 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Real distance flown"
+          }
+        }
+      }
+    },
+    "Real distance flown: %@ (from %lld of %lld flights)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Real distance flown: %1$@ (from %2$lld of %3$lld flights)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echte Flugstrecke: %1$@ (aus %2$lld von %3$lld Flügen)"
           }
         }
       }
@@ -5088,6 +5616,16 @@
         }
       }
     },
+    "Seen most often: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am häufigsten gesehen: %@"
+          }
+        }
+      }
+    },
     "Send" : {
       "localizations" : {
         "de" : {
@@ -5288,16 +5826,6 @@
         }
       }
     },
-    "Sign in to see check-ins from people you follow." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melde dich an, um Check-ins von Leuten zu sehen, denen du folgst."
-          }
-        }
-      }
-    },
     "Sign in from the Profile tab to see what others checked in here." : {
       "localizations" : {
         "de" : {
@@ -5308,22 +5836,22 @@
         }
       }
     },
-    "Sign in, and your check-ins will earn badges." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melde dich an, dann sammeln deine Check-ins Badges."
-          }
-        }
-      }
-    },
     "Sign in to keep your check-ins safe and follow other spotters. Your check-ins stay on this iPhone until then." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Melde dich an, um deine Check-ins zu sichern und anderen Spottern zu folgen. Bis dahin bleiben deine Check-ins auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "Sign in to see check-ins from people you follow." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich an, um Check-ins von Leuten zu sehen, denen du folgst."
           }
         }
       }
@@ -5365,6 +5893,16 @@
         }
       }
     },
+    "Sign in, and your check-ins will earn badges." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich an, dann sammeln deine Check-ins Badges."
+          }
+        }
+      }
+    },
     "Sign out" : {
       "localizations" : {
         "de" : {
@@ -5381,6 +5919,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Anmeldung ist in dieser App-Version nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Size: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe: %@"
           }
         }
       }
@@ -5411,6 +5959,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etwas anderes"
+          }
+        }
+      }
+    },
+    "Something went wrong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas ist schiefgelaufen"
           }
         }
       }
@@ -5481,6 +6039,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gesehen bei %@"
+          }
+        }
+      }
+    },
+    "Spotted: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichtet: %lld"
           }
         }
       }
@@ -5632,6 +6200,16 @@
         }
       }
     },
+    "The backup holds all your check-ins and the routes of your imported flights. Photos are not in it. It contains your travel history: keep it somewhere private." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Backup enthält alle deine Check-ins und die Routen deiner importierten Flüge. Fotos sind nicht dabei. Es enthält deine Reisehistorie: Bewahre es an einem privaten Ort auf."
+          }
+        }
+      }
+    },
     "The check-ins are added to the account you are signed in with." : {
       "localizations" : {
         "de" : {
@@ -5721,6 +6299,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die gewählten Freunde sehen diesen Check-in. Bis zu %lld."
+          }
+        }
+      }
+    },
+    "The last backup failed. Wingspotted tries again next time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das letzte Backup ist fehlgeschlagen. Wingspotted versucht es beim nächsten Mal erneut."
           }
         }
       }
@@ -5875,6 +6463,16 @@
         }
       }
     },
+    "This person seems to be younger than 16" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Person scheint jünger als 16 zu sein"
+          }
+        }
+      }
+    },
     "This place couldn't be added." : {
       "localizations" : {
         "de" : {
@@ -5942,6 +6540,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieser Benutzername ist vergeben. Bitte versuche einen anderen."
+          }
+        }
+      }
+    },
+    "This version of Wingspotted is too old for the feed, people and sharing. Your logbook keeps working." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version von Wingspotted ist zu alt für den Feed, Personen und das Teilen. Dein Logbuch funktioniert weiter."
           }
         }
       }
@@ -6153,6 +6761,16 @@
         }
       }
     },
+    "Update" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        }
+      }
+    },
     "Uploaded" : {
       "localizations" : {
         "de" : {
@@ -6293,6 +6911,16 @@
         }
       }
     },
+    "Weekly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wöchentlich"
+          }
+        }
+      }
+    },
     "What happened?" : {
       "localizations" : {
         "de" : {
@@ -6319,6 +6947,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wann"
+          }
+        }
+      }
+    },
+    "Where is it now?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo ist es gerade?"
           }
         }
       }
@@ -6369,6 +7007,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warum möchtest du %@ melden?"
+          }
+        }
+      }
+    },
+    "Wingspotted accounts are for people 16 and older. You can keep using Wingspotted without an account: your check-ins stay on this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wingspotted-Konten sind für Menschen ab 16. Du kannst Wingspotted ohne Konto weiter nutzen: Deine Check-ins bleiben auf diesem iPhone."
           }
         }
       }
@@ -6600,6 +7248,66 @@
         }
       }
     },
+    "Younger than 16" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jünger als 16"
+          }
+        }
+      }
+    },
+    "Your %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@"
+          }
+        }
+      }
+    },
+    "Your %@ is just getting started" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ fängt gerade erst an"
+          }
+        }
+      }
+    },
+    "Your aircraft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Flugzeuge"
+          }
+        }
+      }
+    },
+    "Your airports" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Flughäfen"
+          }
+        }
+      }
+    },
+    "Your badges" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Badges"
+          }
+        }
+      }
+    },
     "Your check-ins" : {
       "localizations" : {
         "de" : {
@@ -6646,6 +7354,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Feed ist leer"
+          }
+        }
+      }
+    },
+    "Your flights" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Flüge"
+          }
+        }
+      }
+    },
+    "Your iCloud storage is full." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iCloud-Speicher ist voll."
           }
         }
       }
@@ -6740,6 +7468,32 @@
         }
       }
     },
+    "Your year in review" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Jahresrückblick"
+          }
+        }
+      }
+    },
+    "Your year in review needs at least %lld check-ins from %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your year in review needs at least %1$lld check-ins from %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für deinen Jahresrückblick brauchst du mindestens %1$lld Check-ins aus %2$@."
+          }
+        }
+      }
+    },
     "Yours" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6767,6 +7521,26 @@
         }
       }
     },
+    "aircraft types" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flugzeugtypen"
+          }
+        }
+      }
+    },
+    "airports" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flughäfen"
+          }
+        }
+      }
+    },
     "an Android phone" : {
       "localizations" : {
         "de" : {
@@ -6787,6 +7561,16 @@
         }
       }
     },
+    "check-ins" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-ins"
+          }
+        }
+      }
+    },
     "date" : {
       "localizations" : {
         "de" : {
@@ -6797,12 +7581,72 @@
         }
       }
     },
+    "different aircraft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verschiedene Flugzeuge"
+          }
+        }
+      }
+    },
     "flight number" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flugnummer"
+          }
+        }
+      }
+    },
+    "flights" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flüge"
+          }
+        }
+      }
+    },
+    "flown in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ geflogen"
+          }
+        }
+      }
+    },
+    "iCloud Drive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive"
+          }
+        }
+      }
+    },
+    "iCloud Drive is off for Wingspotted. Turn it on in the Settings app under your name > iCloud." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive ist für Wingspotted aus. Schalte es in der Einstellungen-App unter deinem Namen > iCloud ein."
+          }
+        }
+      }
+    },
+    "new or levelled up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "neu oder aufgestiegen"
           }
         }
       }
@@ -6823,6 +7667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strecke"
+          }
+        }
+      }
+    },
+    "so far" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bisher"
           }
         }
       }
@@ -6863,406 +7717,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“"
-          }
-        }
-      }
-    },
-    "I am 16 or older" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich bin 16 oder älter"
-          }
-        }
-      }
-    },
-    "I'm younger than 16" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich bin jünger als 16"
-          }
-        }
-      }
-    },
-    "Younger than 16" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jünger als 16"
-          }
-        }
-      }
-    },
-    "Wingspotted accounts are for people 16 and older. You can keep using Wingspotted without an account: your check-ins stay on this iPhone." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wingspotted-Konten sind für Menschen ab 16. Du kannst Wingspotted ohne Konto weiter nutzen: Deine Check-ins bleiben auf diesem iPhone."
-          }
-        }
-      }
-    },
-    "Delete my account" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mein Konto löschen"
-          }
-        }
-      }
-    },
-    "Deleting the account also removes its check-ins from this iPhone. Make a backup in Settings first if you want to keep them." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beim Löschen des Kontos werden auch seine Check-ins auf diesem iPhone entfernt. Wenn du sie behalten möchtest, mach vorher in den Einstellungen ein Backup."
-          }
-        }
-      }
-    },
-    "Something went wrong" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etwas ist schiefgelaufen"
-          }
-        }
-      }
-    },
-    "Please update Wingspotted" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitte aktualisiere Wingspotted"
-          }
-        }
-      }
-    },
-    "This version of Wingspotted is too old for the feed, people and sharing. Your logbook keeps working." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Version von Wingspotted ist zu alt für den Feed, Personen und das Teilen. Dein Logbuch funktioniert weiter."
-          }
-        }
-      }
-    },
-    "Update" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktualisieren"
-          }
-        }
-      }
-    },
-    "This person seems to be younger than 16" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Person scheint jünger als 16 zu sein"
-          }
-        }
-      }
-    },
-    "Name of this iPhone" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name dieses iPhones"
-          }
-        }
-      }
-    },
-    "Backing up…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird gesichert …"
-          }
-        }
-      }
-    },
-    "Last backup: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letztes Backup: %@"
-          }
-        }
-      }
-    },
-    "iCloud Drive is off for Wingspotted. Turn it on in the Settings app under your name > iCloud." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud Drive ist für Wingspotted aus. Schalte es in der Einstellungen-App unter deinem Namen > iCloud ein."
-          }
-        }
-      }
-    },
-    "Your iCloud storage is full." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein iCloud-Speicher ist voll."
-          }
-        }
-      }
-    },
-    "In iCloud Drive" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In iCloud Drive"
-          }
-        }
-      }
-    },
-    "Choose a file…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datei auswählen …"
-          }
-        }
-      }
-    },
-    "Couldn't download the backup from iCloud Drive" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Backup konnte nicht aus iCloud Drive geladen werden"
-          }
-        }
-      }
-    },
-    "Previous backup, %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorheriges Backup, %@"
-          }
-        }
-      }
-    },
-    "Latest backup, %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuestes Backup, %@"
-          }
-        }
-      }
-    },
-    "Back up to iCloud Drive" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In iCloud Drive sichern"
-          }
-        }
-      }
-    },
-    "Off" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus"
-          }
-        }
-      }
-    },
-    "Daily" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Täglich"
-          }
-        }
-      }
-    },
-    "Weekly" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wöchentlich"
-          }
-        }
-      }
-    },
-    "Monthly" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monatlich"
-          }
-        }
-      }
-    },
-    "Back up now" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jetzt sichern"
-          }
-        }
-      }
-    },
-    "iCloud Drive" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud Drive"
-          }
-        }
-      }
-    },
-    "A full backup of your check-ins and routes, in the Wingspotted folder of your iCloud Drive. Wingspotted keeps the latest backup and the one before it. Apple stores it; Wingspotted can't read it. Each iPhone writes its own file, named after it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein vollständiges Backup deiner Check-ins und Routen im Ordner Wingspotted in deinem iCloud Drive. Wingspotted behält das neueste Backup und das davor. Apple speichert es; Wingspotted kann es nicht lesen. Jedes iPhone schreibt eine eigene Datei mit seinem Namen."
-          }
-        }
-      }
-    },
-    "Nothing to back up yet: your logbook is empty." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nichts zu sichern: Dein Logbuch ist leer."
-          }
-        }
-      }
-    },
-    "Size: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Größe: %@"
-          }
-        }
-      }
-    },
-    "Next backup: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächstes Backup: %@"
-          }
-        }
-      }
-    },
-    "No backup yet." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch kein Backup."
-          }
-        }
-      }
-    },
-    "The last backup failed. Wingspotted tries again next time." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das letzte Backup ist fehlgeschlagen. Wingspotted versucht es beim nächsten Mal erneut."
-          }
-        }
-      }
-    },
-    "The backup holds all your check-ins and the routes of your imported flights. Photos are not in it. It contains your travel history: keep it somewhere private." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Backup enthält alle deine Check-ins und die Routen deiner importierten Flüge. Fotos sind nicht dabei. Es enthält deine Reisehistorie: Bewahre es an einem privaten Ort auf."
-          }
-        }
-      }
-    },
-    "Keep the backup file somewhere safe: the routes are only on your phones and in this file." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bewahre die Backup-Datei sicher auf: Die Routen gibt es nur auf deinen Handys und in dieser Datei."
-          }
-        }
-      }
-    },
-    "Backup of %@ from %@: %lld routes, %lld check-ins." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup vom %1$@ von %2$@: %3$lld Routen, %4$lld Check-ins."
-          }
-        }
-      }
-    },
-    "Where is it now?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wo ist es gerade?"
-          }
-        }
-      }
-    },
-    "Opens Flightradar24, outside Wingspotted" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnet Flightradar24 außerhalb von Wingspotted"
-          }
-        }
-      }
-    },
-    "Opens Flightradar24. Wingspotted only passes the registration or flight number in the link." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnet Flightradar24. Wingspotted gibt nur das Kennzeichen oder die Flugnummer im Link weiter."
           }
         }
       }

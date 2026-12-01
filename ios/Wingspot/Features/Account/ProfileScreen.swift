@@ -8,6 +8,12 @@ import WingspotCore
 /// The Profile tab. Collections and the map join the stats in Milestone 6.
 struct ProfileScreen: View {
     @Environment(AccountStore.self) private var account
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.openCheckIn) private var openCheckIn
+    @AppStorage(YearReviewGate.flagKey) private var yearReviewOn = false
+    /// The year of the open review.
+    @State private var reviewYear: ShownYear?
+    @State private var afterReview: YearReviewNext?
     @Query private var all: [LocalCheckIn]
     @State private var isSigningIn = false
     @State private var isShowingHistory = false
@@ -25,7 +31,7 @@ struct ProfileScreen: View {
                 case .signedIn(nil):
                     profileMissing
                 case .signedIn(let profile?):
-                    ProfileDetailsView(profile: profile)
+                    ProfileDetailsView(profile: profile, openReview: openReview)
                 }
             }
             .tabHeader("Profile") {
@@ -56,6 +62,33 @@ struct ProfileScreen: View {
         .onChange(of: account.state) {
             if case .signedIn = account.state { isSigningIn = false }
         }
+        .fullScreenCover(item: $reviewYear, onDismiss: continueAfterReview) { shown in
+            YearReviewView(
+                year: shown.year, checkIns: all, userID: account.userID,
+                progress: account.userID == nil ? nil : badges.progress
+            ) { afterReview = $0 }
+        }
+    }
+
+    private struct ShownYear: Identifiable {
+        let year: Int
+        var id: Int { year }
+    }
+
+    /// Nil outside the season or while the server switch is off: then no button shows.
+    private var openReview: (() -> Void)? {
+        YearReviewGate.year(flagOn: yearReviewOn).map { year in { reviewYear = ShownYear(year: year) } }
+    }
+
+    /// A button of the review that leads elsewhere runs once the review is closed, so the two screens don't collide.
+    private func continueAfterReview() {
+        switch afterReview {
+        case .checkIn: openCheckIn()
+        // The flight form has "Import a KML file".
+        case .importFiles: QuickActionRouter.shared.pending = .flown
+        case nil: break
+        }
+        afterReview = nil
     }
 
     /// Laid out like the first screen: the text in the middle, the buttons at the bottom, as wide as the screen allows.
@@ -84,6 +117,7 @@ struct ProfileScreen: View {
                     .padding()
                     .background(.background.secondary, in: .rect(cornerRadius: 12))
                     .padding(.horizontal)
+                if let openReview { YearReviewButton(action: openReview).padding(.horizontal) }
             }
             Spacer()
             VStack(spacing: 12) {
@@ -131,7 +165,8 @@ struct ProfileScreen: View {
 
 private struct ProfileDetailsView: View {
     let profile: Profile
-
+    /// Opens "Your year in review", when it is the season for it.
+    let openReview: (() -> Void)?
     @Environment(AccountStore.self) private var account
     @Environment(ReferenceDataStore.self) private var referenceData
     @Environment(BadgeStore.self) private var badges
@@ -169,6 +204,11 @@ private struct ProfileDetailsView: View {
                 .accessibilityElement(children: .combine)
             }
             Section { ProfileStatsRows(stats: stats) }
+            if let openReview {
+                Section { YearReviewButton(action: openReview) }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
             Section {
                 LabeledContent("Username") { Text(verbatim: "@\(profile.username)") }
                 if let name = profile.displayName {

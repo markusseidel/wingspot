@@ -245,6 +245,8 @@ struct WingspotApp: App {
             let kml = KmlSwitches(flags: config.featureFlags)
             UserDefaults.standard.set(kml.importOn, forKey: KmlSwitches.importKey)
             if !kml.keepRoutes { FlightTrackFiles.standard.deleteAll() }
+            // "Your year in review" shows only when the server says so (docs/YEAR-IN-REVIEW-PLAN.md 5.2).
+            UserDefaults.standard.set(config.featureFlags[YearReviewGate.flagName] ?? false, forKey: YearReviewGate.flagKey)
         } catch {
             logger.error("Remote config failed: \(String(describing: error), privacy: .public)")
         }
