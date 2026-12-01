@@ -169,7 +169,7 @@ fun LevelHeader(progress: UserProgress) {
     }
 }
 
-private fun rankTitle(rank: Rank) = when (rank) {
+internal fun rankTitle(rank: Rank) = when (rank) {
     Rank.CADET -> R.string.rank_cadet
     Rank.STUDENT_PILOT -> R.string.rank_student_pilot
     Rank.FIRST_OFFICER -> R.string.rank_first_officer

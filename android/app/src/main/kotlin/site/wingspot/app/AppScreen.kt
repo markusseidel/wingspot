@@ -207,7 +207,11 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                             BadgesTab(badges, me != null, { social.tab = Tab.PROFILE }, social.badgesList) { card -> if (me != null) shareScope.launch { ShareCards.share(app, shareContext, me, card) } }
                         }
                         // ProfileTab scrolls by itself; a second scroll around it crashes ("infinite height").
-                        Tab.PROFILE -> ProfileTab(app, state, model, badges, social, refState, reference::search, reference::refresh, checkInState.all, checkIn::reload)
+                        Tab.PROFILE -> ProfileTab(
+                            app, state, model, badges, social, refState, reference::search, reference::refresh, checkInState.all, checkIn::reload,
+                            // The flight form has "Import a KML file".
+                            onCheckIn = checkIn::open, onImport = { checkIn.openKind(Kind.FLOWN) },
+                        )
                     }
                 }
             }

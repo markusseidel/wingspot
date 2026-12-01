@@ -664,6 +664,7 @@ components:
             `kml_import` (missing counts as on): off hides "Import a KML file".
             `kml_tracks_keep` (missing counts as on): off makes the apps delete the flown routes
             they keep on the phone.
+            `year_review` (missing counts as off): on shows "Your year in review" from 1 December to 31 January.
           additionalProperties:
             type: boolean
     DeviceRegistration:

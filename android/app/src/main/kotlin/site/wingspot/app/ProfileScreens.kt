@@ -89,12 +89,16 @@ import site.wingspot.core.Username
 fun ProfileTab(
     app: WingspotApp, state: AppState, model: AppViewModel, badges: BadgesViewModel, social: SocialViewModel,
     reference: ReferenceState, onSearch: (String) -> Unit, onRetry: () -> Unit, local: List<LocalCheckIn>, onLocalDataChanged: () -> Unit,
+    onCheckIn: () -> Unit, onImport: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val session = state.session
     val me = session?.user?.id
     val stats = CheckInStats.of(local)
     val progress by badges.state.collectAsState()
+    // The year of the open review, and the one on offer: nil outside the season or while the server switch is off.
+    var reviewYear by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
+    val reviewOffer = YearReviewGate.year(app.prefs.yearReviewOn)
     var mine by remember(me) { mutableStateOf<SocialApi.MyProfile?>(null) }
     var home by remember(me) { mutableStateOf<Airport?>(null) }
     var exporting by remember { mutableStateOf(false) }
@@ -140,7 +144,10 @@ fun ProfileTab(
                 }
             }
             state.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("error")) }
-            if (stats.checkIns > 0) StatsCard(stats, reference.database)
+            if (stats.checkIns > 0) {
+                StatsCard(stats, reference.database)
+                reviewOffer?.let { year -> YearReviewButton { reviewYear = year } }
+            }
             OutlinedButton(onClick = { social.open(Route.Collections) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.collections)) }
             OutlinedButton(onClick = { social.open(Route.CheckInHistory) }, modifier = Modifier.fillMaxWidth().testTag("open-history")) { Text(stringResource(R.string.check_in_history)) }
             OutlinedButton(onClick = { social.open(Route.Leaderboard) }, modifier = Modifier.fillMaxWidth().testTag("open-leaderboard")) { Text(stringResource(R.string.leaderboard_title)) }
@@ -150,6 +157,7 @@ fun ProfileTab(
         } else {
             progress.progress?.let { LevelHeader(it) }
             StatsCard(stats, reference.database)
+            reviewOffer?.let { year -> YearReviewButton { reviewYear = year } }
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -197,6 +205,13 @@ fun ProfileTab(
         HorizontalDivider()
         SearchSection(reference, onSearch, onRetry)
     }
+    }
+
+    reviewYear?.let { year ->
+        YearReviewDialog(
+            app, year, local, reference.database, if (me == null) null else progress.progress,
+            onCheckIn = onCheckIn, onImport = onImport, onClose = { reviewYear = null },
+        )
     }
 
     if (confirmDelete) AlertDialog(
