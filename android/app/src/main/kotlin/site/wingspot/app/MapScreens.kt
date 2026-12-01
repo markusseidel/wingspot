@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -180,7 +181,13 @@ fun TrackMap(line: List<GeoCoordinate>, modifier: Modifier = Modifier) {
     val open = stringResource(R.string.route_full_screen)
     BoxWithConstraints(modifier) {
         if (FlightTrack.fitsMap(line, maxWidth.value.toDouble(), maxHeight.value.toDouble())) RouteOnMap(line, interactive = false)
-        else RouteSketch(line, Modifier.fillMaxSize())
+        else Column(Modifier.fillMaxSize()) {
+            RouteSketch(line, Modifier.weight(1f).fillMaxWidth())
+            Text(
+                stringResource(R.string.route_too_long), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 10.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Surface(Modifier.align(Alignment.TopEnd).padding(8.dp), shape = MaterialTheme.shapes.small) {
             Text(open, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
         }
@@ -193,18 +200,22 @@ fun TrackMap(line: List<GeoCoordinate>, modifier: Modifier = Modifier) {
     if (fullScreen) RouteFullScreen(line) { fullScreen = false }
 }
 
-/** The route on a map that can be moved and zoomed, with a button that brings the whole route back. */
+/**
+ * The route on a map that can be moved and zoomed, with a button that brings the whole route back. A route too wide for the
+ * map even on the whole screen is drawn large instead, so both ends show (#447).
+ */
 @Composable
 private fun RouteFullScreen(line: List<GeoCoordinate>, onClose: () -> Unit) {
     var recentre by remember { mutableStateOf(0) }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                RouteOnMap(line, interactive = true, recentre = recentre)
+            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+                val wide = !FlightTrack.fitsMap(line, maxWidth.value.toDouble(), maxHeight.value.toDouble())
+                if (wide) RouteSketch(line, Modifier.fillMaxSize()) else RouteOnMap(line, interactive = true, recentre = recentre)
                 FilledTonalButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(12.dp).testTag("route-close")) {
                     Text(stringResource(R.string.close))
                 }
-                Button(onClick = { recentre++ }, modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).testTag("route-recentre")) {
+                if (!wide) Button(onClick = { recentre++ }, modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).testTag("route-recentre")) {
                     Text(stringResource(R.string.route_whole))
                 }
             }

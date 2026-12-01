@@ -7781,6 +7781,16 @@
         }
       }
     },
+    "Too long for the small map. Tap to open it larger." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu lang für die kleine Karte. Tippe für die große Ansicht."
+          }
+        }
+      }
+    },
     "Whole route" : {
       "localizations" : {
         "de" : {
