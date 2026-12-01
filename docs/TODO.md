@@ -166,7 +166,7 @@ In this order:
 - [x] Add indexes for the 17 unindexed foreign keys
 - [x] Deploy that migration to hosted, with the next approved deploy
 - [x] Leave the legacy `anon` and `service_role` keys before they stop working at the end of 2026 (done 2026-12-01): `me`, `checkins` and `send-push` deployed with the new secret key (#433), both legacy keys disabled in the dashboard, then push, photo deletion and account deletion tested on a phone
-- [ ] Push ([#435](https://github.com/markusseidel/wingspot/issues/435)): Apple once refused a send with `TooManyProviderTokenUpdates` (2026-12-01). Fixed in code: the signed token is kept in the database for 30 minutes (migration `20261201100000`). To do, each with the owner's yes: apply the migration to hosted, deploy `send-push`, check the logs after several pushes
+- [x] Push ([#435](https://github.com/markusseidel/wingspot/issues/435)): Apple refused a send with `TooManyProviderTokenUpdates` because every run signed a new token. The token is now kept in the database for 30 minutes (#445); migration `20261201100000` and `send-push` are live (2026-12-01)
 
 - [x] Deploy badges to hosted, with the next approved deploy: the migration `20261105200000_badges.sql` and the changed `me` function. Do this before any build that shows badges
 - [ ] Fill in the island flag and runway lengths in the airport data, then switch on `island_hopper` and `short_field` (set their `valid_from` to null)
