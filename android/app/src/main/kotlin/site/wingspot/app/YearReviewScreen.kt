@@ -209,11 +209,11 @@ private fun CardLabel(text: String) =
 @Composable
 private fun Big(value: String, caption: String) {
     Text(value, fontSize = if (value.length > 8) 44.sp else 64.sp, lineHeight = 72.sp, fontWeight = FontWeight.ExtraBold)
-    Text(caption, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
+    Text(caption, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Normal, modifier = Modifier.padding(bottom = 8.dp))
 }
 
 @Composable
-private fun Line(text: String) = Text(text, style = MaterialTheme.typography.titleLarge)
+private fun Line(text: String) = Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Normal)
 
 @Composable
 private fun Note(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f))
@@ -283,7 +283,7 @@ private fun Card(app: WingspotApp, year: Int, kind: CardKind, loaded: Loaded) {
             val languages = languages()
             for (badge in loaded.badges) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 BadgeSymbol(badge.category, badge.level, badge.levels.size, 36)
-                Text(badge.title(languages), style = MaterialTheme.typography.titleLarge)
+                Text(badge.title(languages), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Normal)
             }
             loaded.level?.let { Line(stringResource(R.string.year_level, it, stringResource(rankTitle(Rank.of(it))))) }
         }
