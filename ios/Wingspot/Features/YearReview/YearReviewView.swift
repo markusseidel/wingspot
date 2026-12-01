@@ -43,7 +43,12 @@ struct YearReviewButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label("Your year in review", systemImage: "sparkles").frame(maxWidth: .infinity)
+            // Not a Label: in a form its icon takes the tint, which is the button's own colour.
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles").accessibilityHidden(true)
+                Text("Your year in review")
+            }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
