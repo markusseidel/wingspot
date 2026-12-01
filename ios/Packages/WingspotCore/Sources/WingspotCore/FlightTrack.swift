@@ -114,6 +114,20 @@ public enum FlightTrack {
         return FlownRoute(flownKm: flownKm, extraKm: Int(detour.extraKm.rounded()), percent: Int(detour.percent.rounded()))
     }
 
+    /// Whether Apple's map can show the whole route in a box of this size (in points), with 24 points of room on each side.
+    /// It does not zoom out further: the world stays about 1150 points wide, so a 357 point card shows only 112° (#421).
+    /// Android has the same rule, with 1024 for Google's map.
+    // shortcut: measured on one iPhone simulator; measure again if routes are cut off on another screen.
+    public static func fitsMap(_ points: [GeoCoordinate], width: Double, height: Double) -> Bool {
+        let track = unwrapped(points)
+        guard let box = boundingBox(track) else { return true }
+        let world = 1150.0
+        func y(_ latitude: Double) -> Double { log(tan(.pi / 4 + clampedLatitude(latitude) * .pi / 360)) / (2 * .pi) * world }
+        let longitudes = track.map(\.longitude)
+        let routeWidth = ((longitudes.max() ?? 0) - (longitudes.min() ?? 0)) / 360 * world
+        return routeWidth <= width - 48 && y(box.maxLatitude) - y(box.minLatitude) <= height - 48
+    }
+
     private static func clampedLatitude(_ latitude: Double) -> Double {
         min(mercatorLimit, max(-mercatorLimit, latitude))
     }

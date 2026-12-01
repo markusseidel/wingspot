@@ -1,5 +1,17 @@
 package site.wingspot.app
 
+import site.wingspot.core.FlightTrack
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Surface
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -152,8 +164,9 @@ private fun androidx.compose.foundation.layout.ColumnScope.MapOrNote(markers: Li
 }
 
 /**
- * The flown route of an imported flight: the simplified line with a start and an end marker, zoomed to fit. With a
- * Google Maps key it is a map; without one the route is drawn by itself on a plain background, so it still shows.
+ * The flown route of an imported flight: the simplified line with a start and an end marker. It only shows, so the page
+ * scrolls over it; a tap opens the big map. A route too wide for Google's map, and any route without a Google Maps key, is
+ * drawn by itself on a plain background, so both ends always show (#421).
  */
 @Composable
 fun TrackMap(line: List<GeoCoordinate>, modifier: Modifier = Modifier) {
@@ -163,21 +176,76 @@ fun TrackMap(line: List<GeoCoordinate>, modifier: Modifier = Modifier) {
         RouteSketch(line, modifier.semantics { contentDescription = description })
         return
     }
-    val camera = rememberCameraPositionState { position = CameraPosition.fromLatLngZoom(LatLng(line.first().latitude, line.first().longitude), 4f) }
-    val points = remember(line) { line.map { LatLng(it.latitude.coerceIn(-85.0, 85.0), it.longitude) } }
-    LaunchedEffect(points) {
-        val bounds = LatLngBounds.builder().apply { points.forEach { include(it) } }.build()
-        try { camera.move(CameraUpdateFactory.newLatLngBounds(bounds, 64)) } catch (e: Exception) { /* the map isn't laid out yet: the first position stays */ }
+    var fullScreen by rememberSaveable { mutableStateOf(false) }
+    val open = stringResource(R.string.route_full_screen)
+    BoxWithConstraints(modifier) {
+        if (FlightTrack.fitsMap(line, maxWidth.value.toDouble(), maxHeight.value.toDouble())) RouteOnMap(line, interactive = false)
+        else RouteSketch(line, Modifier.fillMaxSize())
+        Surface(Modifier.align(Alignment.TopEnd).padding(8.dp), shape = MaterialTheme.shapes.small) {
+            Text(open, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
+        }
+        // The top layer, over the label too (a Surface swallows taps): a tap opens the big map, a drag still scrolls the page.
+        Box(
+            Modifier.matchParentSize().clickable(onClickLabel = open) { fullScreen = true }
+                .semantics { contentDescription = description }.testTag("route-map"),
+        )
     }
-    val color = MaterialTheme.colorScheme.primary
-    GoogleMap(
-        modifier = modifier.semantics { contentDescription = description }, cameraPositionState = camera, properties = MapProperties(),
-        uiSettings = MapUiSettings(zoomControlsEnabled = false, scrollGesturesEnabled = false, zoomGesturesEnabled = false, rotationGesturesEnabled = false, tiltGesturesEnabled = false, mapToolbarEnabled = false),
-    ) {
-        Polyline(points = points, color = color, width = 8f)
-        Marker(state = MarkerState(points.first()), icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN))
-        // Arrival in the app's orange, not red: red is kept for errors and deleting (docs/UX-RULES-AUDIT.md rule 13).
-        Marker(state = MarkerState(points.last()), icon = BitmapDescriptorFactory.defaultMarker(ORANGE_HUE))
+    if (fullScreen) RouteFullScreen(line) { fullScreen = false }
+}
+
+/** The route on a map that can be moved and zoomed, with a button that brings the whole route back. */
+@Composable
+private fun RouteFullScreen(line: List<GeoCoordinate>, onClose: () -> Unit) {
+    var recentre by remember { mutableStateOf(0) }
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Surface(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                RouteOnMap(line, interactive = true, recentre = recentre)
+                FilledTonalButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(12.dp).testTag("route-close")) {
+                    Text(stringResource(R.string.close))
+                }
+                Button(onClick = { recentre++ }, modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).testTag("route-recentre")) {
+                    Text(stringResource(R.string.route_whole))
+                }
+            }
+        }
+    }
+}
+
+/** The route on Google's map, zoomed to fit. [recentre] counts the taps on "Whole route". */
+@Composable
+private fun RouteOnMap(line: List<GeoCoordinate>, interactive: Boolean, recentre: Int = 0) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val padding = with(LocalDensity.current) { 24.dp.roundToPx() }
+        val camera = rememberCameraPositionState { position = CameraPosition.fromLatLngZoom(LatLng(line.first().latitude, line.first().longitude), 2f) }
+        val points = remember(line) { FlightTrack.unwrapped(line).map { LatLng(it.latitude.coerceIn(-85.0, 85.0), it.longitude) } }
+        // The box of all positions, with the longitudes still unwrapped, so a flight over the date line spans the Pacific.
+        val bounds = remember(line) {
+            val track = FlightTrack.unwrapped(line)
+            val west = track.minOf { it.longitude }
+            val east = track.maxOf { it.longitude }
+            fun wrapped(longitude: Double) = ((longitude + 180) % 360 + 360) % 360 - 180
+            LatLngBounds(
+                LatLng(track.minOf { it.latitude }.coerceIn(-85.0, 85.0), if (east - west >= 360) -180.0 else wrapped(west)),
+                LatLng(track.maxOf { it.latitude }.coerceIn(-85.0, 85.0), if (east - west >= 360) 179.999 else wrapped(east)),
+            )
+        }
+        // With the size given, the fit also works before the map is laid out.
+        LaunchedEffect(bounds, width, height, recentre) { camera.move(CameraUpdateFactory.newLatLngBounds(bounds, width, height, padding)) }
+        val color = MaterialTheme.colorScheme.primary
+        GoogleMap(
+            modifier = Modifier.fillMaxSize(), cameraPositionState = camera,
+            // The library's own lowest zoom is 3, which cuts off long flights. The small map stops short of street level.
+            properties = MapProperties(minZoomPreference = 0f, maxZoomPreference = if (interactive) 21f else 10f),
+            uiSettings = MapUiSettings(zoomControlsEnabled = false, scrollGesturesEnabled = interactive, zoomGesturesEnabled = interactive, rotationGesturesEnabled = false, tiltGesturesEnabled = false, mapToolbarEnabled = false),
+        ) {
+            Polyline(points = points, color = color, width = 8f)
+            Marker(state = MarkerState(points.first()), icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN))
+            // Arrival in the app's orange, not red: red is kept for errors and deleting (docs/UX-RULES-AUDIT.md rule 13).
+            Marker(state = MarkerState(points.last()), icon = BitmapDescriptorFactory.defaultMarker(ORANGE_HUE))
+        }
     }
 }
 
@@ -204,6 +272,6 @@ private fun RouteSketch(line: List<GeoCoordinate>, modifier: Modifier = Modifier
         val path = Path().apply { track.forEachIndexed { i, p -> val o = at(p); if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) } }
         drawPath(path, color, style = Stroke(width = 3.dp.toPx()))
         drawCircle(Color(0xFF2E7D32), radius = 6.dp.toPx(), center = at(track.first()))
-        drawCircle(Color(0xFFC62828), radius = 6.dp.toPx(), center = at(track.last()))
+        drawCircle(Color(0xFFFF6B1A), radius = 6.dp.toPx(), center = at(track.last()))
     }
 }

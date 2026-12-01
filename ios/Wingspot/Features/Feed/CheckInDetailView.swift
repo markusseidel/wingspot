@@ -704,17 +704,112 @@ struct CheckInDetailView: View {
     }
 }
 
+/// The route on a plain background, without a map. The longitudes are unwrapped, so a flight over the date line is one line.
+private struct FlownRouteDrawing: View {
+    let line: [GeoCoordinate]
+
+    var body: some View {
+        Canvas { canvas, size in
+            let track = FlightTrack.unwrapped(line)
+            guard let first = track.first, let last = track.last, let box = FlightTrack.boundingBox(track) else { return }
+            let minLongitude = track.map(\.longitude).min() ?? 0
+            let maxLongitude = track.map(\.longitude).max() ?? 0
+            let squeeze = max(cos((box.minLatitude + box.maxLatitude) / 2 * .pi / 180), 0.2)
+            let width = max((maxLongitude - minLongitude) * squeeze, 0.01)
+            let height = max(box.maxLatitude - box.minLatitude, 0.01)
+            let scale = min((size.width - 48) / width, (size.height - 48) / height)
+            let left = (size.width - width * scale) / 2
+            let top = (size.height - height * scale) / 2
+            func place(_ point: GeoCoordinate) -> CGPoint {
+                CGPoint(x: left + (point.longitude - minLongitude) * squeeze * scale, y: top + (box.maxLatitude - point.latitude) * scale)
+            }
+            var path = Path()
+            path.addLines(track.map(place))
+            canvas.stroke(path, with: .color(.accentColor), lineWidth: 3)
+            func dot(_ point: GeoCoordinate, _ color: Color) {
+                let centre = place(point)
+                canvas.fill(Path(ellipseIn: CGRect(x: centre.x - 6, y: centre.y - 6, width: 12, height: 12)), with: .color(color))
+            }
+            dot(first, .green)
+            dot(last, .accentColor)
+        }
+        .background(Color(.secondarySystemBackground))
+    }
+}
+
+/// The route on a map that can be moved and zoomed, with a button that brings the whole route back.
+private struct FlownRouteFullScreen: View {
+    let route: FlownRouteMap
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var position: MapCameraPosition = .automatic
+
+    var body: some View {
+        NavigationStack {
+            route.map(position: $position, interactionModes: [.pan, .zoom])
+                .ignoresSafeArea(edges: .bottom)
+                .safeAreaInset(edge: .bottom) {
+                    Button("Whole route") { withAnimation { position = route.wholeRoute } }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .padding()
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                }
+                .navigationBarTitleDisplayMode(.inline)
+        }
+        .onAppear { position = route.wholeRoute }
+    }
+}
+
 /// The flown route of an imported flight: the simplified line with a start and an end marker, zoomed to fit the route.
-/// It only shows; it does not move, so it does not fight the page's scrolling.
+/// The small map only shows; it does not move, so it does not fight the page's scrolling. A tap opens the big map (#421).
+/// A route too wide for Apple's map is drawn by itself on a plain background, so both ends always show.
 private struct FlownRouteMap: View {
     /// The simplified route with unwrapped longitudes, so a flight over the date line is one continuous line.
     let line: [GeoCoordinate]
     /// The markers have no label of their own. A `String` keeps the empty text out of the string catalog.
     private let noTitle: String = ""
 
+    @State private var isFullScreen = false
+
     var body: some View {
+        Button { isFullScreen = true } label: {
+            GeometryReader { box in
+                if FlightTrack.fitsMap(line, width: box.size.width, height: box.size.height) {
+                    map(position: .constant(wholeRoute), interactionModes: [])
+                } else {
+                    FlownRouteDrawing(line: line)
+                }
+            }
+                .allowsHitTesting(false)
+                .frame(height: 220)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(alignment: .topTrailing) {
+                    Text("Full screen")
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(.regularMaterial, in: .rect(cornerRadius: 8))
+                        .padding(8)
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text("Map of the flown route"))
+        .accessibilityHint(Text("Full screen"))
+        .accessibilityAction { isFullScreen = true }
+        .fullScreenCover(isPresented: $isFullScreen) { FlownRouteFullScreen(route: self) }
+    }
+
+    /// The whole route, for the start position and the "Whole route" button.
+    var wholeRoute: MapCameraPosition { .rect(Self.rect(for: line)) }
+
+    func map(position: Binding<MapCameraPosition>, interactionModes: MapInteractionModes) -> some View {
         let first = line.first.map(Self.coordinate), last = line.last.map(Self.coordinate)
-        Map(initialPosition: .rect(Self.rect(for: line)), interactionModes: []) {
+        return Map(position: position, interactionModes: interactionModes) {
             ForEach(Array(Self.segments(of: line).enumerated()), id: \.offset) { _, segment in
                 MapPolyline(coordinates: segment)
                     .stroke(.tint, lineWidth: 3)
@@ -727,9 +822,6 @@ private struct FlownRouteMap: View {
                 Marker(noTitle, systemImage: "airplane.arrival", coordinate: last).tint(Color.accentColor)
             }
         }
-        .frame(height: 220)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .accessibilityLabel(Text("Map of the flown route"))
     }
 
     /// A position with its longitude brought back into -180...180.

@@ -686,4 +686,6 @@
     <string name="year_label_aircraft">Flugzeuge</string>
     <string name="year_label_favourite_type">Lieblingstyp</string>
     <string name="year_label_top_airport">Meistbesuchter Flughafen</string>
+    <string name="route_full_screen">Vollbild</string>
+    <string name="route_whole">Ganze Route</string>
 </resources>
