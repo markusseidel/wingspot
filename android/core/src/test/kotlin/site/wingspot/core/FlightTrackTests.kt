@@ -19,6 +19,17 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /** The made-up tracks the iPhone app is tested with, from `contracts/test-vectors/tracks.json`. */
 class FlightTrackTests {
+    /** The map of a flight's page is about 328 x 220 dp: 98° of longitude fit it, more does not (#421). */
+    @Test fun aRouteTooWideForTheMapIsNotShownOnIt() {
+        fun route(vararg longitudes: Double) = longitudes.map { GeoCoordinate(40.0, it) }
+        assertTrue(FlightTrack.fitsMap(route(8.6, -73.8), 328.0, 220.0))
+        assertFalse(FlightTrack.fitsMap(route(8.6, -118.4), 328.0, 220.0))
+        // Across the date line the short way counts: 40°, not 320°.
+        assertTrue(FlightTrack.fitsMap(route(160.0, -160.0), 328.0, 220.0))
+        // Too tall.
+        assertFalse(FlightTrack.fitsMap(listOf(GeoCoordinate(-35.0, 10.0), GeoCoordinate(60.0, 12.0)), 328.0, 220.0))
+    }
+
     private val file = Json.parseToJsonElement(File("../../contracts/test-vectors/tracks.json").readText()).jsonObject
     private val toleranceKm = file["toleranceKm"]!!.jsonPrimitive.double
     private val toleranceDegrees = file["toleranceDegrees"]!!.jsonPrimitive.double

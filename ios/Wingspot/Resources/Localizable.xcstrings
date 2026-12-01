@@ -7770,6 +7770,26 @@
           }
         }
       }
+    },
+    "Full screen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollbild"
+          }
+        }
+      }
+    },
+    "Whole route" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Route"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -78,6 +78,18 @@ object FlightTrack {
         return result
     }
 
+    /** Whether Google's map can show the whole route in a box of this size (in dp), with 24 dp of room on each side. It
+     *  does not zoom out further than level 2, where the world is 1024 dp wide: then 328 dp show only 115° (#421). */
+    fun fitsMap(points: List<GeoCoordinate>, widthDp: Double, heightDp: Double): Boolean {
+        val track = unwrapped(points)
+        if (track.isEmpty()) return true
+        val worldDp = 1024.0
+        fun y(latitude: Double) = ln(tan(PI / 4 + Math.toRadians(latitude.coerceIn(-MERCATOR_LIMIT, MERCATOR_LIMIT)) / 2)) / (2 * PI) * worldDp
+        val width = (track.maxOf { it.longitude } - track.minOf { it.longitude }) / 360 * worldDp
+        val height = y(track.maxOf { it.latitude }) - y(track.minOf { it.latitude })
+        return width <= widthDp - 48 && height <= heightDp - 48
+    }
+
     /** Whether the track passes the 180° meridian. */
     fun crossesAntimeridian(points: List<GeoCoordinate>): Boolean =
         points.zipWithNext().any { (a, b) -> GreatCircle.crossesAntimeridian(a, b) }

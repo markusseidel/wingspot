@@ -686,4 +686,6 @@
     <string name="year_label_aircraft">Aircraft</string>
     <string name="year_label_favourite_type">Favourite type</string>
     <string name="year_label_top_airport">Most visited airport</string>
+    <string name="route_full_screen">Full screen</string>
+    <string name="route_whole">Whole route</string>
 </resources>
