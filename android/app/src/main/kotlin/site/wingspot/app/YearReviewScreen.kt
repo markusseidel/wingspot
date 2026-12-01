@@ -28,6 +28,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -134,7 +137,7 @@ private fun cardsOf(review: YearReview) = buildList {
 /** The full-screen cards, or one friendly page when the year has too few check-ins. [progress] is null signed out. */
 @Composable
 fun YearReviewDialog(
-    app: WingspotApp, year: Int, local: List<LocalCheckIn>, database: ReferenceDatabase?, progress: UserProgress?,
+    app: WingspotApp, year: Int, local: List<LocalCheckIn>, database: ReferenceDatabase?, progress: UserProgress?, me: String?,
     onCheckIn: () -> Unit, onImport: () -> Unit, onClose: () -> Unit,
 ) {
     val loaded by produceState<Loaded?>(null, local, database, progress, year) { value = load(app, local, database, progress, year) }
@@ -145,7 +148,7 @@ fun YearReviewDialog(
                 when {
                     current == null -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
                     current.review.tooThin -> FriendlyPage(app, year, { onClose(); onCheckIn() }, { onClose(); onImport() })
-                    else -> Cards(app, year, current)
+                    else -> Cards(app, year, current, me)
                 }
                 val close = stringResource(R.string.close)
                 TextButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp).semantics { contentDescription = close }.testTag("year-close")) {
@@ -172,10 +175,12 @@ private fun FriendlyPage(app: WingspotApp, year: Int, onCheckIn: () -> Unit, onI
 }
 
 @Composable
-private fun Cards(app: WingspotApp, year: Int, loaded: Loaded) {
+private fun Cards(app: WingspotApp, year: Int, loaded: Loaded, me: String?) {
     val cards = cardsOf(loaded.review)
     val pager = rememberPagerState { cards.size }
     val scope = rememberCoroutineScope()
+    var sharing by remember { mutableStateOf(false) }
+    if (sharing) YearSharePreview(app, shareModel(app, year, loaded), me) { sharing = false }
     Column(Modifier.fillMaxSize().padding(top = 48.dp)) {
         HorizontalPager(pager, Modifier.weight(1f).testTag("year-cards")) { index ->
             val position = stringResource(R.string.year_card_position, index + 1, cards.size)
@@ -189,17 +194,47 @@ private fun Cards(app: WingspotApp, year: Int, loaded: Loaded) {
                 },
             ) {
                 Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(32.dp)
-                        // One element for TalkBack: the card reads as its title and then its lines.
-                        .semantics(mergeDescendants = true) { stateDescription = position },
-                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-                ) { Card(app, year, cards[index], loaded) }
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(32.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+                ) {
+                    // One element for TalkBack: the card reads as its title and then its lines.
+                    Column(
+                        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { stateDescription = position },
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) { Card(app, year, cards[index], loaded) }
+                    if (cards[index] == CardKind.SUMMARY) Button(onClick = { sharing = true }, modifier = Modifier.fillMaxWidth().testTag("year-share")) {
+                        Text(stringResource(R.string.invite_share))
+                    }
+                }
             }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             repeat(cards.size) { Box(Modifier.size(8.dp).clip(CircleShape).background(if (it == pager.currentPage) Color.White else Color.White.copy(alpha = 0.35f))) }
         }
     }
+}
+
+/** The numbers and favourites of the summary card. */
+@Composable
+private fun shareModel(app: WingspotApp, year: Int, loaded: Loaded): YearShareModel {
+    val review = loaded.review
+    val locale: Locale = LocalConfiguration.current.locales[0]
+    fun number(value: Int) = String.format(locale, "%,d", value)
+    return YearShareModel(
+        title = stringResource(R.string.year_share_title, year.toString()),
+        numbers = listOfNotNull(
+            stringResource(R.string.year_label_check_ins) to number(review.checkIns),
+            review.flights?.let { stringResource(R.string.year_label_flights) to number(it) },
+            review.flightKm?.let { stringResource(R.string.year_label_distance) to app.prefs.unit.format(it) },
+            review.airports?.let { stringResource(R.string.year_label_airports) to number(it) },
+            review.countries?.let { stringResource(R.string.year_label_countries) to number(it.size) },
+            review.aircraft?.let { stringResource(R.string.year_label_aircraft) to number(it) },
+        ),
+        favourites = listOfNotNull(
+            review.topType?.let { stringResource(R.string.year_label_favourite_type) to (loaded.typeName ?: it.name) },
+            review.topAirport?.let { stringResource(R.string.year_label_top_airport) to it.name },
+        ),
+    )
 }
 
 @Composable

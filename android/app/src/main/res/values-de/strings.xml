@@ -675,4 +675,15 @@
     <string name="year_thin_title">Dein %1$s fängt gerade erst an</string>
     <string name="year_thin_text">Für deinen Jahresrückblick brauchst du mindestens %1$d Check-ins aus %2$s.</string>
     <string name="year_import">KML-Dateien importieren</string>
+    <string name="year_share_title">Mein %1$s</string>
+    <string name="year_share_message">%1$s bei Wingspotted.</string>
+    <string name="year_share_name">Meinen Namen und Einladungscode zeigen</string>
+    <string name="year_label_check_ins">Check-ins</string>
+    <string name="year_label_flights">Flüge</string>
+    <string name="year_label_distance">Entfernung</string>
+    <string name="year_label_airports">Flughäfen</string>
+    <string name="year_label_countries">Länder</string>
+    <string name="year_label_aircraft">Flugzeuge</string>
+    <string name="year_label_favourite_type">Lieblingstyp</string>
+    <string name="year_label_top_airport">Meistbesuchter Flughafen</string>
 </resources>

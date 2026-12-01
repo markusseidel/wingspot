@@ -7720,6 +7720,56 @@
           }
         }
       }
+    },
+    "Favourite type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieblingstyp"
+          }
+        }
+      }
+    },
+    "Most visited airport" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meistbesuchter Flughafen"
+          }
+        }
+      }
+    },
+    "My %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein %@"
+          }
+        }
+      }
+    },
+    "My %@ on Wingspotted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein %@ bei Wingspotted."
+          }
+        }
+      }
+    },
+    "Show my name and invite code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meinen Namen und Einladungscode zeigen"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

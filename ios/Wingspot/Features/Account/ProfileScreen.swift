@@ -65,7 +65,10 @@ struct ProfileScreen: View {
         .fullScreenCover(item: $reviewYear, onDismiss: continueAfterReview) { shown in
             YearReviewView(
                 year: shown.year, checkIns: all, userID: account.userID,
-                progress: account.userID == nil ? nil : badges.progress
+                progress: account.userID == nil ? nil : badges.progress,
+                myName: account.userID == nil ? nil : account.profile.map { profile in
+                    profile.displayName.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 } ?? profile.username ?? ""
+                }
             ) { afterReview = $0 }
         }
     }
