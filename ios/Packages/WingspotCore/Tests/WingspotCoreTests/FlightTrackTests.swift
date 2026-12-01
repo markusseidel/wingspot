@@ -24,6 +24,17 @@ struct TrackVectors: Decodable {
 }
 
 @Suite struct FlightTrackTests {
+    /// The map of a flight's page is about 357 x 220 points: 96° of longitude fit it, more does not (#421).
+    @Test func aRouteTooWideForTheMapIsNotShownOnIt() {
+        func route(_ longitudes: Double...) -> [GeoCoordinate] { longitudes.map { GeoCoordinate(latitude: 40, longitude: $0) } }
+        #expect(FlightTrack.fitsMap(route(8.6, -73.8), width: 357, height: 220))
+        #expect(!FlightTrack.fitsMap(route(8.6, -118.4), width: 357, height: 220))
+        // Across the date line the short way counts: 40°, not 320°.
+        #expect(FlightTrack.fitsMap(route(160, -160), width: 357, height: 220))
+        // Too tall.
+        #expect(!FlightTrack.fitsMap([GeoCoordinate(latitude: -35, longitude: 10), GeoCoordinate(latitude: 60, longitude: 12)], width: 357, height: 220))
+    }
+
     static let vectors = TestVectors.load("tracks", as: TrackVectors.self)
 
     @Test(arguments: vectors.cases)

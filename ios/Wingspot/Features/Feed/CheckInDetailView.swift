@@ -704,6 +704,39 @@ struct CheckInDetailView: View {
     }
 }
 
+/// The route on a plain background, without a map. The longitudes are unwrapped, so a flight over the date line is one line.
+private struct FlownRouteDrawing: View {
+    let line: [GeoCoordinate]
+
+    var body: some View {
+        Canvas { canvas, size in
+            let track = FlightTrack.unwrapped(line)
+            guard let first = track.first, let last = track.last, let box = FlightTrack.boundingBox(track) else { return }
+            let minLongitude = track.map(\.longitude).min() ?? 0
+            let maxLongitude = track.map(\.longitude).max() ?? 0
+            let squeeze = max(cos((box.minLatitude + box.maxLatitude) / 2 * .pi / 180), 0.2)
+            let width = max((maxLongitude - minLongitude) * squeeze, 0.01)
+            let height = max(box.maxLatitude - box.minLatitude, 0.01)
+            let scale = min((size.width - 48) / width, (size.height - 48) / height)
+            let left = (size.width - width * scale) / 2
+            let top = (size.height - height * scale) / 2
+            func place(_ point: GeoCoordinate) -> CGPoint {
+                CGPoint(x: left + (point.longitude - minLongitude) * squeeze * scale, y: top + (box.maxLatitude - point.latitude) * scale)
+            }
+            var path = Path()
+            path.addLines(track.map(place))
+            canvas.stroke(path, with: .color(.accentColor), lineWidth: 3)
+            func dot(_ point: GeoCoordinate, _ color: Color) {
+                let centre = place(point)
+                canvas.fill(Path(ellipseIn: CGRect(x: centre.x - 6, y: centre.y - 6, width: 12, height: 12)), with: .color(color))
+            }
+            dot(first, .green)
+            dot(last, .accentColor)
+        }
+        .background(Color(.secondarySystemBackground))
+    }
+}
+
 /// The route on a map that can be moved and zoomed, with a button that brings the whole route back.
 private struct FlownRouteFullScreen: View {
     let route: FlownRouteMap
@@ -732,6 +765,7 @@ private struct FlownRouteFullScreen: View {
 
 /// The flown route of an imported flight: the simplified line with a start and an end marker, zoomed to fit the route.
 /// The small map only shows; it does not move, so it does not fight the page's scrolling. A tap opens the big map (#421).
+/// A route too wide for Apple's map is drawn by itself on a plain background, so both ends always show.
 private struct FlownRouteMap: View {
     /// The simplified route with unwrapped longitudes, so a flight over the date line is one continuous line.
     let line: [GeoCoordinate]
@@ -742,7 +776,13 @@ private struct FlownRouteMap: View {
 
     var body: some View {
         Button { isFullScreen = true } label: {
-            map(position: .constant(.rect(Self.rect(for: line))), interactionModes: [])
+            GeometryReader { box in
+                if FlightTrack.fitsMap(line, width: box.size.width, height: box.size.height) {
+                    map(position: .constant(wholeRoute), interactionModes: [])
+                } else {
+                    FlownRouteDrawing(line: line)
+                }
+            }
                 .allowsHitTesting(false)
                 .frame(height: 220)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
