@@ -1,5 +1,5 @@
 import { error, json, methodNotAllowed, serverError, serviceClient } from "../_shared/http.ts";
-import { type ApnsConfig, type AndroidSender, deliver, type PushRow } from "./apns.ts";
+import { type ApnsConfig, type AndroidSender, cachedProviderToken, deliver, type PushRow, type TokenStore } from "./apns.ts";
 import { accessToken, fcmConfigFrom, sendFcm } from "./fcm.ts";
 
 /** Compares without stopping at the first difference. */
@@ -43,7 +43,19 @@ Deno.serve(async (request) => {
   if (failure) return serverError(failure);
   const rows = (data ?? []) as PushRow[];
 
-  const outcomes = await deliver(rows, apns, Math.floor(Date.now() / 1000), fetch, android);
+  // The signed token is kept in the database, so the next run (a new instance) uses the same one (issue #435).
+  const tokens: TokenStore = {
+    get: async () => {
+      const { data, error: problem } = await db.rpc("get_apns_provider_token");
+      if (problem) { console.error("provider token not read:", problem.message); throw problem; }
+      return typeof data === "string" ? data : null;
+    },
+    save: async (token) => {
+      const { error: problem } = await db.rpc("save_apns_provider_token", { new_token: token });
+      if (problem) { console.error("provider token not saved:", problem.message); throw problem; }
+    },
+  };
+  const outcomes = await deliver(rows, apns, Math.floor(Date.now() / 1000), fetch, android, (c, now) => cachedProviderToken(c, now, tokens));
   for (const outcome of outcomes) {
     const { error: finishFailure } = await db.rpc("finish_notification", {
       notification: outcome.id, delivered: outcome.delivered, dead_devices: outcome.dead,
