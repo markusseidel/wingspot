@@ -51,6 +51,6 @@ Implemented endpoints: `/v1/checkins` (upload only), `/v1/config`, `/v1/devices`
 - Set up custom SMTP. Supabase's built-in email only delivers to project team members, so nobody else can sign up without it.
 - Add the Apple and Google credentials and enable both providers in [`config.toml`](supabase/config.toml). Only email sign-in is enabled for now.
 - Add `https://wingspot.site/auth/callback` to the allowed redirect URLs once the domain is registered and serves Universal Links.
-- Move the Edge Functions off the legacy anon key before the end of 2026.
+- Before the end of 2026, when the legacy `anon` and `service_role` keys stop working: the Edge Functions already prefer the new keys ([`_shared/keys.ts`](supabase/functions/_shared/keys.ts)). Check that the hosted functions have `SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS`, deploy `me`, `checkins` and `send-push`, then deactivate the legacy keys in the dashboard and test account deletion, photo deletion and a push notification (they can be activated again).
 
 Email confirmation is on in the hosted project and off for local development. Never run `supabase config push`: it would copy local auth settings to the hosted project.
