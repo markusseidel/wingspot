@@ -26,10 +26,12 @@ final class PendingDelete {
         flush()
         failure = nil
         waiting = Waiting(commit: commit, undo: undo)
+        // The bar is not seen with VoiceOver, and the confirm dialog that used to come first is gone.
+        AccessibilityNotification.Announcement(String(localized: "Check-in deleted") + ", " + String(localized: "Undo")).post()
         timer = Task {
             try? await Task.sleep(for: .seconds(Self.seconds))
             guard !Task.isCancelled else { return }
-            await finish()
+            release()
         }
     }
 
@@ -39,14 +41,22 @@ final class PendingDelete {
         waiting = nil
     }
 
-    /// Runs the waiting delete now, for example when the app goes to the background. It asks iOS for a little time to do it.
+    /// Runs the waiting delete now, for example when the app goes to the background.
     func flush() {
-        guard waiting != nil else { return }
         timer?.cancel()
-        let task = UIApplication.shared.beginBackgroundTask()
+        release()
+    }
+
+    /// Takes the waiting delete at once, so a delete that starts next cannot be mistaken for it, and runs it. iOS is asked
+    /// for a little time, in case the app has just gone to the background.
+    private func release() {
+        guard let item = waiting else { return }
+        waiting = nil
+        var background = UIBackgroundTaskIdentifier.invalid
+        background = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(background) }
         Task {
-            await finish()
-            UIApplication.shared.endBackgroundTask(task)
+            await item.commit()
+            UIApplication.shared.endBackgroundTask(background)
         }
     }
 
@@ -58,12 +68,6 @@ final class PendingDelete {
             guard !Task.isCancelled else { return }
             failure = nil
         }
-    }
-
-    private func finish() async {
-        guard let item = waiting else { return }
-        waiting = nil
-        await item.commit()
     }
 }
 
