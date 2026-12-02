@@ -35,7 +35,7 @@ enum CheckInDeletion {
         guard let primary = lists.first else { return }
         let held = lists.map { ($0, $0.hold(id)) }
         let putBack = { for (list, one) in held { if let one { list.restore(one) } } }
-        pending.start(commit: {
+        pending.start(message: "Check-in deleted", commit: {
             if await delete(id, feed: primary, others: Array(lists.dropFirst()), badges: badges, context: context) { return }
             putBack()
             pending.fail("Couldn't delete this check-in")

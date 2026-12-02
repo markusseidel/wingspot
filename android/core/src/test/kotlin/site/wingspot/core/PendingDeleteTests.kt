@@ -63,6 +63,16 @@ class PendingDeleteTests {
     }
 
     @Test
+    fun theKindTellsWhatIsWaiting() = runBlocking {
+        val pending = pending()
+        pending.start("a") { true }
+        assertEquals(PendingDelete.Kind.CHECKIN, pending.kind.value)
+        pending.start("c", PendingDelete.Kind.COMMENT) { true }
+        assertEquals(PendingDelete.Kind.COMMENT, pending.kind.value)
+        pending.undo()
+    }
+
+    @Test
     fun aFailedDeleteGivesTheCardBackAndSaysSo() = runBlocking {
         val pending = pending()
         pending.start("a") { false }

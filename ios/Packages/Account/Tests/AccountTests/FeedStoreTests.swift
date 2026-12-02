@@ -333,6 +333,34 @@ private func item(_ n: Int) -> FeedItem {
 
 @MainActor private final class CountBox { var counts: [Int] = [] }
 
+@MainActor @Test func aHeldCommentLeavesTheListAndComesBackWhereItWas() async throws {
+    let box = CountBox()
+    let comments = CheckInCommentStore(checkIn: item(1).id, backend: FakeFeed(items: [item(1)]), userID: { me }, onCountChange: { box.counts.append($0) })
+    try await comments.send("one")
+    try await comments.send("two")
+    try await comments.send("three")
+
+    let held = comments.hold(comments.comments[1])
+    #expect(comments.comments.map(\.body) == ["one", "three"])
+    #expect(box.counts.last == 2)
+
+    comments.restore(held!)
+    #expect(comments.comments.map(\.body) == ["one", "two", "three"])
+    #expect(box.counts.last == 3)
+    // Putting it back twice does not double it.
+    comments.restore(held!)
+    #expect(comments.comments.count == 3)
+}
+
+@MainActor @Test func aFailedCommentDeleteReportsFalseAndKeepsTheComment() async throws {
+    let backend = FakeFeed(items: [item(1)])
+    let comments = CheckInCommentStore(checkIn: item(1).id, backend: backend, userID: { me })
+    try await comments.send("one")
+    await backend.failReactions(.unknown)
+    #expect(await comments.delete(comments.comments[0]) == false)
+    #expect(comments.comments.count == 1)
+}
+
 @MainActor @Test func emptyOrTooLongCommentsAreNotSent() async {
     #expect(!CheckInCommentStore.isSendable("   "))
     #expect(CheckInCommentStore.isSendable("ok"))

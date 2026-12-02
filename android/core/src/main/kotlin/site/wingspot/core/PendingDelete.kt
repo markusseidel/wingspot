@@ -14,15 +14,21 @@ import kotlinx.coroutines.launch
 // shortcut: if the process is killed within the wait (not sent to the background first), the delete does not happen and
 // the check-in is still there; nothing is lost. Keep the delete in the outbox with a "not before" time if that ever matters.
 class PendingDelete(private val scope: CoroutineScope, private val waitMillis: Long = 5_000) {
+    enum class Kind { CHECKIN, COMMENT }
+
     private val mutableId = MutableStateFlow<String?>(null)
     private val mutableUndoable = MutableStateFlow(false)
     private val mutableFailed = MutableStateFlow(false)
+    private val mutableKind = MutableStateFlow(Kind.CHECKIN)
 
     /** The check-in that is waiting for its delete or being deleted. Its card stays hidden meanwhile. */
     val id: StateFlow<String?> get() = mutableId
 
     /** True during the wait, while Undo is still possible. */
     val undoable: StateFlow<Boolean> get() = mutableUndoable
+
+    /** What is waiting, for the words on the bar. */
+    val kind: StateFlow<Kind> get() = mutableKind
 
     /** True after a delete did not work; the check-in is back. [clearFailed] when it has been shown. */
     val failed: StateFlow<Boolean> get() = mutableFailed
@@ -31,9 +37,10 @@ class PendingDelete(private val scope: CoroutineScope, private val waitMillis: L
     private var timer: Job? = null
 
     /** Starts the wait for [id]. [commit] does the real delete and returns false if it failed. An earlier delete goes through first. */
-    fun start(id: String, commit: suspend () -> Boolean) {
+    fun start(id: String, kind: Kind = Kind.CHECKIN, commit: suspend () -> Boolean) {
         flush()
         mutableFailed.value = false
+        mutableKind.value = kind
         mutableId.value = id
         mutableUndoable.value = true
         this.commit = commit

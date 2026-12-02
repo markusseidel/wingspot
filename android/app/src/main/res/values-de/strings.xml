@@ -546,7 +546,7 @@
     <string name="spot_link_unclear">Hier steckt keine Position drin. Öffne den Ort in der Karten-App und kopiere den vollständigen Link oder die Koordinaten.</string>
     <string name="spot_where_hint">In Google Maps den Ort gedrückt halten, dann die Koordinaten kopieren oder den Link teilen. Der nächste Flughafen wird für dich ergänzt.</string>
     <string name="spot_review_note">Ein neuer Ort wartet auf Freigabe. Bis dahin siehst nur du ihn und kannst nur du dort einchecken.</string>
-    <string name="spot_send_failed">Das konnte nicht gesendet werden. Prüfe die Verbindung und versuche es noch einmal.</string>
+    <string name="spot_send_failed">Das konnte nicht gesendet werden. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="spot_duplicate">Diesen Ort gibt es schon.</string>
     <string name="spot_no_airport">Im Umkreis von 150 km um diese Position gibt es keinen Flughafen.</string>
     <string name="spot_too_many">Du hast schon zehn Orte, die auf Freigabe warten. Bitte warte, bis einige freigegeben sind.</string>
@@ -610,7 +610,7 @@
     <string name="companion_already_message">Wenn du deinen behältst, werden die beiden Flüge verknüpft. Beim Ersetzen ändern sich nur die Flugdaten: Deine Fotos, Notizen und Kommentare bleiben.</string>
     <string name="companion_keep_mine">Meinen behalten</string>
     <string name="companion_replace">Flugdaten ersetzen</string>
-    <string name="companion_failed">Der Flug konnte nicht hinzugefügt werden. Bitte prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="companion_failed">Der Flug konnte nicht hinzugefügt werden. Bitte prüfe deine Verbindung und versuche es erneut.</string>
     <!-- Backup and restore (#310) -->
     <string name="backup_title">Backup</string>
     <string name="backup_hint">Das Backup enthält alle deine Check-ins und die Routen deiner importierten Flüge. Fotos sind nicht dabei. Es enthält deine Reisehistorie: Bewahre es an einem privaten Ort auf.</string>
@@ -690,5 +690,7 @@
     <string name="route_whole">Ganze Route</string>
     <string name="checkin_deleted">Check-in gelöscht</string>
     <string name="undo">Rückgängig</string>
+    <string name="comment_deleted">Kommentar gelöscht</string>
+    <string name="delete_comment_failed">Der Kommentar konnte nicht gelöscht werden. Bitte prüfe deine Verbindung und versuche es erneut.</string>
     <string name="route_too_long">Zu lang für die kleine Karte. Tippe für die große Ansicht.</string>
 </resources>
