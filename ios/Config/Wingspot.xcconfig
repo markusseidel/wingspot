@@ -7,7 +7,7 @@ WINGSPOT_PUBLISHABLE_KEY = sb_publishable_lWulnPUXjeRfnM8VNu50lw_A0vESCcF
 // iOS client ID is empty. The Web client ID is the one Supabase has; the iOS one is the OAuth client of type iOS.
 // The reversed ID is the iOS client ID read backwards in front of "com.googleusercontent.apps.", for example
 // com.googleusercontent.apps.1234-abcd for 1234-abcd.apps.googleusercontent.com.
-WINGSPOT_GOOGLE_IOS_CLIENT_ID =
-WINGSPOT_GOOGLE_WEB_CLIENT_ID =
-WINGSPOT_GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.not-set
+WINGSPOT_GOOGLE_IOS_CLIENT_ID = 865149300073-1u6p45hcvnh61fbgifdsvc452tmfhfnp.apps.googleusercontent.com
+WINGSPOT_GOOGLE_WEB_CLIENT_ID = 865149300073-tqtfbk8b1glfik5bho2kd73u4gm1nn17.apps.googleusercontent.com
+WINGSPOT_GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.865149300073-1u6p45hcvnh61fbgifdsvc452tmfhfnp
 #include? "Local.xcconfig"
