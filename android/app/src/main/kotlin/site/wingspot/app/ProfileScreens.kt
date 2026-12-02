@@ -51,6 +51,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import site.wingspot.core.groupReleaseNotes
 import androidx.compose.foundation.background
@@ -249,9 +250,11 @@ fun ProfileTab(
 
 @Composable
 private fun Detail(label: String, value: String) {
-    Row(Modifier.fillMaxWidth()) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-        Text(value, fontWeight = FontWeight.Medium)
+    // Each text may take up to its share, so a long username or email wraps by itself and cannot squeeze the label to one
+    // letter per line (#464). Short ones keep their own width, with the value at the right edge.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.4f, fill = false).padding(end = 12.dp))
+        Text(value, fontWeight = FontWeight.Medium, textAlign = TextAlign.End, modifier = Modifier.weight(0.6f, fill = false))
     }
 }
 
