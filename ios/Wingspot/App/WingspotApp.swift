@@ -137,8 +137,9 @@ struct WingspotApp: App {
                 .environment(push)
                 .environment(autoBackup)
                 .environment(pendingDelete)
-                // 56 points keeps the bar above the tab bar.
-                .overlay(alignment: .bottom) { PendingDeleteBar().padding(.bottom, 56) }
+                // 56 points keeps the bar above the tab bar. An overlay does not get what the modifiers before it provide, so the
+                // bar is given the helper itself; without it the app stopped at launch (#466).
+                .overlay(alignment: .bottom) { PendingDeleteBar().padding(.bottom, 56).environment(pendingDelete) }
                 .environment(PushRouter.shared)
                 .modelContainer(modelContainer)
                 .task { await referenceData.prepare() }
