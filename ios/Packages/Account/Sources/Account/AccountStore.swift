@@ -33,6 +33,8 @@ public protocol AccountBackend: Sendable {
     func signIn(email: String, password: String) async throws -> UUID
     /// Signs in with the identity token from Sign in with Apple. `nonce` is the unhashed value whose SHA-256 went into the request.
     func signInWithApple(idToken: String, nonce: String) async throws -> UUID
+    /// Signs in with the identity token from Sign in with Google. `nonce` is the unhashed value whose SHA-256 went into the request.
+    func signInWithGoogle(idToken: String, accessToken: String?, nonce: String) async throws -> UUID
     /// Hands the one-time code from Sign in with Apple to the server, which keeps a token to revoke when the account is deleted.
     func registerAppleAuthorization(code: String) async throws
     func loadProfile(id: UUID) async throws -> Profile
@@ -152,6 +154,15 @@ public final class AccountStore {
         await loadProfile(id: id)
     }
 
+    /// Signs in with the identity token from Sign in with Google (#438), the same way as with Apple.
+    public func signInWithGoogle(idToken: String, accessToken: String?, nonce: String) async throws {
+        let id = try await backend.signInWithGoogle(idToken: idToken, accessToken: accessToken, nonce: nonce)
+        linkError = nil
+        userID = id
+        state = .signedIn(nil)
+        await loadProfile(id: id)
+    }
+
     /// For the profile form to use once, then forget.
     public func takeSuggestedName() -> String? {
         defer { suggestedName = nil }
@@ -220,6 +231,7 @@ public struct UnconfiguredAccountBackend: AccountBackend, SocialBackend, FeedBac
     public func completeSignIn(from url: URL) async throws -> UUID { throw AccountError.notConfigured }
     public func signIn(email: String, password: String) async throws -> UUID { throw AccountError.notConfigured }
     public func signInWithApple(idToken: String, nonce: String) async throws -> UUID { throw AccountError.notConfigured }
+    public func signInWithGoogle(idToken: String, accessToken: String?, nonce: String) async throws -> UUID { throw AccountError.notConfigured }
     public func registerAppleAuthorization(code: String) async throws { throw AccountError.notConfigured }
     public func loadProfile(id: UUID) async throws -> Profile { throw AccountError.notConfigured }
     public func saveProfile(_ profile: Profile) async throws { throw AccountError.notConfigured }

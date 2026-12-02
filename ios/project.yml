@@ -23,6 +23,9 @@ packages:
     path: Packages/Persistence
   Account:
     path: Packages/Account
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    exactVersion: 10.1.0
 targets:
   Wingspot:
     type: application
@@ -47,6 +50,8 @@ targets:
       - package: ReferenceData
       - package: Persistence
       - package: Account
+      - package: GoogleSignIn
+        product: GoogleSignIn
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: site.wingspot.ios

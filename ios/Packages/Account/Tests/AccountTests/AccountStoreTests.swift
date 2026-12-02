@@ -68,6 +68,17 @@ private actor FakeBackend: AccountBackend {
         return id
     }
 
+    private(set) var googleTokens: [(token: String, access: String?, nonce: String)] = []
+    var googleError: AccountError?
+    func setGoogleError(_ error: AccountError?) { googleError = error }
+    func signInWithGoogle(idToken: String, accessToken: String?, nonce: String) throws -> UUID {
+        googleTokens.append((idToken, accessToken, nonce))
+        if let googleError { throw googleError }
+        let id = profile?.id ?? UUID()
+        sessionUser = id
+        return id
+    }
+
     func completeSignIn(from url: URL) throws -> UUID {
         signInLinks.append(url)
         if let linkError { throw linkError }
@@ -197,6 +208,32 @@ struct AccountStoreTests {
         try await store.signOut()
         #expect(store.userID == nil)
         #expect(await store.accessToken() == nil)
+    }
+
+    @Test func signingInWithGoogleStartsASessionAndPassesTheRawNonce() async throws {
+        let backend = FakeBackend()
+        let store = AccountStore(backend: backend)
+        await store.start()
+
+        try await store.signInWithGoogle(idToken: "id-token", accessToken: "access", nonce: "raw-nonce")
+
+        let sent = await backend.googleTokens
+        #expect(sent.count == 1 && sent[0].token == "id-token" && sent[0].access == "access" && sent[0].nonce == "raw-nonce")
+        #expect(store.userID != nil)
+        #expect(store.state != .signedOut)
+    }
+
+    @Test func aRefusedGoogleSignInLeavesThePersonSignedOut() async throws {
+        let backend = FakeBackend()
+        await backend.setGoogleError(.offline)
+        let store = AccountStore(backend: backend)
+        await store.start()
+
+        await #expect(throws: AccountError.offline) {
+            try await store.signInWithGoogle(idToken: "t", accessToken: nil, nonce: "n")
+        }
+        #expect(store.userID == nil)
+        #expect(store.state == .signedOut)
     }
 
     @Test func signingInWithAppleStartsASessionAndKeepsTheNameOnce() async throws {

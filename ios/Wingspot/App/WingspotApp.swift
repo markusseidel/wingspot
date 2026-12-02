@@ -1,4 +1,5 @@
 import Account
+import GoogleSignIn
 import OSLog
 import Persistence
 import ReferenceData
@@ -260,6 +261,8 @@ struct WingspotApp: App {
 
     /// Never log the full URL: it can carry sign-in codes.
     private func handleLink(_ url: URL) {
+        // The way back from Google's sign-in sheet.
+        if GIDSignIn.sharedInstance.handle(url) { return }
         // A KML file shared or opened into Wingspot opens the Flown form and is read there (#236). Only when the import is switched on.
         // A backup file opened from Files or Mail goes to the restore review (#310).
         if url.isFileURL, BackupInbox.isBackup(url) {

@@ -59,6 +59,7 @@
 		7DB7ECD3AFF502A7DA72C73C /* PhotoCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA2AAAE7361A0B6CE91C406E /* PhotoCache.swift */; };
 		8724536D4B58E82924192AC3 /* TermsGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0AEFDA7AFD99199BC8AC184 /* TermsGate.swift */; };
 		877C2BE643978E3CA9B89D4A /* YearReviewShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C9965B36E06F38B2279D77B /* YearReviewShare.swift */; };
+		8913E99C842F2829E7C867AB /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 209C8CF21E217F7220AFD00A /* GoogleSignIn */; };
 		8A1E836A067C7D670EE85441 /* BadgeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887512D89A6F5865C984DC89 /* BadgeStyle.swift */; };
 		8AD778BF9F9D8A593DB6DC77 /* ShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A2B6597262EFD3FAD5D6ACE /* ShareCard.swift */; };
 		9370EEC0F52860F9BEB227EB /* CheckInDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF19EBCDF218D5810AAEA61 /* CheckInDetailView.swift */; };
@@ -80,6 +81,7 @@
 		C11130AF4BC7A3C72A86C5A3 /* APICheckInUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 828B639D7292CFD9B11324B0 /* APICheckInUploader.swift */; };
 		C514F70DAE3982F3745EA554 /* BoardingPassScanning.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADADB9204585A1B0741191CA /* BoardingPassScanning.swift */; };
 		C61866CAD8B2903B8C297F11 /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A035100ED13735493AF7BF1 /* LocationProvider.swift */; };
+		CBD73131D29FAE490794A6B4 /* GoogleSignInButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3F4D1F837E08767C3081A1F /* GoogleSignInButton.swift */; };
 		CCB6285BC5F2D2D0C2D23BAD /* PeopleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A6E9C03029947E148B9EBB /* PeopleView.swift */; };
 		CF3807277F1FDA241609254C /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 5B2EB62437C5BE2130BABF23 /* Persistence */; };
 		D083C97B175DAAD5DC7A05EA /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C6ED1702C36D93C339FDB0 /* Inbox.swift */; };
@@ -164,6 +166,7 @@
 		A0AEFDA7AFD99199BC8AC184 /* TermsGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsGate.swift; sourceTree = "<group>"; };
 		A1C3026B7554DE42D34613B0 /* TypePageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypePageView.swift; sourceTree = "<group>"; };
 		A29AD035B27FB3BE30BCB737 /* AlertRulesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertRulesViews.swift; sourceTree = "<group>"; };
+		A3F4D1F837E08767C3081A1F /* GoogleSignInButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInButton.swift; sourceTree = "<group>"; };
 		A459FFDFC00F28185B70D33B /* CheckInDeletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInDeletion.swift; sourceTree = "<group>"; };
 		A47349EC0A6768BA0A1C2F6F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A62A4921DD7585EFD9F3F97A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -206,6 +209,7 @@
 				3FF4DDD01D1F79267517DE35 /* ReferenceData in Frameworks */,
 				CF3807277F1FDA241609254C /* Persistence in Frameworks */,
 				14963B1634A245DD5F21D19F /* Account in Frameworks */,
+				8913E99C842F2829E7C867AB /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -255,6 +259,7 @@
 				1617F1561EB21E242955326E /* Avatar.swift */,
 				CDA1AD56080AB71FB2708191 /* CollectionsView.swift */,
 				0BA65F3D7DF5E25F2228C346 /* EmailSignInView.swift */,
+				A3F4D1F837E08767C3081A1F /* GoogleSignInButton.swift */,
 				6CA53E0B6C7D19C0B128FFE6 /* OnboardingView.swift */,
 				ED0A9822D906C56C092225ED /* PasswordSignInView.swift */,
 				C2E6559EBEC52E59BEEFE94D /* ProfileEditorView.swift */,
@@ -462,6 +467,7 @@
 				16B4602119380A191047210F /* ReferenceData */,
 				5B2EB62437C5BE2130BABF23 /* Persistence */,
 				FE4DDF37937E81A62EB60AB5 /* Account */,
+				209C8CF21E217F7220AFD00A /* GoogleSignIn */,
 			);
 			productName = Wingspot;
 			productReference = 4ACF37D630CFB0FFE9E1E133 /* Wingspot.app */;
@@ -493,6 +499,7 @@
 			mainGroup = 628D5F429C1B6E92B5C4F2A0;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				9D9F8A9C58484C090FC95DC7 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				3285D7E1CD05D56C390D3DCE /* XCLocalSwiftPackageReference "Packages/Account" */,
 				279064D1BC54781C09C1D862 /* XCLocalSwiftPackageReference "Packages/BCBP" */,
 				C23F9A0B1A1C5F48C3B840EB /* XCLocalSwiftPackageReference "Packages/Persistence" */,
@@ -562,6 +569,7 @@
 				B9781CFA9DE1264E690E8F1B /* FeedScreen.swift in Sources */,
 				5EFAD640812D73C675B33326 /* FlownCheckInView.swift in Sources */,
 				FCBB4985FC51D2F3A7B55D66 /* FlownEditView.swift in Sources */,
+				CBD73131D29FAE490794A6B4 /* GoogleSignInButton.swift in Sources */,
 				5BBC5973BA1978D020231DB5 /* ICloudBackup.swift in Sources */,
 				D083C97B175DAAD5DC7A05EA /* Inbox.swift in Sources */,
 				2FF0C87FC72E3499ADF81C3A /* Invite.swift in Sources */,
@@ -840,10 +848,26 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		9D9F8A9C58484C090FC95DC7 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = exactVersion;
+				version = 10.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		16B4602119380A191047210F /* ReferenceData */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReferenceData;
+		};
+		209C8CF21E217F7220AFD00A /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9D9F8A9C58484C090FC95DC7 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 		5B2EB62437C5BE2130BABF23 /* Persistence */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -70,6 +70,14 @@ public struct SupabaseAccountBackend: AccountBackend {
         }
     }
 
+    public func signInWithGoogle(idToken: String, accessToken: String?, nonce: String) async throws -> UUID {
+        try await mappingErrors {
+            try await client.auth.signInWithIdToken(
+                credentials: OpenIDConnectCredentials(provider: .google, idToken: idToken, accessToken: accessToken, nonce: nonce)
+            ).user.id
+        }
+    }
+
     public func registerAppleAuthorization(code: String) async throws {
         try await mappingErrors {
             try await client.functions.invoke("me/apple", options: FunctionInvokeOptions(method: .post, body: ["code": code]))

@@ -17,7 +17,19 @@
 				<string>wingspot</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>google-sign-in</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(WINGSPOT_GOOGLE_REVERSED_CLIENT_ID)</string>
+			</array>
+		</dict>
 	</array>
+	<key>GIDClientID</key>
+	<string>$(WINGSPOT_GOOGLE_IOS_CLIENT_ID)</string>
+	<key>GIDServerClientID</key>
+	<string>$(WINGSPOT_GOOGLE_WEB_CLIENT_ID)</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

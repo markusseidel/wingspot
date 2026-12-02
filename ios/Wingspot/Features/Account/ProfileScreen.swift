@@ -125,6 +125,7 @@ struct ProfileScreen: View {
             Spacer()
             VStack(spacing: 12) {
                 AppleSignInButton()
+                GoogleSignInButton()
                 Button { isSigningIn = true } label: {
                     Text("Sign in with email").frame(maxWidth: .infinity)
                 }

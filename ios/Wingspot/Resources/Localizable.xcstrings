@@ -7811,6 +7811,26 @@
         }
       }
     },
+    "Sign in with Google" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Google anmelden"
+          }
+        }
+      }
+    },
+    "Google sign-in didn't work. Please try again, or use your email." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es erneut oder nutze deine E-Mail-Adresse."
+          }
+        }
+      }
+    },
     "Whole route" : {
       "localizations" : {
         "de" : {
