@@ -690,5 +690,7 @@
     <string name="route_whole">Whole route</string>
     <string name="checkin_deleted">Check-in deleted</string>
     <string name="undo">Undo</string>
+    <string name="comment_deleted">Comment deleted</string>
+    <string name="delete_comment_failed">Couldn\'t delete this comment. Please check your connection and try again.</string>
     <string name="route_too_long">Too long for the small map. Tap to open it larger.</string>
 </resources>

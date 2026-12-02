@@ -176,14 +176,39 @@ public final class CheckInCommentStore {
         }
     }
 
-    public func delete(_ comment: CheckInComment) async {
+    /// Deletes a comment on the server and takes it out of the list. Returns `false` if that failed, in which case it stays.
+    @discardableResult
+    public func delete(_ comment: CheckInComment) async -> Bool {
         do {
             try await backend.deleteComment(comment.id)
             comments.removeAll { $0.id == comment.id }
             failure = nil
             onCountChange(comments.count)
+            return true
         } catch {
             failure = (error as? AccountError) ?? .unknown
+            return false
         }
+    }
+
+    /// A comment taken out of the list for a moment, so it can go back (#437).
+    public struct Held {
+        fileprivate let comment: CheckInComment
+        fileprivate let index: Int
+    }
+
+    /// Takes a comment out of the list at once and hands it back as `Held`, for an undo window before it is deleted.
+    public func hold(_ comment: CheckInComment) -> Held? {
+        guard let index = comments.firstIndex(where: { $0.id == comment.id }) else { return nil }
+        comments.remove(at: index)
+        onCountChange(comments.count)
+        return Held(comment: comment, index: index)
+    }
+
+    /// Puts a held comment back where it was, unless it is already in the list.
+    public func restore(_ held: Held) {
+        guard !comments.contains(where: { $0.id == held.comment.id }) else { return }
+        comments.insert(held.comment, at: min(held.index, comments.count))
+        onCountChange(comments.count)
     }
 }

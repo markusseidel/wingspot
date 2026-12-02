@@ -352,6 +352,16 @@ struct CheckInDetailView: View {
         .padding(.vertical, 4)
     }
 
+    /// The comment goes from the list at once; the real delete runs after a few seconds unless Undo is tapped (#437).
+    private func deleteCommentWithUndo(_ comment: CheckInComment, _ store: CheckInCommentStore) {
+        let held = store.hold(comment)
+        pendingDelete.start(message: "Comment deleted", commit: {
+            if await store.delete(comment) { return }
+            if let held { store.restore(held) }
+            pendingDelete.fail("Couldn't delete this comment")
+        }, undo: { if let held { store.restore(held) } })
+    }
+
     /// The page closes at once and the check-in goes from the lists; the real delete runs after a few seconds unless Undo is
     /// tapped (#437).
     private func deleteWithUndo() {
@@ -530,7 +540,7 @@ struct CheckInDetailView: View {
                 .swipeActions {
                     // Your own comments, and any comment under your own check-in.
                     if comment.userID == account.userID || item.userID == account.userID {
-                        Button("Delete", role: .destructive) { Task { await store.delete(comment) } }
+                        Button("Delete", role: .destructive) { deleteCommentWithUndo(comment, store) }
                     }
                     if comment.userID != account.userID {
                         Button("Report") {

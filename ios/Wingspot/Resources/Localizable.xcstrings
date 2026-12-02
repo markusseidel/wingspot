@@ -7791,6 +7791,26 @@
         }
       }
     },
+    "Comment deleted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentar gelöscht"
+          }
+        }
+      }
+    },
+    "Couldn't delete this comment" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentar konnte nicht gelöscht werden"
+          }
+        }
+      }
+    },
     "Whole route" : {
       "localizations" : {
         "de" : {

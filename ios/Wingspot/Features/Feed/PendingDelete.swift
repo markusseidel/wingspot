@@ -10,6 +10,7 @@ import UIKit
 final class PendingDelete {
     /// What the bar does. `commit` puts the check-in back and calls `fail` itself when the delete did not work.
     struct Waiting {
+        let message: LocalizedStringResource
         let commit: () async -> Void
         let undo: () -> Void
     }
@@ -22,12 +23,12 @@ final class PendingDelete {
     @ObservationIgnored private var timer: Task<Void, Never>?
 
     /// Starts the wait. An earlier delete that is still waiting goes through first.
-    func start(commit: @escaping () async -> Void, undo: @escaping () -> Void) {
+    func start(message: LocalizedStringResource, commit: @escaping () async -> Void, undo: @escaping () -> Void) {
         flush()
         failure = nil
-        waiting = Waiting(commit: commit, undo: undo)
+        waiting = Waiting(message: message, commit: commit, undo: undo)
         // The bar is not seen with VoiceOver, and the confirm dialog that used to come first is gone.
-        AccessibilityNotification.Announcement(String(localized: "Check-in deleted") + ", " + String(localized: "Undo")).post()
+        AccessibilityNotification.Announcement(String(localized: message) + ", " + String(localized: "Undo")).post()
         timer = Task {
             try? await Task.sleep(for: .seconds(Self.seconds))
             guard !Task.isCancelled else { return }
@@ -77,9 +78,9 @@ struct PendingDeleteBar: View {
 
     var body: some View {
         Group {
-            if pending.waiting != nil {
+            if let waiting = pending.waiting {
                 HStack {
-                    Text("Check-in deleted")
+                    Text(waiting.message)
                     Spacer()
                     Button("Undo") { pending.undo() }
                         .fontWeight(.semibold)

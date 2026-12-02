@@ -383,6 +383,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
     // Photos of your own check-in that are still on this phone, shown until they have gone up.
     var uploading by remember { mutableStateOf(emptyList<site.wingspot.core.LocalPhoto>()) }
     var comments by remember { mutableStateOf(emptyList<CheckInComment>()) }
+    val waitingDelete by app.pendingDelete.id.collectAsState()
     var commentsFailed by remember { mutableStateOf(false) }
     var extras by remember { mutableStateOf(emptyMap<String, SocialApi.CommentExtra>()) }
     // Friends who can be mentioned, loaded the first time an "@" is typed.
@@ -655,7 +656,8 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                     }
                 }
             }
-            items(comments, key = { it.id }) { comment ->
+            // A comment that is waiting for its delete is hidden, so Undo can bring it back (#437).
+            items(comments.filterNot { it.id == waitingDelete }, key = { it.id }) { comment ->
                 var open by remember { mutableStateOf(false) }
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -697,9 +699,13 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                                 if (comment.userId == me || shown.userId == me) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = {
                                         open = false
-                                        scope.launch {
-                                            try { app.social.deleteComment(comment.id); comments = comments.filterNot { it.id == comment.id }; model.setCommentCount(id, comments.size) }
-                                            catch (e: ApiException) { problem = R.string.error_unknown }
+                                        app.pendingDelete.start(comment.id, site.wingspot.core.PendingDelete.Kind.COMMENT) {
+                                            try {
+                                                app.social.deleteComment(comment.id)
+                                                comments = comments.filterNot { it.id == comment.id }
+                                                model.setCommentCount(id, comments.size)
+                                                true
+                                            } catch (e: ApiException) { false }
                                         }
                                     })
                                 }
