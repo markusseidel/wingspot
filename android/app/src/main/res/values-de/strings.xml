@@ -688,5 +688,7 @@
     <string name="year_label_top_airport">Meistbesuchter Flughafen</string>
     <string name="route_full_screen">Vollbild</string>
     <string name="route_whole">Ganze Route</string>
+    <string name="checkin_deleted">Check-in gelöscht</string>
+    <string name="undo">Rückgängig</string>
     <string name="route_too_long">Zu lang für die kleine Karte. Tippe für die große Ansicht.</string>
 </resources>

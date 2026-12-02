@@ -28,7 +28,6 @@ struct CheckInDetailView: View {
     /// Counts taps on salute, for the haptic.
     @State private var saluteTaps = 0
     @State private var returnStart: ReturnStart?
-    @State private var confirmDelete = false
     @State private var confirmLeave = false
     /// Taking over a friend's flight: the question when you already have it (#273).
     @State private var companion = CompanionFlow()
@@ -36,6 +35,7 @@ struct CheckInDetailView: View {
     @State private var sourcePerson: PersonTag?
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(PendingDelete.self) private var pendingDelete
     @State private var full: FeedItem?
     @State private var store: CheckInCommentStore?
     @State private var text = ""
@@ -170,20 +170,6 @@ struct CheckInDetailView: View {
         .refreshable { await store.load() }
         .sheet(item: $report) { ReportSheet(target: $0) }
         .fullScreenCover(item: $viewing) { PhotoViewer(photos: photos, start: $0) }
-        .confirmationDialog("Delete this check-in?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) {
-                Task {
-                    let others = source == nil ? [] : [feed]
-                    if await CheckInDeletion.delete(item.id, feed: list, others: others, badges: badges, context: modelContext) {
-                        dismiss()
-                    } else {
-                        problem = list.failure ?? .unknown
-                    }
-                }
-            }
-        } message: {
-            Text("It is removed for good, with its photos, salutes and comments.")
-        }
         .confirmationDialog("Delete this photo?", isPresented: Binding(get: { photoToDelete != nil }, set: { if !$0 { photoToDelete = nil } }), titleVisibility: .visible, presenting: photoToDelete) { photo in
             Button("Delete photo", role: .destructive) { Task { await delete(photo) } }
         } message: { _ in
@@ -366,6 +352,14 @@ struct CheckInDetailView: View {
         .padding(.vertical, 4)
     }
 
+    /// The page closes at once and the check-in goes from the lists; the real delete runs after a few seconds unless Undo is
+    /// tapped (#437).
+    private func deleteWithUndo() {
+        let lists = source == nil ? [list] : [list, feed]
+        CheckInDeletion.startUndoable(item.id, lists: lists, pending: pendingDelete, badges: badges, context: modelContext)
+        dismiss()
+    }
+
     /// Deletes one photo on the server, then takes it out of the lists and out of this device's copy, so the room for photos is
     /// counted right and nothing is uploaded again. The check-in stays, also when it was the last photo.
     @discardableResult
@@ -435,7 +429,7 @@ struct CheckInDetailView: View {
                     Button("Return flight", systemImage: "arrow.uturn.backward") { Task { await prepareReturn() } }
                 }
                 if let card = shareModel { ShareCardButton(model: card) }
-                Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                Button("Delete", systemImage: "trash", role: .destructive) { deleteWithUndo() }
             }
             Section { CheckInVisibilityPicker(checkInID: item.id) }
         } else {

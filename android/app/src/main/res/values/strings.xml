@@ -688,5 +688,7 @@
     <string name="year_label_top_airport">Most visited airport</string>
     <string name="route_full_screen">Full screen</string>
     <string name="route_whole">Whole route</string>
+    <string name="checkin_deleted">Check-in deleted</string>
+    <string name="undo">Undo</string>
     <string name="route_too_long">Too long for the small map. Tap to open it larger.</string>
 </resources>

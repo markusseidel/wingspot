@@ -205,9 +205,10 @@ fun FeedCard(
 ) {
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as WingspotApp
     val scope = rememberCoroutineScope()
-    var confirmDelete by remember { mutableStateOf(false) }
     var reporting by remember { mutableStateOf(false) }
-    var failedDelete by remember { mutableStateOf(false) }
+    // A check-in that is waiting for its delete is hidden, so Undo can bring it back (#437).
+    val waiting by app.pendingDelete.id.collectAsState()
+    if (waiting == item.id) return
     Column(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -222,7 +223,13 @@ fun FeedCard(
                 Text(feedDate(item.occurredAt, item.timeKnown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FeedCardMenu(
                     own = item.userId == me, id = item.id, onEdit = onEdit,
-                    onDelete = { confirmDelete = true }, onReport = { reporting = true },
+                    onDelete = {
+                        app.pendingDelete.start(item.id) {
+                            val done = app.outbox.delete(UUID.fromString(item.id))
+                            if (done) { onRemoved(item.id); app.uploads.tryEmit(Unit) }
+                            done
+                        }
+                    }, onReport = { reporting = true },
                 )
             }
             KindAndTitle(item)
@@ -244,20 +251,6 @@ fun FeedCard(
         }
         HorizontalDivider(Modifier.padding(top = 12.dp))
     }
-    if (confirmDelete) DeleteCheckInDialog(
-        onConfirm = {
-            confirmDelete = false
-            scope.launch {
-                if (app.outbox.delete(UUID.fromString(item.id))) { onRemoved(item.id); app.uploads.tryEmit(Unit) } else failedDelete = true
-            }
-        },
-        onDismiss = { confirmDelete = false },
-    )
-    if (failedDelete) AlertDialog(
-        onDismissRequest = { failedDelete = false },
-        text = { Text(stringResource(R.string.delete_failed)) },
-        confirmButton = { TextButton(onClick = { failedDelete = false }) { Text(stringResource(R.string.ok)) } },
-    )
     if (reporting) ReportDialog(app, ReportKind.CHECKIN, item.id) { reporting = false }
 }
 
@@ -286,18 +279,6 @@ private fun FeedCardMenu(own: Boolean, id: String, onEdit: ((UUID) -> Unit)?, on
             }
         }
     }
-}
-
-/** Asks before a check-in is deleted. The same dialog on the entry's menu and on the check-in page. */
-@Composable
-fun DeleteCheckInDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.delete_title)) },
-        text = { Text(stringResource(R.string.delete_message)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 /** A small icon with a count in the accent colour. The touch area is still 48 dp high. */
@@ -411,7 +392,6 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
     val focusManager = LocalFocusManager.current
     var problem by remember { mutableStateOf<Int?>(null) }
     var menu by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
     var pickVisibility by remember { mutableStateOf(false) }
     var reporting by remember { mutableStateOf<Pair<ReportKind, String>?>(null) }
     var localFlight by remember { mutableStateOf(false) }
@@ -494,7 +474,16 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                                 })
                             }
                             DropdownMenuItem(text = { Text(stringResource(R.string.who_can_see)) }, onClick = { menu = false; pickVisibility = true })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { menu = false; confirmDelete = true })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = {
+                                menu = false
+                                // The page closes at once; the real delete runs after a few seconds unless Undo is tapped (#437).
+                                app.pendingDelete.start(id) {
+                                    val done = app.outbox.delete(UUID.fromString(id))
+                                    if (done) { model.remove(id); checkIn.reload() }
+                                    done
+                                }
+                                model.back()
+                            })
                         } else {
                             if (tags.any { it.id == me }) DropdownMenuItem(text = { Text(stringResource(R.string.remove_me_tag)) }, onClick = { menu = false; confirmLeave = true })
                             DropdownMenuItem(text = { Text(stringResource(R.string.report)) }, onClick = { menu = false; reporting = ReportKind.CHECKIN to id })
@@ -797,15 +786,6 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
         )
     }
 
-    if (confirmDelete) DeleteCheckInDialog(
-        onConfirm = {
-            confirmDelete = false
-            scope.launch {
-                if (app.outbox.delete(UUID.fromString(id))) { model.remove(id); checkIn.reload(); model.back() } else problem = R.string.delete_failed
-            }
-        },
-        onDismiss = { confirmDelete = false },
-    )
     photoToDelete?.let { photo ->
         AlertDialog(
             onDismissRequest = { photoToDelete = null },

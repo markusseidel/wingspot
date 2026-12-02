@@ -647,6 +647,21 @@ private actor FakeTerms: TermsBackend {
     #expect(store.items.map(\.id) == [item(1).id, item(3).id])
 }
 
+@MainActor @Test func aHeldCheckInLeavesTheListAndComesBackWhereItWas() async {
+    let store = makeStore(FakeFeed(items: (1...3).map(item)))
+    await store.refresh()
+
+    let held = store.hold(item(2).id)
+    #expect(store.items.map(\.id) == [item(1).id, item(3).id])
+    #expect(store.hold(item(2).id) == nil)
+
+    store.restore(held!)
+    #expect(store.items.map(\.id) == [item(1).id, item(2).id, item(3).id])
+    // Putting it back twice does not double it.
+    store.restore(held!)
+    #expect(store.items.count == 3)
+}
+
 @MainActor @Test func deletingAPhotoRemovesOnlyThatPhotoAndKeepsTheCheckIn() async throws {
     let backend = FakeFeed(items: (1...2).map(item))
     let first = item(1).id

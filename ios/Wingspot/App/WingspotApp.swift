@@ -33,6 +33,7 @@ struct WingspotApp: App {
     @State private var badges: BadgeStore
     @State private var push: PushStore
     @State private var autoBackup: AutoBackup
+    @State private var pendingDelete = PendingDelete()
     @Environment(\.scenePhase) private var scenePhase
     private let network = NetworkMonitor()
 
@@ -134,6 +135,9 @@ struct WingspotApp: App {
                 .environment(badges)
                 .environment(push)
                 .environment(autoBackup)
+                .environment(pendingDelete)
+                // 56 points keeps the bar above the tab bar.
+                .overlay(alignment: .bottom) { PendingDeleteBar().padding(.bottom, 56) }
                 .environment(PushRouter.shared)
                 .modelContainer(modelContainer)
                 .task { await referenceData.prepare() }
@@ -158,6 +162,8 @@ struct WingspotApp: App {
                         sync.requestSync()
                         Task { await push.sync(); await terms.sync(); await autoBackup.backupIfDue() }
                     } else if scenePhase == .background {
+                        // A delete that can still be undone goes through now.
+                        pendingDelete.flush()
                         // The daily, weekly or monthly backup, if due; iOS gives apps no exact timer.
                         autoBackup.backupInBackground()
                     }

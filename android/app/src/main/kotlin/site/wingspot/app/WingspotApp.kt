@@ -54,6 +54,8 @@ class WingspotApp : Application() {
     }
 
 
+    /** A check-in delete that can still be undone (#437). Runs on the main thread; the app is not a screen, so it outlives them. */
+    val pendingDelete by lazy { site.wingspot.core.PendingDelete(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)) }
     val sessions by lazy { SessionStore(this) }
     val auth by lazy { SupabaseAuth(BuildConfig.SUPABASE_URL, BuildConfig.PUBLISHABLE_KEY) }
     /** The tracks of imported flights. They stay on this phone and are never uploaded. */

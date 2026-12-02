@@ -25,8 +25,7 @@ struct FeedScreen: View {
     /// The check-ins saved on this device. Only these can be edited, because the details are sent from here.
     @Query private var localCheckIns: [LocalCheckIn]
     @State private var editing: EditedCheckIn?
-    @State private var deleting: FeedItem?
-    @State private var deleteFailed = false
+    @Environment(PendingDelete.self) private var pendingDelete
     @Environment(\.modelContext) private var modelContext
 
     private struct EditedCheckIn: Identifiable { let id: UUID; let kind: String }
@@ -67,20 +66,6 @@ struct FeedScreen: View {
             .navigationDestination(item: $personToOpen) { PersonLoaderView(id: $0.id) }
             .navigationDestination(isPresented: $showPlaceReview) { SpotReviewView() }
             .sheet(item: $report) { ReportSheet(target: $0) }
-            .confirmationDialog("Delete this check-in?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
-                    guard let item = deleting else { return }
-                    deleting = nil
-                    Task { deleteFailed = !(await CheckInDeletion.delete(item.id, feed: feed, badges: badges, context: modelContext)) }
-                }
-            } message: {
-                Text("It is removed for good, with its photos, salutes and comments.")
-            }
-            .alert("Couldn't delete this check-in", isPresented: $deleteFailed) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Please check your connection and try again.")
-            }
             .sheet(item: $editing) { edited in
                 let saved: () -> Void = {
                     Task {
@@ -115,6 +100,11 @@ struct FeedScreen: View {
 
     /// The three icons at the top right share one size, so the gaps between them are even. 44 pt is the smallest
     /// comfortable tap target.
+    /// The check-in goes from the list at once; the real delete runs after a few seconds unless Undo is tapped (#437).
+    private func delete(_ item: FeedItem) {
+        CheckInDeletion.startUndoable(item.id, lists: [feed], pending: pendingDelete, badges: badges, context: modelContext)
+    }
+
     private func headerIcon(_ name: String) -> some View {
         Image(systemName: name).frame(width: 44, height: 44).contentShape(Rectangle())
     }
@@ -212,7 +202,7 @@ struct FeedScreen: View {
                     onReport: { report = ReportTarget(kind: .checkin, id: item.id, subject: "this check-in") },
                     onReportPhoto: { report = ReportTarget(kind: .photo, id: $0.id, subject: "this photo") },
                     onEdit: item.userID == account.userID && editable.contains(item.id) ? { editing = EditedCheckIn(id: item.id, kind: item.kind) } : nil,
-                    onDelete: item.userID == account.userID ? { deleting = item } : nil,
+                    onDelete: item.userID == account.userID ? { delete(item) } : nil,
                     tags: feed.tags[item.id] ?? [],
                     badges: feed.badges[item.id] ?? []
                 )
