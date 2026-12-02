@@ -54,7 +54,7 @@ The button shows only when the build knows the Google client id. Until then peop
    - Type **Web application**. Its client id is the one the app and Supabase use. Keep the client secret for Supabase.
    - Type **Android**, package `site.wingspot.android`, with the SHA-1 of the signing certificate. Again one for the debug keystore and one for Play App Signing. Google accepts several Android clients for the same package.
 3. Supabase dashboard > Authentication > Providers > **Google**: switch it on and enter the Web client id and secret. Also add the Android client id under "Authorized client IDs" if the dashboard asks for it. Leave "Skip nonce check" off.
-4. GitHub secret `GOOGLE_WEB_CLIENT_ID` with the Web client id. For a local build: `export WINGSPOT_GOOGLE_CLIENT_ID=...`. Then run **Android beta** again.
+4. GitHub secret `GOOGLE_WEB_CLIENT_ID` with the Web client id. For a local build: `export WINGSPOT_GOOGLE_CLIENT_ID=...`. Then run **Android beta** again. A release build (`assembleRelease`, `bundleRelease`) stops with a message if the id is empty; the debug build only hides the button.
 5. A person who signed up on the iPhone with the same email gets the same account only if Supabase links identities by email; check that in a test before you tell friends.
 
 ## One signing key for the beta
