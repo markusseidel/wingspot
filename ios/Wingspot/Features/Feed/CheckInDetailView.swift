@@ -23,7 +23,6 @@ struct CheckInDetailView: View {
     @Query private var localCheckIns: [LocalCheckIn]
     @State private var viewing: FeedPhoto?
     /// The photo the person is asked about deleting.
-    @State private var photoToDelete: FeedPhoto?
     @State private var editing = false
     /// Counts taps on salute, for the haptic.
     @State private var saluteTaps = 0
@@ -170,11 +169,6 @@ struct CheckInDetailView: View {
         .refreshable { await store.load() }
         .sheet(item: $report) { ReportSheet(target: $0) }
         .fullScreenCover(item: $viewing) { PhotoViewer(photos: photos, start: $0) }
-        .confirmationDialog("Delete this photo?", isPresented: Binding(get: { photoToDelete != nil }, set: { if !$0 { photoToDelete = nil } }), titleVisibility: .visible, presenting: photoToDelete) { photo in
-            Button("Delete photo", role: .destructive) { Task { await delete(photo) } }
-        } message: { _ in
-            Text("It is removed for good. The check-in, its other photos, salutes and comments stay.")
-        }
         .confirmationDialog("Remove yourself from this check-in?", isPresented: $confirmLeave, titleVisibility: .visible) {
             Button("Remove me", role: .destructive) {
                 Task {
@@ -370,6 +364,23 @@ struct CheckInDetailView: View {
         dismiss()
     }
 
+    /// The photo goes from the page at once; the real delete runs after a few seconds unless Undo is tapped (#437).
+    /// The edit screens do it their own way: they delete the photos they were told to drop when they are saved.
+    private func deletePhotoWithUndo(_ photo: FeedPhoto) {
+        let lists = source == nil ? [list] : [list, feed]
+        let held = lists.map { ($0, $0.holdPhoto(photo)) }
+        let putBack = { for (one, kept) in held { if let kept { one.restorePhoto(kept) } } }
+        pendingDelete.start(message: "Photo deleted", commit: {
+            if await list.deletePhoto(photo) {
+                if source != nil { feed.forget(photo) }
+                try? CheckInStore(context: modelContext).removePhoto(id: photo.id)
+                return
+            }
+            putBack()
+            pendingDelete.fail("Couldn't delete this photo")
+        }, undo: putBack)
+    }
+
     /// Deletes one photo on the server, then takes it out of the lists and out of this device's copy, so the room for photos is
     /// counted right and nothing is uploaded again. The check-in stays, also when it was the last photo.
     @discardableResult
@@ -404,7 +415,7 @@ struct CheckInDetailView: View {
                 .onTapGesture { viewing = photo }
                 .contextMenu {
                     if isOwn {
-                        Button("Delete photo", systemImage: "trash", role: .destructive) { photoToDelete = photo }
+                        Button("Delete photo", systemImage: "trash", role: .destructive) { deletePhotoWithUndo(photo) }
                     } else {
                         Button("Report photo", systemImage: "flag") {
                             report = ReportTarget(kind: .photo, id: photo.id, subject: "this photo")

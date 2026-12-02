@@ -445,6 +445,28 @@ public final class FeedStore {
         }
     }
 
+    /// A photo taken out of the list for a moment, so it can go back (#437).
+    public struct HeldPhoto {
+        fileprivate let photo: FeedPhoto
+        fileprivate let index: Int
+    }
+
+    /// Takes a photo out of the list at once and hands it back as `HeldPhoto`, for an undo window before it is deleted.
+    /// `nil` if it is not in this list.
+    public func holdPhoto(_ photo: FeedPhoto) -> HeldPhoto? {
+        guard let index = photos[photo.checkInID]?.firstIndex(where: { $0.id == photo.id }) else { return nil }
+        forget(photo)
+        return HeldPhoto(photo: photo, index: index)
+    }
+
+    /// Puts a held photo back where it was, unless it is already there.
+    public func restorePhoto(_ held: HeldPhoto) {
+        var list = photos[held.photo.checkInID] ?? []
+        guard !list.contains(where: { $0.id == held.photo.id }) else { return }
+        list.insert(held.photo, at: min(held.index, list.count))
+        photos[held.photo.checkInID] = list
+    }
+
     /// Takes a photo out of this list, for example one that was deleted from another list.
     public func forget(_ photo: FeedPhoto) {
         photos[photo.checkInID]?.removeAll { $0.id == photo.id }

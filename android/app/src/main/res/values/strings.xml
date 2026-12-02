@@ -100,8 +100,6 @@
     <string name="delete_message">It is removed for good, with its photos, salutes and comments.</string>
     <string name="removed_photos_note">Removed photos are deleted when you save.</string>
     <string name="delete_photo">Delete photo</string>
-    <string name="delete_photo_title">Delete this photo?</string>
-    <string name="delete_photo_message">It is removed for good. The check-in, its other photos, salutes and comments stay.</string>
     <string name="delete_photo_failed">Couldn\'t delete the photo. Please check your connection and try again.</string>
     <string name="delete_failed">Couldn\'t delete this check-in. Please check your connection and try again.</string>
     <string name="tab_feed">Feed</string>
@@ -690,6 +688,7 @@
     <string name="route_whole">Whole route</string>
     <string name="checkin_deleted">Check-in deleted</string>
     <string name="undo">Undo</string>
+    <string name="photo_deleted">Photo deleted</string>
     <string name="comment_deleted">Comment deleted</string>
     <string name="delete_comment_failed">Couldn\'t delete this comment. Please check your connection and try again.</string>
     <string name="route_too_long">Too long for the small map. Tap to open it larger.</string>

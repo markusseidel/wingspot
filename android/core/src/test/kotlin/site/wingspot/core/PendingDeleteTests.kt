@@ -69,6 +69,8 @@ class PendingDeleteTests {
         assertEquals(PendingDelete.Kind.CHECKIN, pending.kind.value)
         pending.start("c", PendingDelete.Kind.COMMENT) { true }
         assertEquals(PendingDelete.Kind.COMMENT, pending.kind.value)
+        pending.start("p", PendingDelete.Kind.PHOTO) { true }
+        assertEquals(PendingDelete.Kind.PHOTO, pending.kind.value)
         pending.undo()
     }
 

@@ -398,7 +398,6 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
     var localFlight by remember { mutableStateOf(false) }
     var viewing by remember { mutableStateOf<FeedPhoto?>(null) }
     // The photo the person is asked about deleting.
-    var photoToDelete by remember { mutableStateOf<FeedPhoto?>(null) }
     var tags by remember { mutableStateOf(feed.tags[id].orEmpty()) }
     var confirmLeave by remember { mutableStateOf(false) }
     // Friends who added this check-in to their own logbook. Only filled for your own check-ins.
@@ -543,11 +542,22 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                     }
                 }
             }
-            items(photos, key = { it.id }) { photo ->
+            // A photo that is waiting for its delete is hidden, so Undo can bring it back (#437).
+            items(photos.filterNot { it.id == waitingDelete }, key = { it.id }) { photo ->
                 Box {
                     RemoteImage(photo, Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable { viewing = photo })
                     if (shown.userId != me) TextButton(onClick = { reporting = ReportKind.PHOTO to photo.id }, modifier = Modifier.align(Alignment.TopEnd)) { Text(stringResource(R.string.report)) }
-                    else TextButton(onClick = { photoToDelete = photo }, modifier = Modifier.align(Alignment.TopEnd)) { Text(stringResource(R.string.delete_photo)) }
+                    else TextButton(onClick = {
+                        app.pendingDelete.start(photo.id, site.wingspot.core.PendingDelete.Kind.PHOTO) {
+                            val done = model.deletePhoto(photo)
+                            if (done) {
+                                // The page keeps its own copy of the list, so the photo leaves it here too.
+                                photos = photos.filterNot { it.id == photo.id }
+                                runCatching { app.checkIns.removePhoto(UUID.fromString(photo.id)) }
+                            }
+                            done
+                        }
+                    }, modifier = Modifier.align(Alignment.TopEnd)) { Text(stringResource(R.string.delete_photo)) }
                 }
             }
             items(uploading, key = { "uploading-${it.id}" }) { photo ->
@@ -792,26 +802,6 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
         )
     }
 
-    photoToDelete?.let { photo ->
-        AlertDialog(
-            onDismissRequest = { photoToDelete = null },
-            title = { Text(stringResource(R.string.delete_photo_title)) },
-            text = { Text(stringResource(R.string.delete_photo_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    photoToDelete = null
-                    scope.launch {
-                        if (model.deletePhoto(photo)) {
-                            // The page keeps its own copy of the list, so the photo leaves it here too.
-                            photos = photos.filterNot { it.id == photo.id }
-                            runCatching { app.checkIns.removePhoto(UUID.fromString(photo.id)) }
-                        } else problem = R.string.delete_photo_failed
-                    }
-                }) { Text(stringResource(R.string.delete)) }
-            },
-            dismissButton = { TextButton(onClick = { photoToDelete = null }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
     reporting?.let { (kind, target) -> ReportDialog(app, kind, target) { reporting = null } }
     viewing?.let { start -> PhotoViewer(photos, start) { viewing = null } }
 }

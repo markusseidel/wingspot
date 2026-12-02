@@ -690,6 +690,26 @@ private actor FakeTerms: TermsBackend {
     #expect(store.items.count == 3)
 }
 
+@MainActor @Test func aHeldPhotoLeavesTheListAndComesBackWhereItWas() async throws {
+    let backend = FakeFeed(items: [item(1)])
+    let first = item(1).id
+    let url = try #require(URL(string: "https://example.test/a.jpg"))
+    let photos = (0..<3).map { _ in FeedPhoto(id: UUID(), checkInID: first, url: url) }
+    await backend.setPhotos(photos)
+    let store = makeStore(backend)
+    await store.refresh()
+
+    let held = store.holdPhoto(photos[1])
+    #expect(store.photos[first]?.map(\.id) == [photos[0].id, photos[2].id])
+    #expect(store.holdPhoto(photos[1]) == nil)
+
+    store.restorePhoto(held!)
+    #expect(store.photos[first]?.map(\.id) == photos.map(\.id))
+    // Putting it back twice does not double it.
+    store.restorePhoto(held!)
+    #expect(store.photos[first]?.count == 3)
+}
+
 @MainActor @Test func deletingAPhotoRemovesOnlyThatPhotoAndKeepsTheCheckIn() async throws {
     let backend = FakeFeed(items: (1...2).map(item))
     let first = item(1).id
