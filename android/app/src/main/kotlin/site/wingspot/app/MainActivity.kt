@@ -38,6 +38,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** A delete that can still be undone goes through when the app leaves the screen. */
+    override fun onStop() {
+        (application as WingspotApp).pendingDelete.flush()
+        super.onStop()
+    }
+
     /** The KML files an intent hands over (a view or a share of one or several), or none for anything else. */
     private fun incomingKml(intent: Intent?): List<android.net.Uri> {
         if (intent == null || !(application as WingspotApp).prefs.kmlImportOn) return emptyList()

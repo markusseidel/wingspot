@@ -2190,16 +2190,6 @@
         }
       }
     },
-    "Delete this check-in?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesen Check-in löschen?"
-          }
-        }
-      }
-    },
     "Delete this photo?" : {
       "localizations" : {
         "de" : {
@@ -3324,16 +3314,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Freunde einladen"
-          }
-        }
-      }
-    },
-    "It is removed for good, with its photos, salutes and comments." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Er wird endgültig gelöscht, mit Fotos, Salutes und Kommentaren."
           }
         }
       }
@@ -7787,6 +7767,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zu lang für die kleine Karte. Tippe für die große Ansicht."
+          }
+        }
+      }
+    },
+    "Check-in deleted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in gelöscht"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig"
           }
         }
       }

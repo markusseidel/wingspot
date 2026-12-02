@@ -450,6 +450,33 @@ public final class FeedStore {
         photos[photo.checkInID]?.removeAll { $0.id == photo.id }
     }
 
+    /// A check-in taken out of the list for a moment, with its photos, friends and badges, so it can go back (#437).
+    public struct Held {
+        fileprivate let item: FeedItem
+        fileprivate let index: Int
+        fileprivate let photos: [FeedPhoto]?
+        fileprivate let tags: [PersonTag]?
+        fileprivate let badges: [FeedBadge]?
+    }
+
+    /// Takes a check-in out of the list at once and hands it back as `Held`, for an undo window before it is deleted.
+    /// `nil` if it is not in this list.
+    public func hold(_ id: UUID) -> Held? {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return nil }
+        let held = Held(item: items[index], index: index, photos: photos[id], tags: tags[id], badges: badges[id])
+        remove(id)
+        return held
+    }
+
+    /// Puts a held check-in back where it was, unless it is already in the list.
+    public func restore(_ held: Held) {
+        guard !items.contains(where: { $0.id == held.item.id }) else { return }
+        items.insert(held.item, at: min(held.index, items.count))
+        photos[held.item.id] = held.photos
+        tags[held.item.id] = held.tags
+        badges[held.item.id] = held.badges
+    }
+
     /// Takes a check-in out of this list, for example one that was deleted from another list.
     public func remove(_ id: UUID) {
         items.removeAll { $0.id == id }

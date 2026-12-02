@@ -24,6 +24,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -113,8 +117,23 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     BackHandler(enabled = page == null && formOpen) { if (editing != null) checkIn.cancelEdit() else checkIn.close() }
 
     val tabScrolls = androidx.compose.runtime.rememberCoroutineScope()
+    // "Check-in deleted · Undo" for the five seconds a delete can be undone, and a note when a delete did not work (#437).
+    val snackbar = androidx.compose.runtime.remember { SnackbarHostState() }
+    val deleteWaiting by app.pendingDelete.undoable.collectAsState()
+    val deleteFailed by app.pendingDelete.failed.collectAsState()
+    val deletedText = stringResource(R.string.checkin_deleted)
+    val undoText = stringResource(R.string.undo)
+    val deleteFailedText = stringResource(R.string.delete_failed)
+    LaunchedEffect(deleteWaiting) {
+        // Leaving the effect (the wait is over) takes the bar away.
+        if (deleteWaiting && snackbar.showSnackbar(deletedText, undoText, duration = SnackbarDuration.Indefinite) == SnackbarResult.ActionPerformed) app.pendingDelete.undo()
+    }
+    LaunchedEffect(deleteFailed) {
+        if (deleteFailed) { snackbar.showSnackbar(deleteFailedText); app.pendingDelete.clearFailed() }
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (!formOpen && page == null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
                 // Same order and symbols as the iPhone app: Feed, Explore, Check in, Badges, Profile. The middle one opens

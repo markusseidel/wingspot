@@ -65,6 +65,7 @@
 		96D09D7A0351104460703E5B /* PhotoSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A82AC64122C34A3DE053C4F /* PhotoSection.swift */; };
 		98D632BF7B3D32E55D56DE3C /* CompanionFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF4A6D59D7F8808E51D9D76D /* CompanionFlow.swift */; };
 		9A3659845BE545C339AE2055 /* AppleSignInButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E18517ABA8FEAD7497EE58 /* AppleSignInButton.swift */; };
+		9B7DD621C8113DAE65A78200 /* PendingDelete.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F1A22B811FAFA5D3C51945 /* PendingDelete.swift */; };
 		A08C4CA8904388F960BBA71F /* ProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FD2433D565B1E9974F334CA /* ProfileScreen.swift */; };
 		A165396CBFC567234392EE1F /* EmailSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BA65F3D7DF5E25F2228C346 /* EmailSignInView.swift */; };
 		A28B1AFC7227F94265B0AF01 /* BadgesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEADFFA0580043E3265322F0 /* BadgesScreen.swift */; };
@@ -108,6 +109,7 @@
 		0E4F845662311F3B7C36BA30 /* WhenSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhenSection.swift; sourceTree = "<group>"; };
 		1072182D625807362ADE4FB1 /* AirportPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirportPageView.swift; sourceTree = "<group>"; };
 		12C5A69FB55EF9C2811AE084 /* AddSpotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddSpotView.swift; sourceTree = "<group>"; };
+		14F1A22B811FAFA5D3C51945 /* PendingDelete.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingDelete.swift; sourceTree = "<group>"; };
 		15CCCA89A7943B8447EE7898 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 		1617F1561EB21E242955326E /* Avatar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Avatar.swift; sourceTree = "<group>"; };
 		17369D1192D4BAF9721962FE /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -308,6 +310,7 @@
 				8588DD19FFB9233DAE73D0FD /* CheckInEditView.swift */,
 				ACC6390EE07C2061FC444960 /* FeedScreen.swift */,
 				346D15D5FD800AAFC82408CF /* FlownEditView.swift */,
+				14F1A22B811FAFA5D3C51945 /* PendingDelete.swift */,
 				BA2AAAE7361A0B6CE91C406E /* PhotoCache.swift */,
 				79CF16D48D79F1F5F3E7EBA1 /* PhotoViewer.swift */,
 			);
@@ -571,6 +574,7 @@
 				2E4689A87246BCE2846B568F /* NetworkMonitor.swift in Sources */,
 				3C72654BC1F78F3B175048F2 /* OnboardingView.swift in Sources */,
 				03BF1BA5490802BB7BBE7871 /* PasswordSignInView.swift in Sources */,
+				9B7DD621C8113DAE65A78200 /* PendingDelete.swift in Sources */,
 				CCB6285BC5F2D2D0C2D23BAD /* PeopleView.swift in Sources */,
 				44D09702BD9AEBE667B05854 /* PersonCheckInsSection.swift in Sources */,
 				13A3F8B8C6248C62D540A996 /* PersonDetailView.swift in Sources */,
