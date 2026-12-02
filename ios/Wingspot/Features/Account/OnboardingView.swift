@@ -21,6 +21,7 @@ struct OnboardingView: View {
 
                 VStack(spacing: 12) {
                     AppleSignInButton()
+                    GoogleSignInButton()
                     NavigationLink {
                         EmailSignInView()
                     } label: {
