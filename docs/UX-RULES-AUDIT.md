@@ -257,7 +257,7 @@ The server deletes a check-in for good, with its photos, salutes and comments (`
 - Android: add "Sign in with Apple" through Supabase's OAuth web flow in a Custom Tab, with the existing deep link to return. This needs a Services ID and key in the Apple developer account, and the Apple provider set up in Supabase for the web flow.
 - iOS: add "Sign in with Google" with the Google Sign-In SDK and Supabase `signInWithIdToken`, like Android. This needs an iOS client ID in Google Cloud.
 - Register the Resend sending domain with Apple's private email relay, so sign-in links reach "Hide My Email" addresses.
-- Make the Android release build fail if `WINGSPOT_GOOGLE_CLIENT_ID` is empty, so the Google button can't go missing.
+- [x] The Android release build now fails if `WINGSPOT_GOOGLE_CLIENT_ID` is empty, so the Google button can't go missing (#438).
 - This needs the owner's yes and changes in the Apple, Google and Supabase consoles.
 
 ## Proposed order

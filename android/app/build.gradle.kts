@@ -3,6 +3,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The "Web application" OAuth client id from Google Cloud (not the Android one), which Supabase also has in its
+// Google provider settings. Without it the Google button is hidden, so a release build refuses to start without it.
+val googleClient = providers.gradleProperty("wingspotGoogleClientId").orElse(providers.environmentVariable("WINGSPOT_GOOGLE_CLIENT_ID")).getOrElse("")
+gradle.taskGraph.whenReady {
+    if (googleClient.isBlank() && allTasks.any { it.path == ":app:assembleRelease" || it.path == ":app:bundleRelease" }) {
+        throw GradleException("The release build needs the Google client id: set WINGSPOT_GOOGLE_CLIENT_ID or -PwingspotGoogleClientId (docs/ANDROID-BETA.md), or the Google sign-in button goes missing.")
+    }
+}
+
 android {
     namespace = "site.wingspot.app"
     compileSdk = 37
@@ -24,9 +33,6 @@ android {
         // WINGSPOT_MAPS_API_KEY environment variable.
         val mapsKey = providers.gradleProperty("wingspotMapsKey").orElse(providers.environmentVariable("WINGSPOT_MAPS_API_KEY")).getOrElse("")
         manifestPlaceholders["mapsApiKey"] = mapsKey
-        // The "Web application" OAuth client id from Google Cloud (not the Android one), which Supabase also has in its
-        // Google provider settings. Without it the Google button is hidden.
-        val googleClient = providers.gradleProperty("wingspotGoogleClientId").orElse(providers.environmentVariable("WINGSPOT_GOOGLE_CLIENT_ID")).getOrElse("")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleClient\"")
         buildConfigField("boolean", "MAPS_KEY_SET", (mapsKey.isNotBlank()).toString())
         buildConfigField("String", "SUPABASE_URL", "\"$url\"")
