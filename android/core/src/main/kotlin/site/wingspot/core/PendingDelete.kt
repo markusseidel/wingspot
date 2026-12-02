@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 // shortcut: if the process is killed within the wait (not sent to the background first), the delete does not happen and
 // the check-in is still there; nothing is lost. Keep the delete in the outbox with a "not before" time if that ever matters.
 class PendingDelete(private val scope: CoroutineScope, private val waitMillis: Long = 5_000) {
-    enum class Kind { CHECKIN, COMMENT }
+    enum class Kind { CHECKIN, COMMENT, PHOTO }
 
     private val mutableId = MutableStateFlow<String?>(null)
     private val mutableUndoable = MutableStateFlow(false)

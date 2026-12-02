@@ -122,10 +122,17 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     val deleteWaiting by app.pendingDelete.undoable.collectAsState()
     val deleteFailed by app.pendingDelete.failed.collectAsState()
     val deleteKind by app.pendingDelete.kind.collectAsState()
-    val isComment = deleteKind == site.wingspot.core.PendingDelete.Kind.COMMENT
-    val deletedText = stringResource(if (isComment) R.string.comment_deleted else R.string.checkin_deleted)
+    val deletedText = stringResource(when (deleteKind) {
+        site.wingspot.core.PendingDelete.Kind.COMMENT -> R.string.comment_deleted
+        site.wingspot.core.PendingDelete.Kind.PHOTO -> R.string.photo_deleted
+        site.wingspot.core.PendingDelete.Kind.CHECKIN -> R.string.checkin_deleted
+    })
     val undoText = stringResource(R.string.undo)
-    val deleteFailedText = stringResource(if (isComment) R.string.delete_comment_failed else R.string.delete_failed)
+    val deleteFailedText = stringResource(when (deleteKind) {
+        site.wingspot.core.PendingDelete.Kind.COMMENT -> R.string.delete_comment_failed
+        site.wingspot.core.PendingDelete.Kind.PHOTO -> R.string.delete_photo_failed
+        site.wingspot.core.PendingDelete.Kind.CHECKIN -> R.string.delete_failed
+    })
     LaunchedEffect(deleteWaiting) {
         // Leaving the effect (the wait is over) takes the bar away.
         if (deleteWaiting && snackbar.showSnackbar(deletedText, undoText, duration = SnackbarDuration.Indefinite) == SnackbarResult.ActionPerformed) app.pendingDelete.undo()
