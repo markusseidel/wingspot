@@ -746,7 +746,12 @@ private struct FlownRouteFullScreen: View {
     var body: some View {
         NavigationStack {
             GeometryReader { box in
-                FlownRouteBigMap(route: route, size: box.size)
+                // The size can be zero or still changing while the cover opens, and the map's start is worked out once
+                // from it, so the map waits for a real size and starts again when the size changes.
+                if box.size.width > 100, box.size.height > 100 {
+                    FlownRouteBigMap(route: route, size: box.size)
+                        .id("\(box.size.width)x\(box.size.height)")
+                }
             }
             .background(Color(.secondarySystemBackground).ignoresSafeArea())
             .toolbar {
