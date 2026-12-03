@@ -119,6 +119,18 @@ class SupabaseAuth(
         }
     }
 
+    /**
+     * The address that starts a provider's web sign-in (Sign in with Apple on Android): the person opens it in the browser, signs in
+     * with Apple, and Supabase sends the phone back to [redirectTo] with a code that [completeSignIn] trades for a session.
+     */
+    fun authorizeUrl(provider: String, pkce: Pkce): String =
+        "$base/auth/v1/authorize".toHttpUrl().newBuilder()
+            .addQueryParameter("provider", provider)
+            .addQueryParameter("redirect_to", redirectTo)
+            .addQueryParameter("code_challenge", pkce.challenge)
+            .addQueryParameter("code_challenge_method", "s256")
+            .build().toString()
+
     /** Finishes sign-in from the link the phone was opened with, `wingspot://auth-callback?code=...`. */
     suspend fun completeSignIn(callback: String, pkce: Pkce): Session {
         val code = queryParameter(callback, "code") ?: throw AuthException.InvalidLink

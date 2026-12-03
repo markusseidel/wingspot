@@ -11,6 +11,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 class AuthTests {
     private fun withServer(block: (MockWebServer, SupabaseAuth) -> Unit) {
@@ -43,6 +44,17 @@ class AuthTests {
         assertEquals(pkce.challenge, body["code_challenge"]!!.jsonPrimitive.content)
         assertEquals("s256", body["code_challenge_method"]!!.jsonPrimitive.content)
         assertEquals("de", body["data"]!!.jsonObject["language"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun theWebSignInAddressCarriesTheProviderTheRedirectAndTheChallenge() = withServer { server, auth ->
+        val pkce = Pkce.create()
+        val url = auth.authorizeUrl("apple", pkce).toHttpUrl()
+        assertEquals("/auth/v1/authorize", url.encodedPath)
+        assertEquals("apple", url.queryParameter("provider"))
+        assertEquals("wingspot://auth-callback", url.queryParameter("redirect_to"))
+        assertEquals(pkce.challenge, url.queryParameter("code_challenge"))
+        assertEquals("s256", url.queryParameter("code_challenge_method"))
     }
 
     @Test
