@@ -1,6 +1,8 @@
 package site.wingspot.app
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -141,7 +143,11 @@ fun ProfileTab(
                     EmptyState(R.drawable.ic_tab_profile, stringResource(R.string.empty_profile_title), stringResource(R.string.profile_signed_out), Modifier.padding(bottom = 16.dp))
                     val context = LocalContext.current
                     SignInForm(state.isWorking, model::sendLink, model::signInWithPassword,
-                        if (GoogleSignIn.isAvailable) ({ scope.launch { GoogleSignIn.idToken(context)?.let { (token, nonce) -> model.signInWithGoogle(token, nonce) } ?: model.googleFailed() } }) else null)
+                        onApple = {
+                            // Apple's page opens in the browser; the phone comes back through wingspot://auth-callback.
+                            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(model.appleSignInUrl()))) } catch (_: ActivityNotFoundException) { model.appleFailed() }
+                        },
+                        onGoogle = if (GoogleSignIn.isAvailable) ({ scope.launch { GoogleSignIn.idToken(context)?.let { (token, nonce) -> model.signInWithGoogle(token, nonce) } ?: model.googleFailed() } }) else null)
                 }
             }
             state.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("error")) }

@@ -346,6 +346,8 @@
     <string name="error_invalid_login">E-Mail-Adresse oder Passwort ist falsch.</string>
     <string name="error_google">Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es erneut oder nutze deine E-Mail-Adresse.</string>
     <string name="sign_in_google">Mit Google anmelden</string>
+    <string name="sign_in_apple">Mit Apple anmelden</string>
+    <string name="error_apple_start">Die Anmeldung mit Apple konnte nicht geöffnet werden. Bitte versuche es erneut oder nutze deine E-Mail-Adresse.</string>
     <string name="or_with_email">oder mit deiner E-Mail-Adresse</string>
     <string name="password_label">Passwort</string>
     <string name="use_password_instead">Stattdessen ein Passwort verwenden</string>

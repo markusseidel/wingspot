@@ -71,6 +71,21 @@ class AppViewModel(
     /** Signs in with an identity token from Google. [nonce] is the raw nonce whose hash Google put into the token. */
     fun signInWithGoogle(idToken: String, nonce: String) = signInWith { auth.signInWithIdToken("google", idToken, nonce) }
 
+    /**
+     * The address that starts Sign in with Apple in the browser (#438). Apple sends the phone back through `wingspot://auth-callback`,
+     * where [completeSignIn] finishes it with the secret kept here.
+     */
+    fun appleSignInUrl(): String {
+        val pkce = Pkce.create()
+        store.saveVerifier(pkce.verifier)
+        return auth.authorizeUrl("apple", pkce)
+    }
+
+    /** The browser could not be opened for Apple's sign-in. */
+    fun appleFailed() {
+        mutable.value = mutable.value.copy(isWorking = false, error = R.string.error_apple_start)
+    }
+
     /** The person closed or refused the Google sheet, or Google isn't available on this phone. */
     fun googleFailed() {
         mutable.value = mutable.value.copy(isWorking = false, error = R.string.error_google)

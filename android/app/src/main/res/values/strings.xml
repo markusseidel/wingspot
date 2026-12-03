@@ -346,6 +346,8 @@
     <string name="error_invalid_login">The email or password is wrong.</string>
     <string name="error_google">Google sign-in didn\'t work. Please try again, or use your email.</string>
     <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_in_apple">Sign in with Apple</string>
+    <string name="error_apple_start">Couldn\'t open the Apple sign-in. Please try again, or use your email.</string>
     <string name="or_with_email">or with your email</string>
     <string name="password_label">Password</string>
     <string name="use_password_instead">Use a password instead</string>
