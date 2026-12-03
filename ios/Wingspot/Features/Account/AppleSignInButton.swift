@@ -19,6 +19,8 @@ struct AppleSignInButton: View {
             handle(result)
         }
         .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+        // The button is drawn by UIKit and keeps its first style, so a switch between light and dark needs a new one.
+        .id(colorScheme)
         .frame(height: 50)
         // The same round shape as the other sign-in buttons.
         .clipShape(Capsule())

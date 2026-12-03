@@ -28,7 +28,7 @@ struct GoogleSignInButton: View {
                         .resizable()
                         .frame(width: 23, height: 23)
                     Text("Sign in with Google")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(size: 18, weight: .medium))
                 }
                 .foregroundStyle(dark ? Color(red: 0xE3 / 255, green: 0xE3 / 255, blue: 0xE3 / 255) : Color(red: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255))
                 .frame(maxWidth: .infinity, minHeight: 50)
