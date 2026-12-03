@@ -293,7 +293,7 @@ internal fun SignInForm(isWorking: Boolean, onSend: (String) -> Unit, onPassword
     var withPassword by rememberSaveable { mutableStateOf(false) }
     Text(stringResource(R.string.sign_in_title), style = MaterialTheme.typography.titleLarge)
     if (onGoogle != null) {
-        OutlinedButton(onClick = onGoogle, enabled = !isWorking, modifier = Modifier.fillMaxWidth().testTag("google")) { Text(stringResource(R.string.sign_in_google)) }
+        GoogleSignInButton(onClick = onGoogle, enabled = !isWorking, modifier = Modifier.fillMaxWidth().testTag("google"))
         Text(stringResource(R.string.or_with_email), style = MaterialTheme.typography.bodySmall)
     }
     OutlinedTextField(

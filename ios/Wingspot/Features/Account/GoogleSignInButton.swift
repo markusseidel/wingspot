@@ -15,12 +15,28 @@ struct GoogleSignInButton: View {
         !((Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String) ?? "").isEmpty
     }
 
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         if Self.isAvailable {
+            let dark = colorScheme == .dark
+            // Google's rules for a custom button (#438): the standard colour "G" from its pre-approved assets, and the fill, border
+            // and text colours of its light or dark theme. The G keeps Google's proportions (20 of a 44 point button; this is 50).
             Button { start() } label: {
-                Text("Sign in with Google").frame(maxWidth: .infinity)
+                HStack(spacing: 12) {
+                    Image(dark ? "GoogleGDark" : "GoogleGLight")
+                        .resizable()
+                        .frame(width: 23, height: 23)
+                    Text("Sign in with Google")
+                        .font(.system(size: 16, weight: .medium))
+                }
+                .foregroundStyle(dark ? Color(red: 0xE3 / 255, green: 0xE3 / 255, blue: 0xE3 / 255) : Color(red: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255))
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(dark ? Color(red: 0x13 / 255, green: 0x13 / 255, blue: 0x14 / 255) : Color.white, in: Capsule())
+                .overlay(Capsule().strokeBorder(dark ? Color(red: 0x8E / 255, green: 0x91 / 255, blue: 0x8F / 255) : Color(red: 0x74 / 255, green: 0x77 / 255, blue: 0x75 / 255), lineWidth: 1))
+                .opacity(isWorking ? 0.6 : 1)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             .disabled(isWorking)
             .alert("Couldn't sign in", isPresented: $failed) {
                 Button("OK", role: .cancel) {}
