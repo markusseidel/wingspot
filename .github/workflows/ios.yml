@@ -39,6 +39,14 @@ jobs:
           fi
           changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
           echo "$changed"
+          # A build-number bump (only CURRENT_PROJECT_VERSION in ios/project.yml) cannot break the app: skip the 13 minutes (#468).
+          if [ "$changed" = "ios/project.yml" ]; then
+            lines=$(git diff -U0 "origin/${{ github.base_ref }}...HEAD" -- ios/project.yml | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)')
+            if ! echo "$lines" | grep -qvE 'CURRENT_PROJECT_VERSION'; then
+              echo "Only the build number changed."
+              exit 0
+            fi
+          fi
           if echo "$changed" | grep -qE '^(ios/Packages/|contracts/|\.github/workflows/ios\.yml)'; then
             echo "packages=true" >> "$GITHUB_OUTPUT"
           fi
