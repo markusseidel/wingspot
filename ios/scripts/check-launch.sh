@@ -3,22 +3,18 @@
 # A launch crash (#466: a missing SwiftUI environment object) passed the unit tests and the build; only starting the app shows it.
 # The first screen is enough, so no sign-in or backend is needed.
 #
-# Usage: ios/scripts/check-launch.sh <derivedDataPath>      (the one the app was built into)
+# Usage: ios/scripts/check-launch.sh boot                 starts a simulator and prints SIMULATOR_UDID=...
+#                                                         (for the start of a job: booting takes minutes on a fresh machine,
+#                                                         so it runs while the tests and the build do)
+#        ios/scripts/check-launch.sh <derivedDataPath>    starts the app that was built into that path and checks it
 # SIMULATOR_UDID picks a simulator; without it the first available iPhone with iOS 18 or newer is used.
 set -euo pipefail
 
-derived="${1:?usage: check-launch.sh <derivedDataPath>}"
 bundle_id="site.wingspot.ios"
-wait_seconds="${WAIT_SECONDS:-15}"
-shots="${SCREENSHOT_DIR:-$derived/launch-check}"
-mkdir -p "$shots"
 
-app=$(find "$derived/Build/Products" -name "Wingspot.app" -path "*iphonesimulator*" -type d | head -1)
-[ -n "$app" ] || { echo "::error::No built Wingspot.app under $derived"; exit 1; }
-
-udid="${SIMULATOR_UDID:-}"
-if [ -z "$udid" ]; then
-  udid=$(xcrun simctl list devices available -j | python3 -c '
+pick_simulator() {
+  if [ -n "${SIMULATOR_UDID:-}" ]; then echo "$SIMULATOR_UDID"; return; fi
+  xcrun simctl list devices available -j | python3 -c '
 import json, sys
 data = json.load(sys.stdin)["devices"]
 for runtime, devices in sorted(data.items(), reverse=True):
@@ -31,8 +27,27 @@ for runtime, devices in sorted(data.items(), reverse=True):
         if device["name"].startswith("iPhone") and device["isAvailable"]:
             print(device["udid"])
             sys.exit(0)
-')
+'
+}
+
+if [ "${1:-}" = "boot" ]; then
+  udid=$(pick_simulator)
+  [ -n "$udid" ] || { echo "::error::No available iPhone simulator with iOS 18 or newer" >&2; exit 1; }
+  # Returns at once; the simulator finishes booting by itself, and the run below waits for it.
+  xcrun simctl boot "$udid" >/dev/null 2>&1 || true
+  echo "SIMULATOR_UDID=$udid"
+  exit 0
 fi
+
+derived="${1:?usage: check-launch.sh boot | check-launch.sh <derivedDataPath>}"
+wait_seconds="${WAIT_SECONDS:-15}"
+shots="${SCREENSHOT_DIR:-$derived/launch-check}"
+mkdir -p "$shots"
+
+app=$(find "$derived/Build/Products" -name "Wingspot.app" -path "*iphonesimulator*" -type d | head -1)
+[ -n "$app" ] || { echo "::error::No built Wingspot.app under $derived"; exit 1; }
+
+udid=$(pick_simulator)
 [ -n "$udid" ] || { echo "::error::No available iPhone simulator with iOS 18 or newer"; exit 1; }
 echo "Simulator: $udid"
 

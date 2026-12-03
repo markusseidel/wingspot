@@ -56,6 +56,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: xcodebuild -version
 
+      # Starts a simulator now: booting takes minutes on a fresh machine, and it finishes while the tests and the build run (#468).
+      - name: Boot a simulator
+        if: needs.changes.outputs.app == 'true'
+        run: ios/scripts/check-launch.sh boot >> "$GITHUB_ENV"
+
       - name: Test packages
         if: needs.changes.outputs.packages == 'true'
         run: |
