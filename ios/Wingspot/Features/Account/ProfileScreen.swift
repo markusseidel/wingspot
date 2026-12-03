@@ -129,7 +129,7 @@ struct ProfileScreen: View {
                 Button { isSigningIn = true } label: {
                     Text("Sign in with email").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PillButtonStyle())
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) { signedOutLinks }
                     VStack(spacing: 12) { signedOutLinks }
