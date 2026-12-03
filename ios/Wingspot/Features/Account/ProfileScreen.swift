@@ -120,11 +120,10 @@ struct ProfileScreen: View {
                     .padding()
                     .background(.background.secondary, in: .rect(cornerRadius: 12))
                     .padding(.horizontal)
+                if let openReview { YearReviewButton(action: openReview).padding(.horizontal) }
             }
             Spacer()
             VStack(spacing: 12) {
-                // One block with the sign-in buttons: the same 12 pt between all four.
-                if stats.checkIns > 0, let openReview { YearReviewButton(action: openReview) }
                 AppleSignInButton()
                 GoogleSignInButton()
                 Button { isSigningIn = true } label: {
