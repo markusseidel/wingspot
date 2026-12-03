@@ -91,7 +91,7 @@ fun AirportMap(markers: List<AirportMarker>, modifier: Modifier = Modifier, inte
         }
     }
     GoogleMap(
-        modifier = modifier, cameraPositionState = camera, properties = MapProperties(),
+        modifier = modifier, cameraPositionState = camera, properties = MapProperties(minZoomPreference = 0f),
         uiSettings = MapUiSettings(zoomControlsEnabled = interactive, scrollGesturesEnabled = interactive, zoomGesturesEnabled = interactive, rotationGesturesEnabled = false, tiltGesturesEnabled = false, mapToolbarEnabled = false),
     ) {
         for (m in markers) {
