@@ -27,7 +27,7 @@ struct OnboardingView: View {
                     } label: {
                         Text("Sign in with email").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PillButtonStyle())
                     Button(action: onSkip) {
                         Text("Not now").frame(maxWidth: .infinity)
                     }

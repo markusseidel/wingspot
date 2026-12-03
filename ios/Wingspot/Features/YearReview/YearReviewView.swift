@@ -50,8 +50,7 @@ struct YearReviewButton: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
+        .buttonStyle(PillButtonStyle())
     }
 }
 
