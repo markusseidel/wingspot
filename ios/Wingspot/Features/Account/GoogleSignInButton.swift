@@ -24,7 +24,7 @@ struct GoogleSignInButton: View {
             // Google's rules for a custom button (#438): the standard colour "G" from its pre-approved assets, and the fill, border
             // and text colours of its light or dark theme. The G keeps Google's proportions (20 of a 44 point button; this is 50).
             Button { start() } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: 5) {
                     Image(dark ? "GoogleGDark" : "GoogleGLight")
                         .resizable()
                         .frame(width: 18, height: 18)
