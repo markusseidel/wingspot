@@ -13,6 +13,7 @@ struct AirportsMapView: View {
     @State private var airports: [Airport] = []
     @State private var isLoading = true
     @State private var selected: Int?
+    @State private var notFitting = false
 
     private struct LoadKey: Hashable {
         let ids: Set<Int>
@@ -44,6 +45,13 @@ struct AirportsMapView: View {
                             )
                         )
                         .tag(airport.id)
+                    }
+                }
+                .modifier(UnfitAirportsNote(coordinates: airports.map { CLLocationCoordinate2D(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude) }, notFitting: $notFitting))
+                .safeAreaInset(edge: .bottom) {
+                    if notFitting {
+                        Text(UnfitAirportsNote.text).font(.footnote).foregroundStyle(.secondary)
+                            .padding(8).frame(maxWidth: .infinity).background(.regularMaterial)
                     }
                 }
             }

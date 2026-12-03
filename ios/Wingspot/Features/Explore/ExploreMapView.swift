@@ -5,6 +5,24 @@ import ReferenceData
 import SwiftData
 import SwiftUI
 
+/// Apple's map cannot zoom out to the whole world on a phone (about 90 to 110 degrees of longitude), so airports on several continents may
+/// not fit. The first automatic fit shows what is possible: when it leaves an airport out, [notFitting] is set, and the screen says so.
+struct UnfitAirportsNote: ViewModifier {
+    let coordinates: [CLLocationCoordinate2D]
+    @Binding var notFitting: Bool
+    @State private var checked = false
+
+    func body(content: Content) -> some View {
+        content.onMapCameraChange(frequency: .onEnd) { context in
+            guard !checked else { return }
+            checked = true
+            notFitting = !coordinates.allSatisfy { context.rect.contains(MKMapPoint($0)) }
+        }
+    }
+
+    static let text: LocalizedStringKey = "The map can't zoom out far enough to show all airports. Move the map to see the others."
+}
+
 /// A map with the airports that were busy this week (orange) and the ones you checked in at (blue). The positions
 /// come from the downloaded airport data. Tapping a marker opens the airport's page.
 struct ExploreMapView: View {
@@ -17,6 +35,7 @@ struct ExploreMapView: View {
     @State private var isLoading = true
     @State private var failed = false
     @State private var selected: Int?
+    @State private var notFitting = false
 
     struct AirportMarker: Identifiable, Equatable {
         let airport: Airport
@@ -60,12 +79,14 @@ struct ExploreMapView: View {
                         .tag(marker.id)
                     }
                 }
+                .modifier(UnfitAirportsNote(coordinates: markers.map { CLLocationCoordinate2D(latitude: $0.airport.coordinate.latitude, longitude: $0.airport.coordinate.longitude) }, notFitting: $notFitting))
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 2) {
                         HStack(spacing: 16) {
                             Label("Busy this week", systemImage: "circle.fill").foregroundStyle(.orange)
                             Label("Yours", systemImage: "circle.fill").foregroundStyle(.blue)
                         }
+                        if notFitting { Text(UnfitAirportsNote.text).foregroundStyle(.secondary) }
                         if failed {
                             Text("Couldn't load the busy airports. Check your connection.").foregroundStyle(.secondary)
                         }
