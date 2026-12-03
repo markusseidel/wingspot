@@ -83,3 +83,19 @@ jobs:
       - name: Check strings
         if: needs.changes.outputs.app == 'true'
         run: ios/scripts/check-strings.sh build
+
+      # Starts the built app in a simulator and fails if it stops within a few seconds (#468). Catches a crash at launch,
+      # which the tests and the build do not (#466).
+      - name: Start the app
+        if: needs.changes.outputs.app == 'true'
+        timeout-minutes: 10
+        run: ios/scripts/check-launch.sh build
+
+      - name: Keep the first screen
+        if: always() && needs.changes.outputs.app == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-screen
+          path: build/launch-check/first-screen.png
+          if-no-files-found: ignore
+          retention-days: 7
