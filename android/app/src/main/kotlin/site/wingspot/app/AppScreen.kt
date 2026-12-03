@@ -287,15 +287,16 @@ private fun SocialGate(app: WingspotApp, me: String?, announcements: Announcemen
 }
 
 @Composable
-internal fun SignInForm(isWorking: Boolean, onSend: (String) -> Unit, onPassword: (String, String) -> Unit, onGoogle: (() -> Unit)?) {
+internal fun SignInForm(isWorking: Boolean, onSend: (String) -> Unit, onPassword: (String, String) -> Unit, onApple: () -> Unit, onGoogle: (() -> Unit)?) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var withPassword by rememberSaveable { mutableStateOf(false) }
     Text(stringResource(R.string.sign_in_title), style = MaterialTheme.typography.titleLarge)
+    AppleSignInButton(onClick = onApple, enabled = !isWorking, modifier = Modifier.fillMaxWidth().testTag("apple"))
     if (onGoogle != null) {
         GoogleSignInButton(onClick = onGoogle, enabled = !isWorking, modifier = Modifier.fillMaxWidth().testTag("google"))
-        Text(stringResource(R.string.or_with_email), style = MaterialTheme.typography.bodySmall)
     }
+    Text(stringResource(R.string.or_with_email), style = MaterialTheme.typography.bodySmall)
     OutlinedTextField(
         value = email, onValueChange = { email = it }, singleLine = true,
         label = { Text(stringResource(R.string.email_label)) },
