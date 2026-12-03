@@ -6273,6 +6273,16 @@
         }
       }
     },
+    "The map can't zoom out far enough to show all airports. Move the map to see the others." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karte lässt sich nicht weit genug herauszoomen, um alle Flughäfen zu zeigen. Verschiebe die Karte, um die anderen zu sehen."
+          }
+        }
+      }
+    },
     "The map needs the airport data. Open the app once while online." : {
       "localizations" : {
         "de" : {
