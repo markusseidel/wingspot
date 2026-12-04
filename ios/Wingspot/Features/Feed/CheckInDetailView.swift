@@ -528,7 +528,7 @@ struct CheckInDetailView: View {
                     Text("No comments yet").font(.headline).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 20)
+                .padding(.vertical, 24)
                 .accessibilityElement(children: .combine)
             }
             ForEach(store.comments) { comment in
@@ -547,7 +547,7 @@ struct CheckInDetailView: View {
                         commentActions(comment, store: store)
                     }
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
                 .swipeActions {
                     // Your own comments, and any comment under your own check-in.
                     if comment.userID == account.userID || item.userID == account.userID {
@@ -589,7 +589,7 @@ struct CheckInDetailView: View {
     /// Reply and salute under a comment.
     private func commentActions(_ comment: CheckInComment, store: CheckInCommentStore) -> some View {
         let extra = store.extras[comment.id] ?? CommentExtra()
-        return HStack(spacing: 20) {
+        return HStack(spacing: 16) {
             if comment.userID != account.userID {
                 Button {
                     text = CommentText.replying(to: comment.username, in: text)
@@ -634,12 +634,12 @@ struct CheckInDetailView: View {
                     Button {
                         text = CommentText.completing(text, with: person.username)
                     } label: {
-                        HStack(spacing: 6) {
+                        HStack(spacing: 8) {
                             AvatarView(id: person.id, name: person.name, size: 24)
                             Text(verbatim: person.name).font(.subheadline)
                         }
                         .padding(.vertical, 4)
-                        .padding(.leading, 6)
+                        .padding(.leading, 8)
                         .padding(.trailing, 12)
                         .background(Color(.secondarySystemBackground), in: Capsule())
                     }
@@ -667,7 +667,7 @@ struct CheckInDetailView: View {
 
     private func composerField(_ store: CheckInCommentStore) -> some View {
         let canSend = CheckInCommentStore.isSendable(text) && !store.isSending
-        return HStack(alignment: .bottom, spacing: 10) {
+        return HStack(alignment: .bottom, spacing: 8) {
             TextField("Write a comment…", text: $text, axis: .vertical)
                 .lineLimit(1...5)
                 .font(.body)
@@ -688,7 +688,7 @@ struct CheckInDetailView: View {
             .disabled(!canSend)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
     }
 
     /// Opens the flight form for the way back: this flight's route the other way round, on the same day.
@@ -839,7 +839,7 @@ private struct FlownRouteMap: View {
                         Text("Too long for the small map. Tap to open it larger.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .padding(.horizontal, 12).padding(.vertical, 8)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color(.secondarySystemBackground))
                     }
@@ -851,7 +851,7 @@ private struct FlownRouteMap: View {
                 .overlay(alignment: .topTrailing) {
                     Text("Full screen")
                         .font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .padding(.horizontal, 12).padding(.vertical, 8)
                         .background(.regularMaterial, in: .rect(cornerRadius: 8))
                         .padding(8)
                 }
@@ -967,11 +967,11 @@ private struct PendingPhotosSection: View {
                         if let image = UIImage(data: photo.jpeg) {
                             Image(uiImage: image).resizable().scaledToFit().opacity(0.6)
                         }
-                        VStack(spacing: 6) {
+                        VStack(spacing: 8) {
                             ProgressView()
                             Text("Uploading…").font(.caption).foregroundStyle(.secondary)
                         }
-                        .padding(10)
+                        .padding(12)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
                     }
                     .frame(maxWidth: .infinity, minHeight: 120)

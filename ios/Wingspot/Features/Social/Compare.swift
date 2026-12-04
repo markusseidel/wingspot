@@ -86,7 +86,7 @@ struct CompareView: View {
     }
 
     private func side(id: UUID?, name: String) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             if let id {
                 AvatarView(id: id, name: name, size: 56)
             }
@@ -98,7 +98,7 @@ struct CompareView: View {
     /// A number for each of you, with a bar that shows who has more.
     private func row(_ title: LocalizedStringKey, _ mine: Int, _ theirs: Int, unit: String? = nil) -> some View {
         let top = max(max(mine, theirs), 1)
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.subheadline).foregroundStyle(.secondary)
             bar(value: mine, top: top, unit: unit, tint: .accentColor)
             bar(value: theirs, top: top, unit: unit, tint: .gray)
@@ -108,7 +108,7 @@ struct CompareView: View {
     }
 
     private func bar(value: Int, top: Int, unit: String?, tint: Color) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             GeometryReader { proxy in
                 RoundedRectangle(cornerRadius: 4)
                     .fill(tint)
