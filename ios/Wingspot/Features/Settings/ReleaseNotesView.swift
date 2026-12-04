@@ -59,7 +59,7 @@ struct ReleaseNotesView: View {
     private func row(_ note: ReleaseNote) -> some View {
         let text = note.text(language: locale.language.languageCode?.identifier ?? "en")
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 Text(verbatim: "\(note.version) (\(note.build))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     .lineLimit(1).fixedSize()
                 if note.isBeta { badge("Beta") }
@@ -87,7 +87,7 @@ struct ReleaseNotesView: View {
             .foregroundStyle(Color.accentColor)
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, 8).padding(.vertical, 4)
+            .padding(.horizontal, 6).padding(.vertical, 2)
             .background(Capsule().fill(Color.accentColor.opacity(0.18)))
     }
 }
