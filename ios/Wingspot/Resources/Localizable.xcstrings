@@ -793,6 +793,16 @@
         }
       }
     },
+    "Airport data, public domain." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flughafendaten, gemeinfrei."
+          }
+        }
+      }
+    },
     "Airport page" : {
       "localizations" : {
         "de" : {
@@ -2090,12 +2100,32 @@
         }
       }
     },
+    "Credits and licences" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danksagungen und Lizenzen"
+          }
+        }
+      }
+    },
     "Daily" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Täglich"
+          }
+        }
+      }
+    },
+    "Data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten"
           }
         }
       }
@@ -4577,6 +4607,16 @@
         }
       }
     },
+    "Open-source libraries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open-Source-Bibliotheken"
+          }
+        }
+      }
+    },
     "Opens Flightradar24, outside Wingspotted" : {
       "localizations" : {
         "de" : {
@@ -6269,6 +6309,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die gewählten Freunde sehen diesen Check-in. Bis zu %lld."
+          }
+        }
+      }
+    },
+    "The full licence texts are in the open-source repository of the app, in docs/THIRD-PARTY-NOTICES.md." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die vollständigen Lizenztexte stehen im Open-Source-Repository der App, in docs/THIRD-PARTY-NOTICES.md."
           }
         }
       }

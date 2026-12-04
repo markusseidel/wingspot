@@ -48,6 +48,7 @@ sealed class Route {
     object Backup : Route()
     object ReleaseNotes : Route()
     object Imprint : Route()
+    object Licenses : Route()
     object Inbox : Route()
     object EditProfile : Route()
 }

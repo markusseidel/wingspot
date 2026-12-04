@@ -574,6 +574,11 @@
     <string name="about_title">Info</string>
     <string name="version_label">Version</string>
     <string name="whats_new">Neuigkeiten</string>
+    <string name="licenses_title">Danksagungen und Lizenzen</string>
+    <string name="licenses_data">Daten</string>
+    <string name="licenses_airports">Flughafendaten, gemeinfrei.</string>
+    <string name="licenses_libraries">Open-Source-Bibliotheken</string>
+    <string name="licenses_footer">Die vollständigen Lizenztexte stehen im Open-Source-Repository der App, in docs/THIRD-PARTY-NOTICES.md.</string>
     <string name="release_notes_newer">Neuer als deine Version</string>
     <string name="tag_beta">Beta</string>
     <string name="tag_installed">Installiert</string>

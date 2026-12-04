@@ -591,6 +591,7 @@ fun SettingsPage(app: WingspotApp, me: String?, social: SocialViewModel) {
             Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("version-line"))
         }
         TextButton(onClick = { social.open(Route.ReleaseNotes) }, modifier = Modifier.testTag("release-notes")) { Text(stringResource(R.string.whats_new)) }
+        TextButton(onClick = { social.open(Route.Licenses) }, modifier = Modifier.testTag("licenses")) { Text(stringResource(R.string.licenses_title)) }
     }
     }
 }
@@ -782,5 +783,42 @@ fun ImprintPage(social: SocialViewModel) {
         Text(stringResource(R.string.legal_contact), style = MaterialTheme.typography.titleMedium)
         TextButton(onClick = { uri.openUri("mailto:" + LegalLinks.CONTACT_ADDRESS) }, modifier = Modifier.testTag("imprint-email")) { Text(LegalLinks.CONTACT_ADDRESS) }
         if (LegalLinks.SECOND_CONTACT.isNotEmpty()) Text(LegalLinks.SECOND_CONTACT)
+    }
+}
+
+private class Library(val name: String, val licence: String, val url: String)
+
+/** The libraries as the Android app ships them. docs/THIRD-PARTY-NOTICES.md and the iPhone's LicensesView list the same; keep them in step. */
+private val libraries = listOf(
+    Library("AndroidX (Core, Compose, Material 3, WorkManager, CameraX, Credentials, ...)", "Apache 2.0", "https://developer.android.com/jetpack/androidx"),
+    Library("Kotlin, kotlinx coroutines and serialization", "Apache 2.0", "https://kotlinlang.org"),
+    Library("OkHttp and Okio", "Apache 2.0", "https://square.github.io/okhttp/"),
+    Library("Maps Compose", "Apache 2.0", "https://github.com/googlemaps/android-maps-compose"),
+    Library("Firebase Cloud Messaging", "Apache 2.0", "https://firebase.google.com"),
+    Library("ZXing", "Apache 2.0", "https://github.com/zxing/zxing"),
+    Library("Google Play services Maps, Google Identity", "Android Software Development Kit License", "https://developer.android.com/studio/terms"),
+    Library("ML Kit barcode scanning", "ML Kit Terms of Service", "https://developers.google.com/ml-kit/terms"),
+)
+
+/** The data and the libraries the app uses, with their licences. */
+@Composable
+fun LicensesPage(social: SocialViewModel) {
+    val links = androidx.compose.ui.platform.LocalUriHandler.current
+    Column(Modifier.fillMaxSize().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageHeader(stringResource(R.string.licenses_title), social::back)
+        Text(stringResource(R.string.licenses_data), style = MaterialTheme.typography.titleMedium)
+        LicenseRow("OurAirports", stringResource(R.string.licenses_airports)) { links.openUri("https://ourairports.com/data/") }
+        HorizontalDivider()
+        Text(stringResource(R.string.licenses_libraries), style = MaterialTheme.typography.titleMedium)
+        libraries.forEach { library -> LicenseRow(library.name, library.licence) { links.openUri(library.url) } }
+        Text(stringResource(R.string.licenses_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun LicenseRow(name: String, detail: String, onOpen: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(name)
+        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

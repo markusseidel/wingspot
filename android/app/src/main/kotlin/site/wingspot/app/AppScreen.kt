@@ -210,6 +210,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                     }
                     page is Route.ReleaseNotes -> ReleaseNotesPage(app, social)
                     page is Route.Imprint -> ImprintPage(social)
+                    page is Route.Licenses -> LicensesPage(social)
                     page is Route.EditProfile && me != null -> EditProfilePage(app, me, refState, social)
                     else -> when (social.tab) {
                         Tab.FEED -> SocialGate(
