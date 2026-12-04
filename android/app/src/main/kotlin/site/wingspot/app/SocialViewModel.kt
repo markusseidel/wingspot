@@ -47,6 +47,7 @@ sealed class Route {
     /** The backup on its own, for the signed-out profile, which has no Settings (#310). */
     object Backup : Route()
     object ReleaseNotes : Route()
+    object Imprint : Route()
     object Inbox : Route()
     object EditProfile : Route()
 }

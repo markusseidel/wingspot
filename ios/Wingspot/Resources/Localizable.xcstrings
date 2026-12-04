@@ -3288,6 +3288,16 @@
         }
       }
     },
+    "Information under § 5 DDG (German Digital Services Act)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angaben nach § 5 DDG (Digitale-Dienste-Gesetz)."
+          }
+        }
+      }
+    },
     "Installed" : {
       "localizations" : {
         "de" : {
