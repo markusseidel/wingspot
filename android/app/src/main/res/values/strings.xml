@@ -573,6 +573,11 @@
     <string name="about_title">About</string>
     <string name="version_label">Version</string>
     <string name="whats_new">What\'s new</string>
+    <string name="licenses_title">Credits and licences</string>
+    <string name="licenses_data">Data</string>
+    <string name="licenses_airports">Airport data, public domain.</string>
+    <string name="licenses_libraries">Open-source libraries</string>
+    <string name="licenses_footer">The full licence texts are in the open-source repository of the app, in docs/THIRD-PARTY-NOTICES.md.</string>
     <string name="release_notes_newer">Newer than your version</string>
     <string name="tag_beta">Beta</string>
     <string name="tag_installed">Installed</string>
