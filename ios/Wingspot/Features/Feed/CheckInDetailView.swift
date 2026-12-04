@@ -244,6 +244,8 @@ struct CheckInDetailView: View {
                     .foregroundStyle(.secondary)
             }
             .padding(.vertical, 4)
+            // The separator would start under the label's text ("Flown"), not at the left edge (#485).
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             if let airportID = shown.airportID, shown.kind == "airport" {
                 NavigationLink { AirportPageView(airportID: airportID) } label: {
                     Label("Airport page", systemImage: "building.columns")
