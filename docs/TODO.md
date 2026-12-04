@@ -42,6 +42,7 @@ Every item lands on iOS and Android together. Changes are collected; a test buil
 ### Waiting for the website ([WEBSITE.md](WEBSITE.md))
 
 - [ ] Owner: postal address (c/o or imprint service), second contact, GitHub Pages privacy details, liability clause, legal read-through
+- [ ] Owner: put the postal address and the second contact into the apps' imprint (`postalAddress`/`secondContact` in `ios/Wingspot/Features/Settings/LegalLinks.swift`, `POSTAL_ADDRESS`/`SECOND_CONTACT` in `android/.../LegalLinks.kt`) and on the website's imprint pages (`web/imprint.html`, `web/de/imprint.html`). The apps show their imprint (Settings > About) as soon as the address is filled in; the contact address there is the one in `LegalLinks` (still `wingspot.site`: change it with the domain switch)
 - [ ] Go live (`SITE_LIVE`), then switch the apps' legal links to `wingspotted.app` and turn on `pagesAreLive` on both apps
 
 ## Your tasks

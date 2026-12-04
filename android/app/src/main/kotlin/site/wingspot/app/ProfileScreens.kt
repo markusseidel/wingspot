@@ -583,7 +583,7 @@ fun SettingsPage(app: WingspotApp, me: String?, social: SocialViewModel) {
         HorizontalDivider()
         BackupSection(app)
         HorizontalDivider()
-        LegalLinksSection()
+        LegalLinksSection(onImprint = { social.open(Route.Imprint) })
         HorizontalDivider()
         Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleMedium)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -769,6 +769,20 @@ private fun ProfilePhotoSection(app: WingspotApp, me: String, name: String) {
             stringResource(if (failed) R.string.profile_photo_failed else R.string.profile_photo_hint),
             style = MaterialTheme.typography.bodySmall, color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** The imprint: who runs the app and how to reach them (§ 5 DDG). The same text is on the website's imprint page. */
+@Composable
+fun ImprintPage(social: SocialViewModel) {
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    Column(Modifier.fillMaxSize().verticalScrollState(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageHeader(stringResource(R.string.legal_imprint), social::back)
+        Text(stringResource(R.string.imprint_info))
+        Text(LegalLinks.OPERATOR_NAME + "\n" + LegalLinks.POSTAL_ADDRESS)
+        Text(stringResource(R.string.legal_contact), style = MaterialTheme.typography.titleMedium)
+        TextButton(onClick = { uri.openUri("mailto:" + LegalLinks.CONTACT_ADDRESS) }, modifier = Modifier.testTag("imprint-email")) { Text(LegalLinks.CONTACT_ADDRESS) }
+        if (LegalLinks.SECOND_CONTACT.isNotEmpty()) Text(LegalLinks.SECOND_CONTACT)
     }
 }
 

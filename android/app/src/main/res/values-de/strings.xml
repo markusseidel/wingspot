@@ -229,6 +229,7 @@
     <string name="legal_imprint">Impressum</string>
     <string name="legal_contact">Kontakt</string>
     <string name="legal_sign_in_accept">Mit der Anmeldung akzeptierst du die Nutzungsbedingungen und die Datenschutzerklärung.</string>
+    <string name="imprint_info">Angaben nach § 5 DDG (Digitale-Dienste-Gesetz).</string>
     <string name="settings">Einstellungen</string>
     <string name="name_label">Name</string>
     <string name="home_airport">Heimatflughafen</string>
