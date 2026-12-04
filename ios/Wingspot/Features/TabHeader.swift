@@ -13,11 +13,11 @@ struct TabHeader<Trailing: View>: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             // Evenly spaced, whatever the icons are: each trailing control is its own item.
-            HStack(spacing: 14) { trailing }.font(.title3)
+            HStack(spacing: 16) { trailing }.font(.title3)
         }
         .padding(.horizontal, 20)
         .padding(.top, 4)
-        .padding(.bottom, 6)
+        .padding(.bottom, 8)
     }
 }
 

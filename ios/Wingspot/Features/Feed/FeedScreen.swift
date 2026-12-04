@@ -248,7 +248,7 @@ struct FeedCard: View {
     @State private var page = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
                 HStack(spacing: 8) {
                     AvatarView(id: item.userID, name: item.displayName ?? item.username, size: 28)
@@ -322,7 +322,7 @@ struct FeedCard: View {
             if !photos.isEmpty {
                 photoCarousel
             }
-            HStack(spacing: 20) {
+            HStack(spacing: 16) {
                 // At least 44 pt high, so a near miss doesn't open the check-in instead.
                 Button {
                     saluteTaps += 1
@@ -354,7 +354,7 @@ struct FeedCard: View {
     /// One photo is shown full width. Several are a carousel: one per page, swipe sideways, dots below. Every page has
     /// the same height, so the list does not jump (docs/FEED-ENTRY-SPEC.md).
     private var photoCarousel: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             if photos.count == 1, let photo = photos.first {
                 photoPage(photo)
             } else {
@@ -365,7 +365,7 @@ struct FeedCard: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .frame(height: 200)
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     ForEach(photos.indices, id: \.self) { index in
                         Circle()
                             .fill(index == page ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary.opacity(0.4)))

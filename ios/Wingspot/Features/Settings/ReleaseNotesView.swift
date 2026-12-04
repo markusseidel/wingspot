@@ -58,7 +58,7 @@ struct ReleaseNotesView: View {
 
     private func row(_ note: ReleaseNote) -> some View {
         let text = note.text(language: locale.language.languageCode?.identifier ?? "en")
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Text(verbatim: "\(note.version) (\(note.build))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     .lineLimit(1).fixedSize()
@@ -69,7 +69,7 @@ struct ReleaseNotesView: View {
             }
             Text(verbatim: text.title).font(.headline)
             ForEach(Array(text.lines.enumerated()), id: \.offset) { _, line in
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(verbatim: "•")
                     Text(verbatim: line)
                 }
