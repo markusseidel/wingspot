@@ -279,6 +279,31 @@ The server deletes a check-in for good, with its photos, salutes and comments (`
 
 Steps 1–4 are small and can ship in one build. Steps 5–10 change how screens look and work, so each gets its own PR with screenshots from both apps. Steps 11 and 12 need outbox changes or provider setup, and the owner's yes before they start.
 
+## Spacing scale (#472)
+
+Source: a design video on spacing. Same rule on iPhone and Android, no redesign: odd values snap to the scale.
+
+**The scale:** 4, 8, 12, 16, 24, 32, 48 (points on iPhone, dp on Android). No 5, 9, 10, 14, 20.
+
+**Three main gaps:**
+- tight, 8: inside a group (an icon and its text, rows of one card)
+- default, 16: between groups and for screen side padding
+- section, 24 or 32: between sections
+
+**Rules:**
+- Related items get the same gap. A row, a pill and a button next to each other use the same padding.
+- Padding follows the type: a button, a list row or a heading takes its padding from the scale, not a guessed number.
+- An element's edge sits on a multiple of 4 (8 where it can).
+- Check a new screen by searching for `spacing:` and `.padding(` on iPhone, and `padding(` and `spacedBy(` on Android, and look for values off the scale.
+
+**Left off the scale on purpose:**
+- The 20 pt side margin of the tab headers: it matches the system list margin on iPhone.
+- The share card and the year-in-review share image: they are fixed-size pictures with their own layout.
+- The gap of 5 pt in the Google logo button: tuned by eye next to the Apple logo.
+- Tab bar clearance, avatar offsets and other values that line something up with a system element.
+
+**Where it was applied:** feed card, check-in page, compare, release notes, tab header (PR 484); the remaining odd gaps on both apps (PR 492). There is no shared constant in code; the rule above is the single place.
+
 ## Open questions for the owner
 
 1. Red unread mark on the bell: keep it red (platform norm), or make it orange?
