@@ -33,19 +33,19 @@ struct RootView: View {
     var body: some View {
         TabView(selection: tabSelection) {
             Tab("Feed", systemImage: "list.bullet.rectangle", value: AppTab.feed) {
-                FeedScreen().environment(\.scrollToTopRequest, topRequests[.feed, default: 0])
+                FeedScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.feed, default: 0])
             }
             Tab("Explore", systemImage: "map", value: AppTab.explore) {
-                ExploreScreen().environment(\.scrollToTopRequest, topRequests[.explore, default: 0])
+                ExploreScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.explore, default: 0])
             }
             Tab("Check in", systemImage: "plus.circle.fill", value: AppTab.checkIn) {
                 Color.clear
             }
             Tab("Badges", systemImage: "rosette", value: AppTab.badges) {
-                BadgesScreen().environment(\.scrollToTopRequest, topRequests[.badges, default: 0])
+                BadgesScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.badges, default: 0])
             }
             Tab("Profile", systemImage: "person.crop.circle", value: AppTab.profile) {
-                ProfileScreen().environment(\.scrollToTopRequest, topRequests[.profile, default: 0])
+                ProfileScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.profile, default: 0])
             }
         }
         .environment(\.openProfileTab) { selection = .profile }
@@ -59,7 +59,15 @@ struct RootView: View {
         .task { openQuickAction() }
         // The entry for the running spotting session, set when it starts and removed when it ends or runs out.
         .task(id: sessions.session?.visitID) { QuickActionRouter.showSession(sessions.session) }
-        .onChange(of: scenePhase) { if scenePhase == .active { QuickActionRouter.showSession(sessions.session) } }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { sessions.expireIfNeeded(); QuickActionRouter.showSession(sessions.session) }
+        }
+        // A session that ended is told once, with what it brought (#493).
+        .alert("Spotting session ended", isPresented: Binding(get: { sessions.ended != nil && !isCheckInPresented }, set: { if !$0 { sessions.acknowledgeEnded() } })) {
+            Button("OK") { sessions.acknowledgeEnded() }
+        } message: {
+            Text(sessions.ended?.summary ?? "")
+        }
         // Signing in is optional, because check-ins work without an account and offline.
         .fullScreenCover(isPresented: .constant(isSetupPresented)) {
             Group {
@@ -96,6 +104,12 @@ struct RootView: View {
         .onChange(of: account.state) {
             if case .signedIn = account.state { hasSeenOnboarding = true }
         }
+    }
+
+    /// The session bar opens the sighting form, which joins the session.
+    private func openSession() {
+        requestedKind = .spotted
+        isCheckInPresented = true
     }
 
     private func openQuickAction() {

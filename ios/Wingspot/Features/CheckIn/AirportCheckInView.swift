@@ -46,7 +46,7 @@ struct AirportCheckInView: View {
     var body: some View {
         Group {
             if let result {
-                AirportResultView(result: result, onDone: onDone)
+                AirportResultView(result: result, sessionSpot: sessions.session?.visitID == result.id ? sessions.session?.spotName : nil, onDone: onDone)
             } else {
                 form
             }
@@ -122,6 +122,8 @@ struct AirportCheckInView: View {
             let saved = try CheckInStore(context: modelContext).saveAirport(draft, ownerID: account.userID, at: moment.date, timeKnown: moment.timeKnown)
             result = saved
             // A visit at a spotting location starts a session: the aircraft spotted next are linked to this visit.
+            // A visit at another airport ends the running session.
+            if let session = sessions.session, session.airportID != airport.id, place == nil { sessions.end() }
             if let place {
                 sessions.start(.init(visitID: saved.id, spotID: place.id, spotName: place.name, airportID: airport.id, code: airport.code, startedAt: Date(),
                     visitMoment: when.isNow ? nil : moment.date, visitTimeKnown: when.isNow ? nil : moment.timeKnown))
@@ -145,6 +147,8 @@ struct AirportCheckInView: View {
 
 private struct AirportResultView: View {
     let result: AirportResult
+    /// The spotting location of the session this visit started, if it did.
+    var sessionSpot: String?
     let onDone: () -> Void
 
     var body: some View {
@@ -160,6 +164,12 @@ private struct AirportResultView: View {
                 Text(headline)
                     .font(.title3)
                     .multilineTextAlignment(.center)
+                if let sessionSpot {
+                    Text("Spotting session started at \(sessionSpot). Aircraft you spot in the next 12 hours are added to it.")
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 8)
+                }
                 if case .visitedBefore(_, let lastVisit) = result.history {
                     Text("Last time on \(lastVisit.formatted(date: .abbreviated, time: .omitted))")
                         .foregroundStyle(.secondary)

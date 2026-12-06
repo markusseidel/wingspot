@@ -33,6 +33,8 @@ enum class Kind { SPOTTED, AIRPORT, FLOWN }
 /** What the result page says after a save. [count] includes the check-in just saved; [lastSeen] is for spotted ones seen before. */
 data class SavedResult(
     val kind: Kind, val title: String, val count: Int, val lastSeen: Instant?, val trackPositions: Int = 0, val lastPlace: String? = null,
+    /** The spotting location of the session this airport visit started, if it did. */
+    val sessionSpot: String? = null,
 )
 
 /**
@@ -69,6 +71,8 @@ data class CheckInState(
     val afterFlight: ReturnStart? = null,
     /** The running spotting session: aircraft spotted now are linked to its visit. */
     val session: SpotSession? = null,
+    /** A session that ended and is told once, with what it brought (#493). */
+    val ended: site.wingspot.core.SpotSessionEnded? = null,
     /** A KML file shared or opened into the app, for the flight form to read (#236). It is cleared once taken. */
     val incomingKml: android.net.Uri? = null,
     /** Several KML files picked or shared at once: the list that adds them all replaces the form (#236). */
@@ -90,15 +94,30 @@ class CheckInViewModel(
     private val requestUpload: () -> Unit,
     private val loadSession: () -> SpotSession? = { null },
     private val storeSession: (SpotSession?) -> Unit = {},
+    private val loadEnded: () -> site.wingspot.core.SpotSessionEnded? = { null },
+    private val storeEnded: (site.wingspot.core.SpotSessionEnded?) -> Unit = {},
     /** Where the tracks of imported flights are kept on this phone. */
     private val tracks: site.wingspot.core.FlightTrackFiles? = null,
     private val social: SocialApi? = null,
 ) : ViewModel() {
-    private val mutable = MutableStateFlow(CheckInState(session = loadSession()?.takeIf { it.isActive(Instant.now()) }))
+    private val mutable = MutableStateFlow(startState())
     val state: StateFlow<CheckInState> = mutable.asStateFlow()
 
     init {
         reload()
+    }
+
+    /** A saved session that ran out while the app was closed ends now, at the moment it ran out. */
+    private fun startState(): CheckInState {
+        val saved = loadSession()
+        val active = saved?.takeIf { it.isActive(Instant.now()) }
+        var ended = loadEnded()
+        if (saved != null && active == null) {
+            ended = site.wingspot.core.SpotSessionEnded.ranOut(saved)
+            storeEnded(ended)
+            storeSession(null)
+        }
+        return CheckInState(session = active, ended = ended)
     }
 
     fun open() {
@@ -177,24 +196,62 @@ class CheckInViewModel(
     /** The running session, unless it ran out. */
     private fun activeSession(): SpotSession? = mutable.value.session?.takeIf { it.isActive(Instant.now()) }
 
+    /** Ends the running session and keeps its summary to tell once. */
     fun endSession() {
+        val session = activeSession()
+        val ended = session?.let { site.wingspot.core.SpotSessionEnded.of(it, Instant.now()) }
         storeSession(null)
-        mutable.value = mutable.value.copy(session = null)
+        if (ended != null) storeEnded(ended)
+        mutable.value = mutable.value.copy(session = null, ended = ended ?: mutable.value.ended)
     }
 
-    /** [moment] is when it happened: now, or the day (and time) the person chose (#312). */
+    fun acknowledgeEnded() {
+        storeEnded(null)
+        mutable.value = mutable.value.copy(ended = null)
+    }
+
+    /** Starts a session. One that still runs ends first, so its summary is not lost. */
+    private fun beginSession(session: SpotSession) {
+        if (activeSession() != null) endSession()
+        storeSession(session)
+        mutable.value = mutable.value.copy(session = session)
+    }
+
+    /** One more aircraft in the running session. */
+    private fun addAircraft() {
+        val session = activeSession() ?: return
+        val next = session.copy(count = session.count + 1)
+        storeSession(next)
+        mutable.value = mutable.value.copy(session = next)
+    }
+
+    /** [moment] is when it happened: now, or the day (and time) the person chose (#312). [startSession] is the switch under the spotting location (#493). */
     fun save(
         registration: Registration?, type: AircraftType?, airport: Airport?, photos: List<PreparedPhoto>, spot: SocialApi.SpotLocation? = null,
-        moment: site.wingspot.core.Moment = site.wingspot.core.Moment(Instant.now(), true),
+        moment: site.wingspot.core.Moment = site.wingspot.core.Moment(Instant.now(), true), startSession: Boolean = true,
     ) {
-        val session = activeSession()
+        val plan = site.wingspot.core.SpotSessionPlan.decide(activeSession()?.airportId, airport?.id, spot?.id, startSession)
+        if (plan.endsCurrent) endSession()
+        val joined = if (plan == site.wingspot.core.SpotSessionPlan.JOIN) activeSession() else null
         val draft = SpottedDraft(
-            registration, type?.icaoCode, airport?.id ?: session?.airportId, airportCode = airport?.code ?: session?.code,
-            visitId = session?.visitId, spotId = if (session == null) spot?.id else null, spotName = if (session == null) spot?.name else null,
+            registration, type?.icaoCode, airport?.id ?: joined?.airportId, airportCode = airport?.code ?: joined?.code,
+            visitId = joined?.visitId, spotId = if (joined == null) spot?.id else null, spotName = if (joined == null) spot?.name else null,
         )
         if (!draft.hasAircraft) return
         run(photos) {
-            val result = store.saveSpotted(draft, moment.at, timeKnown = moment.timeKnown)
+            var visit = joined?.visitId
+            // A new session starts with the visit at this location; the sighting is linked to it like the ones that follow.
+            if (plan.startsNew && airport != null && spot != null) {
+                val saved = store.saveAirport(
+                    AirportDraft(Place(airport.id, airport.code), VisitContext.SPOTTING, spotId = spot.id, spotName = spot.name),
+                    moment.at, timeKnown = moment.timeKnown,
+                )
+                val backdated = moment.at.isBefore(Instant.now().minusSeconds(60))
+                beginSession(SpotSession(saved.id, spot.id, spot.name, airport.id, airport.code, Instant.now(), if (backdated) moment.at else null, moment.timeKnown))
+                visit = saved.id
+            }
+            val result = store.saveSpotted(if (visit != null && joined == null) draft.copy(visitId = visit, spotId = null, spotName = null) else draft, moment.at, timeKnown = moment.timeKnown)
+            if (visit != null) addAircraft()
             val seen = result.history as? History.SeenBefore
             result.id to SavedResult(Kind.SPOTTED, result.subject, seen?.count ?: 1, seen?.lastSeen, lastPlace = seen?.lastPlace)
         }
@@ -209,12 +266,11 @@ class CheckInViewModel(
             moment?.at ?: Instant.now(), timeKnown = moment?.timeKnown ?: true,
         )
         // A visit at a spotting location starts a session: the aircraft spotted next are linked to this visit.
+        // A visit at another airport ends the running session.
         if (spot != null) {
-            val session = SpotSession(result.id, spot.id, spot.name, airport.id, airport.code, Instant.now(), moment?.at, moment?.timeKnown ?: true)
-            storeSession(session)
-            mutable.value = mutable.value.copy(session = session)
-        }
-        result.id to SavedResult(Kind.AIRPORT, result.code, result.visitsHere, result.lastVisit)
+            beginSession(SpotSession(result.id, spot.id, spot.name, airport.id, airport.code, Instant.now(), moment?.at, moment?.timeKnown ?: true))
+        } else if (activeSession()?.let { it.airportId != airport.id } == true) endSession()
+        result.id to SavedResult(Kind.AIRPORT, result.code, result.visitsHere, result.lastVisit, sessionSpot = spot?.name)
     }
 
     fun saveFlight(
@@ -408,6 +464,7 @@ class CheckInViewModel(
                 CheckInViewModel(
                     app.checkIns, app.outbox, { OutboxWorker.schedule(app) },
                     { SpotSession.decode(app.prefs.spotSession) }, { app.prefs.spotSession = it?.encode() },
+                    { site.wingspot.core.SpotSessionEnded.decode(app.prefs.spotSessionEnded) }, { app.prefs.spotSessionEnded = it?.encode() },
                     tracks = app.tracks, social = app.social,
                 )
             }

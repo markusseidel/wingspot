@@ -555,6 +555,16 @@
     <string name="spot_not_added">Dieser Ort konnte nicht hinzugefügt werden.</string>
     <string name="session_at">Session bei %1$s</string>
     <string name="session_hint">Flugzeuge, die du jetzt siehst, werden ihr hinzugefügt.</string>
+    <string name="start_session_here">Session hier starten</string>
+    <string name="session_bar_count">Bisher gesichtet: %1$d</string>
+    <string name="end_session_short">Beenden</string>
+    <string name="session_end_confirm">Session bei %1$s beenden?</string>
+    <string name="session_ended_title">Session beendet</string>
+    <string name="session_summary">Gesichtet: %1$d in %2$s bei %3$s.</string>
+    <string name="session_summary_none">In %1$s bei %2$s wurden keine Flugzeuge hinzugefügt.</string>
+    <string name="session_minutes">%1$d Min.</string>
+    <string name="session_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="session_started_at">Session bei %1$s gestartet. Flugzeuge, die du in den nächsten 12 Stunden siehst, werden hinzugefügt.</string>
     <string name="end_session">Session beenden</string>
     <string name="spotting_location_label">Spotting-Ort</string>
     <string name="spot_none">Keiner</string>
