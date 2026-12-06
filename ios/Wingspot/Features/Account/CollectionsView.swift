@@ -93,7 +93,7 @@ struct CollectionsView: View {
                     Button { tab = item } label: {
                         Text(item.title)
                             .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .padding(.horizontal, 16).padding(.vertical, 8)
                             .background(tab == item ? Color.accentColor : Color(.secondarySystemFill), in: Capsule())
                             .foregroundStyle(tab == item ? Color.white : Color.primary)
                     }

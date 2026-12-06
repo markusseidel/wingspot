@@ -72,7 +72,7 @@ struct ExploreScreen: View {
                     .accessibilityLabel("Clear")
             }
         }
-        .padding(10)
+        .padding(12)
         .background(.background.secondary, in: .rect(cornerRadius: 12))
         .padding(.horizontal, 20)
         .padding(.bottom, 8)

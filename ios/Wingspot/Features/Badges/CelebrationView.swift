@@ -13,9 +13,9 @@ struct CelebrationView: View {
                 .font(.largeTitle.bold())
                 .padding(.top, 32)
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: 24) {
                     ForEach(celebrations) { celebration in
-                        VStack(spacing: 10) {
+                        VStack(spacing: 8) {
                             BadgeIcon(badge: celebration.badge, size: 88)
                                 .symbolEffect(.bounce, value: celebration.id)
                             Text(localized(celebration.badge.name)).font(.title2.bold())

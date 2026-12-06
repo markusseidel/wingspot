@@ -101,7 +101,7 @@ private fun BadgeList(
     }
     // Pull to refresh, as on the iPhone.
     Refreshable(onRefresh, Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { LevelHeader(progress) }
         item {
             TextButton(onClick = { onShare(ShareCardModel(levelWord, levelText, rank, levelCaption, levelMessage)) }, modifier = Modifier.testTag("share-level")) { Text(stringResource(R.string.invite_share)) }

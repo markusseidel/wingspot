@@ -58,7 +58,7 @@ struct StaffLabelView: View {
             }
             .font(.caption.bold())
             .foregroundStyle(.tint)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .background(.tint.opacity(0.15), in: Capsule())
             .fixedSize()

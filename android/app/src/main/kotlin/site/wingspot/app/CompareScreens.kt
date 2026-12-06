@@ -96,7 +96,7 @@ private fun StatRow(title: String, mine: Int, theirs: Int, unit: String = "") {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         for ((value, color) in listOf(mine to MaterialTheme.colorScheme.primary, theirs to Color.Gray)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth(if (value == 0) 0f else maxOf(value.toFloat() / top, 0.02f)).height(8.dp).background(color, RoundedCornerShape(4.dp)))
                 }

@@ -191,7 +191,7 @@ struct YearReviewView: View {
                 ForEach(Array(cards.enumerated()), id: \.element) { index, kind in
                     ScrollView {
                         VStack(spacing: 24) {
-                            VStack(alignment: .leading, spacing: 14) {
+                            VStack(alignment: .leading, spacing: 16) {
                                 card(kind, loaded)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)

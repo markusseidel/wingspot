@@ -34,7 +34,7 @@ struct PageSearchField: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .background(.fill.tertiary, in: Capsule())
         .padding(.horizontal)
         .padding(.vertical, 8)
