@@ -28,6 +28,8 @@ struct SpottedCheckInView: View {
     @Environment(SpotSessionStore.self) private var sessions
     @State private var spot: SpotLocation?
     @State private var spotsLoaded = false
+    /// The switch under the spotting location: start a session here (#493).
+    @State private var startSession = true
     /// When it happened: now, or a day in the past (#312).
     @State private var when = WhenChoice.now
 
@@ -92,7 +94,10 @@ struct SpottedCheckInView: View {
                 } label: {
                     LabeledContent("Airport", value: airport.map { "\($0.code) · \($0.name)" } ?? String(localized: "None"))
                 }
-                SightingSpotRow(airportID: airport?.id, inSession: sessions.session != nil, choice: $spot, loaded: $spotsLoaded)
+                SightingSpotRow(airportID: airport?.id, inSession: joiningSession, choice: $spot, loaded: $spotsLoaded)
+                if spot != nil, !joiningSession {
+                    Toggle("Start a spotting session here", isOn: $startSession)
+                }
             } footer: {
                 if referenceData.database == nil {
                     if referenceData.isUpdating {
@@ -112,6 +117,12 @@ struct SpottedCheckInView: View {
             isFocused = true
             if let visit = sessionVisitChoice { when = visit }
         }
+    }
+
+    /// The sighting joins the running session: it is at the session's airport, or no airport was chosen.
+    private var joiningSession: Bool {
+        guard let session = sessions.session else { return false }
+        return airport == nil || airport?.id == session.airportID
     }
 
     /// During a session at a backdated visit, a sighting starts with the visit's date and time.
@@ -137,16 +148,30 @@ struct SpottedCheckInView: View {
     }
 
     private func save() {
-        let draft = SpottedDraft(
-            registration: registration,
-            type: type.map { .init(icaoCode: $0.icaoCode, name: $0.name) },
-            place: airport.map { .init(airportID: $0.id, code: $0.code) },
-            position: position, photos: photos, visitID: sessions.session?.visitID,
-            spotID: sessions.session == nil ? spot?.id : nil, spotName: sessions.session == nil ? spot?.name : nil
-        )
+        let plan = SpotSessionPlan.decide(sessionAirportID: sessions.session?.airportID, airportID: airport?.id, spotID: spot?.id, startSession: startSession)
         do {
             let moment = when.moment()
+            if plan.endsCurrent { sessions.end() }
+            var visitID = plan == .join ? sessions.session?.visitID : nil
+            // A new session starts with the visit at this location; the sighting is linked to it like the ones that follow.
+            if plan.startsNew, let airport, let spot {
+                let visit = try CheckInStore(context: modelContext).saveAirport(
+                    AirportDraft(airportID: airport.id, code: airport.code, position: position, spotID: spot.id, spotName: spot.name),
+                    ownerID: account.userID, at: moment.date, timeKnown: moment.timeKnown
+                )
+                sessions.start(.init(visitID: visit.id, spotID: spot.id, spotName: spot.name, airportID: airport.id, code: airport.code, startedAt: Date(),
+                    visitMoment: when.isNow ? nil : moment.date, visitTimeKnown: when.isNow ? nil : moment.timeKnown))
+                visitID = visit.id
+            }
+            let draft = SpottedDraft(
+                registration: registration,
+                type: type.map { .init(icaoCode: $0.icaoCode, name: $0.name) },
+                place: airport.map { .init(airportID: $0.id, code: $0.code) },
+                position: position, photos: photos, visitID: visitID,
+                spotID: visitID == nil ? spot?.id : nil, spotName: visitID == nil ? spot?.name : nil
+            )
             result = try CheckInStore(context: modelContext).saveSpotted(draft, ownerID: account.userID, at: moment.date, timeKnown: moment.timeKnown)
+            if visitID != nil { sessions.addAircraft() }
             // Saved on the device first. This sends it when signed in and online, and otherwise it waits.
             sync?.requestSync()
         } catch {

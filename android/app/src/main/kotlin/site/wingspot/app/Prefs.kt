@@ -78,6 +78,11 @@ class Prefs(context: Context) {
     }
 
     /** The running spotting session, as [site.wingspot.core.SpotSession.encode] wrote it. */
+    /** The session that ended and has not been told about yet (#493). */
+    var spotSessionEnded: String?
+        get() = prefs.getString("spotSessionEnded", null)
+        set(value) { prefs.edit().apply { if (value == null) remove("spotSessionEnded") else putString("spotSessionEnded", value) }.apply() }
+
     var spotSession: String?
         get() = prefs.getString("spotSession", null)
         set(value) { prefs.edit().apply { if (value == null) remove("spotSession") else putString("spotSession", value) }.apply() }

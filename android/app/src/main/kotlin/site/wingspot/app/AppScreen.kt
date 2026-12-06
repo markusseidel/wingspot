@@ -100,6 +100,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     CelebrationDialog(badges)
     // Taking over a friend's flight (#273): the question when you already have it, and the inbox dropping an answered request.
     CompanionAskDialog(checkInState, checkIn)
+    if (!formOpen) checkInState.ended?.let { SpotSessionEndedDialog(it, checkIn::acknowledgeEnded) }
     // A backup picked or opened from another app (#310).
     BackupRestoreDialog(app, signedIn = me != null) { checkIn.reload() }
     LaunchedEffect(checkInState.companionAnswered) { checkInState.companionAnswered?.let { social.requestAnswered(it) } }
@@ -144,7 +145,9 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (!formOpen && page == null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+            if (!formOpen && page == null) Column {
+            SpotSessionBar(checkInState, checkIn)
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
                 // Same order and symbols as the iPhone app: Feed, Explore, Check in, Badges, Profile. The middle one opens
                 // the check-in form straight away instead of switching tabs, like the iPhone's sheet (docs/UX-RULES-AUDIT.md E).
                 for ((tab, label, icon) in listOf(
@@ -163,6 +166,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                     },
                     icon = { Icon(painterResource(icon), contentDescription = null) }, label = { Text(stringResource(label)) }, colors = tabColors(), modifier = Modifier.testTag("tab-$tab"),
                 )
+            }
             }
         },
     ) { padding ->

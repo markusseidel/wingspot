@@ -239,6 +239,46 @@
         }
       }
     },
+    "%lld aircraft in %@ at %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichtet: %lld in %@ bei %@."
+          }
+        }
+      }
+    },
+    "%lld aircraft so far" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisher gesichtet: %lld"
+          }
+        }
+      }
+    },
+    "%lld h %lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Std. %lld Min."
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Min."
+          }
+        }
+      }
+    },
     "%lld XP" : {
       "localizations" : {
         "de" : {
@@ -2481,12 +2521,32 @@
         }
       }
     },
+    "End" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        }
+      }
+    },
     "End session" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Session beenden"
+          }
+        }
+      }
+    },
+    "End the session at %@?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session bei %@ beenden?"
           }
         }
       }
@@ -4002,6 +4062,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Super!"
+          }
+        }
+      }
+    },
+    "No aircraft were added in %@ at %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ bei %@ wurden keine Flugzeuge hinzugefügt."
           }
         }
       }
@@ -6089,6 +6159,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotting-Orte"
+          }
+        }
+      }
+    },
+    "Spotting session ended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session beendet"
+          }
+        }
+      }
+    },
+    "Spotting session started at %@. Aircraft you spot in the next 12 hours are added to it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session bei %@ gestartet. Flugzeuge, die du in den nächsten 12 Stunden siehst, werden hinzugefügt."
+          }
+        }
+      }
+    },
+    "Start a spotting session here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session hier starten"
           }
         }
       }

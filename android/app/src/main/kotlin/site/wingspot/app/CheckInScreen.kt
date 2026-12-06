@@ -27,6 +27,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -123,6 +124,8 @@ private fun ColumnScope.SpottedForm(state: CheckInState, reference: ReferenceSta
     var airport by remember { mutableStateOf<Airport?>(null) }
     var photos by remember { mutableStateOf(emptyList<PreparedPhoto>()) }
     var spot by remember { mutableStateOf<SocialApi.SpotLocation?>(null) }
+    // The switch under the spotting location: start a session here (#493).
+    var startSession by rememberSaveable { mutableStateOf(true) }
     val registration = Registration.parse(input)
     val canSave = if (input.isNotBlank()) registration != null else type != null
     // During a session the airport is the session's.
@@ -133,6 +136,8 @@ private fun ColumnScope.SpottedForm(state: CheckInState, reference: ReferenceSta
     LaunchedEffect(session?.airportId, reference.database) {
         if (airport == null && session != null) airport = reference.database?.airport(session.airportId)
     }
+    // The sighting joins the running session: it is at the session's airport, or no airport was chosen.
+    val joining = session != null && (airport == null || airport?.id == session.airportId)
 
     FormFields {
         top()
@@ -144,11 +149,17 @@ private fun ColumnScope.SpottedForm(state: CheckInState, reference: ReferenceSta
         RegistrationHint(input, registration, orType = true)
         if (registration == null) TypePicker(reference, type) { type = it }
         AirportPicker(stringResource(R.string.airport_label), reference, airport) { airport = it }
-        SightingSpotField(airport?.id, inSession = session != null, spot = spot, onSpot = { spot = it })
+        SightingSpotField(airport?.id, inSession = joining, spot = spot, onSpot = { spot = it })
+        if (spot != null && !joining) {
+            Row(Modifier.fillMaxWidth().testTag("start-session"), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.start_session_here), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Switch(checked = startSession, onCheckedChange = { startSession = it })
+            }
+        }
         WhenField(whenChoice, { whenChoice = it }, photos, visitChoice)
         PhotoField(photos) { photos = it }
     }
-    SaveBar(state, enabled = canSave, onSave = { model.save(registration, type, airport, photos, spot, whenChoice.moment()) })
+    SaveBar(state, enabled = canSave, onSave = { model.save(registration, type, airport, photos, spot, whenChoice.moment(), startSession) })
 }
 
 /**
@@ -868,6 +879,7 @@ private fun ResultView(result: SavedResult, onReturn: (() -> Unit)?, onAnother: 
                 result.lastSeen?.let {
                     Text(stringResource(R.string.last_time, DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(it.atZone(ZoneId.systemDefault()))))
                 }
+                result.sessionSpot?.let { Text(stringResource(R.string.session_started_at, it), style = MaterialTheme.typography.bodyLarge) }
             }
             Kind.FLOWN -> {
                 Text(
