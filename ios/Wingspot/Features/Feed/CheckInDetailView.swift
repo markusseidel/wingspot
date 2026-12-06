@@ -85,7 +85,7 @@ struct CheckInDetailView: View {
             let found: (route: FlownRoute, line: [GeoCoordinate], gapKm: Double)? = await Task.detached {
                 guard let points = FlightTrackFiles.standard.load(id: id),
                       let route = FlightTrack.flownRoute(points, greatCircleKm: distance) else { return nil }
-                return (route, FlightTrack.simplified(points, toleranceMeters: 300), FlightTrack.largestGapKm(points))
+                return (route, FlightTrack.simplified(points, toleranceMeters: 50), FlightTrack.largestGapKm(points))
             }.value
             flownRoute = found?.route
             routeLine = found?.line ?? []

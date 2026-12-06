@@ -520,7 +520,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                             value = if (shown.userId == me) withContext(Dispatchers.Default) {
                                 app.tracks.load(UUID.fromString(shown.id))?.let { points ->
                                     site.wingspot.core.FlightTrack.flownRoute(points, shown.distanceKm)?.let {
-                                        FlownTrack(it, site.wingspot.core.FlightTrack.simplified(points, 300.0), site.wingspot.core.FlightTrack.largestGapKm(points))
+                                        FlownTrack(it, site.wingspot.core.FlightTrack.simplified(points, 50.0), site.wingspot.core.FlightTrack.largestGapKm(points))
                                     }
                                 }
                             } else null
