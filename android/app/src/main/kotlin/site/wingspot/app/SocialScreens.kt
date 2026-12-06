@@ -153,7 +153,7 @@ fun FeedTab(model: SocialViewModel, me: String, announcements: AnnouncementsView
                     // The unread dot in the app's orange, not red: red is kept for errors and deleting (docs/UX-RULES-AUDIT.md
                     // rule 13). A ring in the background colour keeps it apart from the orange bell, like the gap on iOS.
                     if (model.unread > 0) Box(
-                        Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 9.dp).size(12.dp)
+                        Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(12.dp)
                             .background(MaterialTheme.colorScheme.background, CircleShape).padding(2.dp)
                             .background(MaterialTheme.colorScheme.primary, CircleShape).testTag("inbox-dot"),
                     )
@@ -311,7 +311,7 @@ private fun PhotoCarousel(photos: List<FeedPhoto>) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         repeat(photos.size) { index ->
             Box(
-                Modifier.padding(horizontal = 3.dp).size(6.dp).clip(CircleShape)
+                Modifier.padding(horizontal = 4.dp).size(6.dp).clip(CircleShape)
                     .background(if (index == pager.currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
             )
         }
@@ -589,7 +589,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                                 if (index > 0) HorizontalDivider(Modifier.padding(start = 64.dp))
                                 val isMe = person.id == me
                                 Row(
-                                    Modifier.fillMaxWidth().then(if (isMe) Modifier else Modifier.clickable { model.openPerson(person.id) }).padding(horizontal = 12.dp, vertical = 10.dp),
+                                    Modifier.fillMaxWidth().then(if (isMe) Modifier else Modifier.clickable { model.openPerson(person.id) }).padding(horizontal = 12.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     val name = if (isMe) stringResource(R.string.you) else person.who
@@ -610,7 +610,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                             copies.forEachIndexed { index, person ->
                                 if (index > 0) HorizontalDivider(Modifier.padding(start = 64.dp))
                                 Row(
-                                    Modifier.fillMaxWidth().clickable { model.openPerson(person.id) }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    Modifier.fillMaxWidth().clickable { model.openPerson(person.id) }.padding(horizontal = 12.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     Avatar(person.id, person.who, 40.dp)
@@ -745,7 +745,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                             }
                         }
                     }
-                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = text, onValueChange = { text = it }, modifier = Modifier.weight(1f).testTag("comment"),
                             placeholder = { Text(stringResource(R.string.write_comment)) },

@@ -39,7 +39,7 @@ struct ProfileEditorView: View {
         Section {
             HStack(spacing: 16) {
                 AvatarView(id: profile.id, name: displayName.isEmpty ? username : displayName, size: 72)
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 8) {
                     PhotosPicker(selection: $pickedPhoto, matching: .images) {
                         Text(currentPhoto == nil ? "Choose photo" : "Change photo")
                     }

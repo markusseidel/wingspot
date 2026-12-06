@@ -28,7 +28,7 @@ struct TermsScreen: View {
                     .accessibilityHidden(true)
                 Text("Community rules").font(.title.bold())
                 Text("Wingspotted is for people who love aircraft. To keep it friendly, please agree to these rules before you follow people, see the feed, or share your check-ins.")
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 8) {
                     rule("Be respectful. No harassment, hate or threats.")
                     rule("Post only what you may share: no illegal content and no one else's private information.")
                     rule("No spam or advertising.")
