@@ -132,12 +132,25 @@ extension View {
                 Button(action: action) {
                     Text(title).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(PinnedButtonStyle())
                 .disabled(disabled)
                 .padding()
                 .background(.regularMaterial)
             }
         }
+    }
+}
+
+/// The look of the pinned button. Disabled, it is a grey pill with grey text: the system look turns almost black on the dark bar (#498).
+private struct PinnedButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(isEnabled ? Color.white : Color.secondary)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(isEnabled ? Color.accentColor : Color(.tertiarySystemFill), in: Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

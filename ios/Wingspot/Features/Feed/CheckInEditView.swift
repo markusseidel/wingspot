@@ -40,6 +40,7 @@ struct CheckInEditView: View {
     @State private var spot: SpotLocation?
     @State private var originalSpotID: Int?
     @State private var spotsLoaded = false
+    @State private var spotPlaces: [SpotLocation] = []
     @State private var airportID: Int?
     @State private var inSession = false
     /// When it happened. Not shown for the visit of a flight: it follows the flight.
@@ -82,7 +83,7 @@ struct CheckInEditView: View {
                         } label: {
                             LabeledContent("Aircraft type", value: typeName ?? String(localized: "Optional"))
                         }
-                        SightingSpotRow(airportID: airportID, inSession: inSession, choice: $spot, loaded: $spotsLoaded)
+                        SightingSpotRow(places: spotPlaces, inSession: inSession, choice: $spot)
                     } header: {
                         Text("Details")
                     } footer: {
@@ -104,6 +105,7 @@ struct CheckInEditView: View {
                 }
                 Section { CheckInVisibilityPicker(checkInID: checkInID) }
             }
+            .sightingSpots(airportID: airportID, places: $spotPlaces, choice: $spot, loaded: $spotsLoaded)
             .pinnedButton("Save", disabled: saveDisabled) { Task { await save() } }
             .navigationTitle(kind == "airport" ? "Edit visit" : "Edit sighting")
             .navigationBarTitleDisplayMode(.inline)

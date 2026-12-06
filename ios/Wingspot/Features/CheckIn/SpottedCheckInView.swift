@@ -28,6 +28,7 @@ struct SpottedCheckInView: View {
     @Environment(SpotSessionStore.self) private var sessions
     @State private var spot: SpotLocation?
     @State private var spotsLoaded = false
+    @State private var spotPlaces: [SpotLocation] = []
     /// The switch under the spotting location: start a session here (#493).
     @State private var startSession = true
     /// When it happened: now, or a day in the past (#312).
@@ -94,7 +95,7 @@ struct SpottedCheckInView: View {
                 } label: {
                     LabeledContent("Airport", value: airport.map { "\($0.code) · \($0.name)" } ?? String(localized: "None"))
                 }
-                SightingSpotRow(airportID: airport?.id, inSession: joiningSession, choice: $spot, loaded: $spotsLoaded)
+                SightingSpotRow(places: spotPlaces, inSession: joiningSession, choice: $spot)
                 if spot != nil, !joiningSession {
                     Toggle("Start a spotting session here", isOn: $startSession)
                 }
@@ -112,6 +113,7 @@ struct SpottedCheckInView: View {
 
             PhotoSection(photos: $photos, isPreparing: $isPreparingPhoto)
         }
+        .sightingSpots(airportID: airport?.id, places: $spotPlaces, choice: $spot, loaded: $spotsLoaded)
         .pinnedButton("Check in", disabled: !canSave || isPreparingPhoto, action: save)
         .onAppear {
             isFocused = true
