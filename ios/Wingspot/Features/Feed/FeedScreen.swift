@@ -109,15 +109,19 @@ struct FeedScreen: View {
         Image(systemName: name).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
-    @ViewBuilder private var content: some View {
-        if shownAsList {
-            stateContent
-        } else {
-            VStack(spacing: 0) {
-                AnnouncementCards(store: announcements).padding(.horizontal).padding(.bottom, 8)
+    /// On a wide screen the cards keep a readable width instead of stretching (iPad).
+    private var content: some View {
+        Group {
+            if shownAsList {
                 stateContent
+            } else {
+                VStack(spacing: 0) {
+                    AnnouncementCards(store: announcements).padding(.horizontal).padding(.bottom, 8)
+                    stateContent
+                }
             }
         }
+        .readableWidth(700)
     }
 
     /// The list carries the announcements as its first rows. The other states (signed out, loading, empty) put them above.

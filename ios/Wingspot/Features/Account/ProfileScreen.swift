@@ -142,6 +142,7 @@ struct ProfileScreen: View {
             .padding(.horizontal)
         }
         .padding(.bottom)
+        .readableWidth()
     }
 
     @ViewBuilder private var signedOutLinks: some View {

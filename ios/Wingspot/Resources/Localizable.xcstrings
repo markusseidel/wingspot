@@ -441,9 +441,39 @@
     "A KML file of a flight is read on this iPhone. The file and its route are never uploaded." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine KML-Datei eines Flugs wird auf diesem iPhone gelesen. Die Datei und ihre Strecke werden nie hochgeladen."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine KML-Datei eines Flugs wird auf diesem iPad gelesen. Die Datei und ihre Strecke werden nie hochgeladen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine KML-Datei eines Flugs wird auf diesem iPhone gelesen. Die Datei und ihre Strecke werden nie hochgeladen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A KML file of a flight is read on this iPad. The file and its route are never uploaded."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A KML file of a flight is read on this iPhone. The file and its route are never uploaded."
+                }
+              }
+            }
           }
         }
       }
@@ -498,9 +528,39 @@
     "A full backup of your check-ins and routes, in the Wingspotted folder of your iCloud Drive. Wingspotted keeps the latest backup and the one before it. Apple stores it; Wingspotted can't read it. Each iPhone writes its own file, named after it." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein vollständiges Backup deiner Check-ins und Routen im Ordner Wingspotted in deinem iCloud Drive. Wingspotted behält das neueste Backup und das davor. Apple speichert es; Wingspotted kann es nicht lesen. Jedes iPhone schreibt eine eigene Datei mit seinem Namen."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ein vollständiges Backup deiner Check-ins und Routen im Ordner Wingspotted in deinem iCloud Drive. Wingspotted behält das neueste Backup und das davor. Apple speichert es; Wingspotted kann es nicht lesen. Jedes iPad schreibt eine eigene Datei mit seinem Namen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ein vollständiges Backup deiner Check-ins und Routen im Ordner Wingspotted in deinem iCloud Drive. Wingspotted behält das neueste Backup und das davor. Apple speichert es; Wingspotted kann es nicht lesen. Jedes iPhone schreibt eine eigene Datei mit seinem Namen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A full backup of your check-ins and routes, in the Wingspotted folder of your iCloud Drive. Wingspotted keeps the latest backup and the one before it. Apple stores it; Wingspotted can't read it. Each iPad writes its own file, named after it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A full backup of your check-ins and routes, in the Wingspotted folder of your iCloud Drive. Wingspotted keeps the latest backup and the one before it. Apple stores it; Wingspotted can't read it. Each iPhone writes its own file, named after it."
+                }
+              }
+            }
           }
         }
       }
@@ -539,9 +599,39 @@
     "A notification shows a name and the start of a comment. To show it only after you unlock your iPhone, open the system settings, tap Notifications, then Show Previews, and choose When Unlocked." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Mitteilung zeigt einen Namen und den Anfang eines Kommentars. Damit das erst nach dem Entsperren des iPhones erscheint, öffne die Systemeinstellungen, tippe auf Mitteilungen, dann auf Vorschauen und wähle Wenn entsperrt."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine Mitteilung zeigt einen Namen und den Anfang eines Kommentars. Damit das erst nach dem Entsperren des iPads erscheint, öffne die Systemeinstellungen, tippe auf Mitteilungen, dann auf Vorschauen und wähle Wenn entsperrt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine Mitteilung zeigt einen Namen und den Anfang eines Kommentars. Damit das erst nach dem Entsperren des iPhones erscheint, öffne die Systemeinstellungen, tippe auf Mitteilungen, dann auf Vorschauen und wähle Wenn entsperrt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A notification shows a name and the start of a comment. To show it only after you unlock your iPad, open the system settings, tap Notifications, then Show Previews, and choose When Unlocked."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A notification shows a name and the start of a comment. To show it only after you unlock your iPhone, open the system settings, tap Notifications, then Show Previews, and choose When Unlocked."
+                }
+              }
+            }
           }
         }
       }
@@ -1494,9 +1584,39 @@
     "Check-ins that weren't accepted stay on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht akzeptierte Check-ins bleiben auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht akzeptierte Check-ins bleiben auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht akzeptierte Check-ins bleiben auf diesem iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Check-ins that weren't accepted stay on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Check-ins that weren't accepted stay on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -2283,9 +2403,39 @@
     "Deleting the account also removes its check-ins from this iPhone. Make a backup in Settings first if you want to keep them." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beim Löschen des Kontos werden auch seine Check-ins auf diesem iPhone entfernt. Wenn du sie behalten möchtest, mach vorher in den Einstellungen ein Backup."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Beim Löschen des Kontos werden auch seine Check-ins auf diesem iPad entfernt. Wenn du sie behalten möchtest, mach vorher in den Einstellungen ein Backup."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Beim Löschen des Kontos werden auch seine Check-ins auf diesem iPhone entfernt. Wenn du sie behalten möchtest, mach vorher in den Einstellungen ein Backup."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deleting the account also removes its check-ins from this iPad. Make a backup in Settings first if you want to keep them."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deleting the account also removes its check-ins from this iPhone. Make a backup in Settings first if you want to keep them."
+                }
+              }
+            }
           }
         }
       }
@@ -3076,9 +3226,39 @@
     "From the check-ins on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus den Check-ins auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aus den Check-ins auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aus den Check-ins auf diesem iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From the check-ins on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From the check-ins on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -3086,15 +3266,39 @@
     "From your Flightradar24 file. The route stays on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus deiner Flightradar24-Datei. Die Strecke bleibt auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aus deiner Flightradar24-Datei. Die Strecke bleibt auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aus deiner Flightradar24-Datei. Die Strecke bleibt auf diesem iPhone."
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "From your Flightradar24 file. The route stays on this iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From your Flightradar24 file. The route stays on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From your Flightradar24 file. The route stays on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -3102,15 +3306,39 @@
     "From your imported Flightradar24 routes. They stay on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus deinen importierten Flightradar24-Strecken. Sie bleiben auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aus deinen importierten Flightradar24-Strecken. Sie bleiben auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aus deinen importierten Flightradar24-Strecken. Sie bleiben auf diesem iPhone."
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "From your imported Flightradar24 routes. They stay on this iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From your imported Flightradar24 routes. They stay on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From your imported Flightradar24 routes. They stay on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -3929,9 +4157,39 @@
     "Name of this iPhone" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name dieses iPhones"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Name dieses iPads"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Name dieses iPhones"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Name of this iPad"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Name of this iPhone"
+                }
+              }
+            }
           }
         }
       }
@@ -5458,15 +5716,39 @@
     "Route found: %lld positions, %@ flown, %@ (%@) more than the direct way. The route stays on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strecke gefunden: %lld Positionen, %@ geflogen, %@ (%@) mehr als der direkte Weg. Die Strecke bleibt auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strecke gefunden: %lld Positionen, %@ geflogen, %@ (%@) mehr als der direkte Weg. Die Strecke bleibt auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strecke gefunden: %lld Positionen, %@ geflogen, %@ (%@) mehr als der direkte Weg. Die Strecke bleibt auf diesem iPhone."
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Route found: %1$lld positions, %2$@ flown, %3$@ (%4$@) more than the direct way. The route stays on this iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Route found: %1$lld positions, %2$@ flown, %3$@ (%4$@) more than the direct way. The route stays on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Route found: %1$lld positions, %2$@ flown, %3$@ (%4$@) more than the direct way. The route stays on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -5474,15 +5756,39 @@
     "Route found: %lld positions, %@ flown. The route stays on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strecke gefunden: %lld Positionen, %@ geflogen. Die Strecke bleibt auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strecke gefunden: %lld Positionen, %@ geflogen. Die Strecke bleibt auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strecke gefunden: %lld Positionen, %@ geflogen. Die Strecke bleibt auf diesem iPhone."
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Route found: %1$lld positions, %2$@ flown. The route stays on this iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Route found: %1$lld positions, %2$@ flown. The route stays on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Route found: %1$lld positions, %2$@ flown. The route stays on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -5919,9 +6225,39 @@
     "Sign in to keep your check-ins safe and follow other spotters. Your check-ins stay on this iPhone until then." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melde dich an, um deine Check-ins zu sichern und anderen Spottern zu folgen. Bis dahin bleiben deine Check-ins auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Melde dich an, um deine Check-ins zu sichern und anderen Spottern zu folgen. Bis dahin bleiben deine Check-ins auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Melde dich an, um deine Check-ins zu sichern und anderen Spottern zu folgen. Bis dahin bleiben deine Check-ins auf diesem iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sign in to keep your check-ins safe and follow other spotters. Your check-ins stay on this iPad until then."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sign in to keep your check-ins safe and follow other spotters. Your check-ins stay on this iPhone until then."
+                }
+              }
+            }
           }
         }
       }
@@ -6303,9 +6639,39 @@
     "The airport data isn't on this iPhone yet. Open the app once while online." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Flughafendaten sind noch nicht auf diesem iPhone. Öffne die App einmal mit Internetverbindung."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Flughafendaten sind noch nicht auf diesem iPad. Öffne die App einmal mit Internetverbindung."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Flughafendaten sind noch nicht auf diesem iPhone. Öffne die App einmal mit Internetverbindung."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The airport data isn't on this iPad yet. Open the app once while online."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The airport data isn't on this iPhone yet. Open the app once while online."
+                }
+              }
+            }
           }
         }
       }
@@ -6396,9 +6762,39 @@
     "The flown route (%lld positions) is saved on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die geflogene Strecke (%lld Positionen) ist auf diesem iPhone gespeichert."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die geflogene Strecke (%lld Positionen) ist auf diesem iPad gespeichert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die geflogene Strecke (%lld Positionen) ist auf diesem iPhone gespeichert."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The flown route (%lld positions) is saved on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The flown route (%lld positions) is saved on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -6697,9 +7093,39 @@
     "Ticked flights are added to your logbook. A flight you already have is not ticked. The routes stay on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die markierten Flüge kommen in dein Logbuch. Ein Flug, den du schon hast, ist nicht markiert. Die Strecken bleiben auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die markierten Flüge kommen in dein Logbuch. Ein Flug, den du schon hast, ist nicht markiert. Die Strecken bleiben auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die markierten Flüge kommen in dein Logbuch. Ein Flug, den du schon hast, ist nicht markiert. Die Strecken bleiben auf diesem iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ticked flights are added to your logbook. A flight you already have is not ticked. The routes stay on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ticked flights are added to your logbook. A flight you already have is not ticked. The routes stay on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -7024,9 +7450,39 @@
     "We sent a link to %@. Open it on this iPhone to sign in." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir haben einen Link an %@ gesendet. Öffne ihn auf diesem iPhone, um dich anzumelden."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wir haben einen Link an %@ gesendet. Öffne ihn auf diesem iPad, um dich anzumelden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wir haben einen Link an %@ gesendet. Öffne ihn auf diesem iPhone, um dich anzumelden."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "We sent a link to %@. Open it on this iPad to sign in."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "We sent a link to %@. Open it on this iPhone to sign in."
+                }
+              }
+            }
           }
         }
       }
@@ -7144,9 +7600,39 @@
     "Wingspotted accounts are for people 16 and older. You can keep using Wingspotted without an account: your check-ins stay on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wingspotted-Konten sind für Menschen ab 16. Du kannst Wingspotted ohne Konto weiter nutzen: Deine Check-ins bleiben auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wingspotted-Konten sind für Menschen ab 16. Du kannst Wingspotted ohne Konto weiter nutzen: Deine Check-ins bleiben auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wingspotted-Konten sind für Menschen ab 16. Du kannst Wingspotted ohne Konto weiter nutzen: Deine Check-ins bleiben auf diesem iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wingspotted accounts are for people 16 and older. You can keep using Wingspotted without an account: your check-ins stay on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wingspotted accounts are for people 16 and older. You can keep using Wingspotted without an account: your check-ins stay on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -7451,9 +7937,39 @@
     "Your check-ins stay on this iPhone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Check-ins bleiben auf diesem iPhone."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine Check-ins bleiben auf diesem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine Check-ins bleiben auf diesem iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your check-ins stay on this iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your check-ins stay on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -7521,9 +8037,39 @@
     "Your location is used on this iPhone only, to sort the list." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Standort wird nur auf diesem iPhone verwendet, um die Liste zu sortieren."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dein Standort wird nur auf diesem iPad verwendet, um die Liste zu sortieren."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dein Standort wird nur auf diesem iPhone verwendet, um die Liste zu sortieren."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your location is used on this iPad only, to sort the list."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your location is used on this iPhone only, to sort the list."
+                }
+              }
+            }
           }
         }
       }
@@ -7531,9 +8077,39 @@
     "Your location isn't available. You can allow it in the iPhone settings, or search for an airport." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Standort ist nicht verfügbar. Du kannst ihn in den iPhone-Einstellungen erlauben oder nach einem Flughafen suchen."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dein Standort ist nicht verfügbar. Du kannst ihn in den iPad-Einstellungen erlauben oder nach einem Flughafen suchen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dein Standort ist nicht verfügbar. Du kannst ihn in den iPhone-Einstellungen erlauben oder nach einem Flughafen suchen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your location isn't available. You can allow it in the iPad settings, or search for an airport."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your location isn't available. You can allow it in the iPhone settings, or search for an airport."
+                }
+              }
+            }
           }
         }
       }
@@ -7581,9 +8157,39 @@
     "Your profile, check-ins, photos, comments and badges are deleted from our servers. Your check-ins on this iPhone are removed too. This can't be undone." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Profil, deine Check-ins, Fotos, Kommentare und Abzeichen werden von unseren Servern gelöscht. Deine Check-ins auf diesem iPhone werden ebenfalls entfernt. Das kann nicht rückgängig gemacht werden."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dein Profil, deine Check-ins, Fotos, Kommentare und Abzeichen werden von unseren Servern gelöscht. Deine Check-ins auf diesem iPad werden ebenfalls entfernt. Das kann nicht rückgängig gemacht werden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dein Profil, deine Check-ins, Fotos, Kommentare und Abzeichen werden von unseren Servern gelöscht. Deine Check-ins auf diesem iPhone werden ebenfalls entfernt. Das kann nicht rückgängig gemacht werden."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your profile, check-ins, photos, comments and badges are deleted from our servers. Your check-ins on this iPad are removed too. This can't be undone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your profile, check-ins, photos, comments and badges are deleted from our servers. Your check-ins on this iPhone are removed too. This can't be undone."
+                }
+              }
+            }
           }
         }
       }

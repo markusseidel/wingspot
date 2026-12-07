@@ -52,10 +52,14 @@ the Explore map (#422), later, from the same code.
   computed once per route and kept in memory.
 - Flights across the date line must draw correctly.
 
-**Known problem to solve first:** Apple's map cannot zoom out far enough to show every place at once (#436). With
-flights on several continents the atlas could never show them all. Phase 0 tests this on a 13-inch and an 11-inch iPad,
-flat map and globe style. If neither is good enough, the atlas gets region buttons (all, Europe, ...) and the plan is
-checked again before building more.
+**The map is a globe** (tested 2026-12-07, decided by the owner). A flat Apple map shows half the world at most (#436),
+and the standard style stays flat. The satellite style with place names (`.hybrid(elevation: .realistic)`) gives a globe
+that turns with a finger.
+- Not everything is visible at once. The atlas opens centred on the most used airport, and choosing a route turns the
+  globe to it.
+- Airports are drawn onto the surface (`MapCircle`). Map annotations landed in the wrong places on the globe.
+- The globe follows the real sun, so it is dark where it is night.
+- Not tested: a real iPad, and speed with hundreds of routes.
 
 **Not in the first version:** sharing the atlas as a picture, an animated replay by year, friends' routes.
 
@@ -67,9 +71,8 @@ checked again before building more.
 
 ## Phases (each is its own small PR, the app stays shippable after each)
 
-### Phase 0: try the map (about half a day)
-- A throwaway screen with made-up flights around the world on both iPad sizes. Answers the zoom question above before
-  anything is built. Nothing is merged.
+### Phase 0: try the map (done)
+- Result above: globe.
 
 ### Phase 1: runs well as an iPad app (about 1 day)
 - `TARGETED_DEVICE_FAMILY: "1,2"`, add all orientations for iPad (`UISupportedInterfaceOrientations_iPad`), keep the
