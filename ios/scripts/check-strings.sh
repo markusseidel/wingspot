@@ -25,7 +25,8 @@ fi
 
 for file in "$catalog" "$resources/InfoPlist.xcstrings"; do
   missing=$(jq -r '.strings | to_entries[]
-    | select(.value.localizations.de.stringUnit.state != "translated") | .key' "$file")
+    | [.value.localizations.de // {} | .. | objects | .state? // empty] as $states
+    | select(($states | length) == 0 or any($states[]; . != "translated")) | .key' "$file")
   if [ -n "$missing" ]; then
     printf 'Missing German text in %s:\n%s\n' "$file" "$missing" >&2
     exit 1

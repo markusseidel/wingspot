@@ -134,6 +134,7 @@ extension View {
                 }
                 .buttonStyle(PinnedButtonStyle())
                 .disabled(disabled)
+                .readableWidth()
                 .padding()
                 .background(.regularMaterial)
             }
@@ -152,5 +153,12 @@ private struct PinnedButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(isEnabled ? Color.accentColor : Color(.tertiarySystemFill), in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+extension View {
+    /// Keeps buttons and text at a readable width in the middle of a wide screen (iPad). No effect on an iPhone.
+    func readableWidth(_ width: CGFloat = 500) -> some View {
+        frame(maxWidth: width).frame(maxWidth: .infinity)
     }
 }

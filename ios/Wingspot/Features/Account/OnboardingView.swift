@@ -40,6 +40,7 @@ struct OnboardingView: View {
                 }
                 .controlSize(.large)
                 .padding(.horizontal)
+                .readableWidth()
             }
             .padding(.bottom)
             .backupPicker(isPresented: $isPickingBackup)
@@ -58,5 +59,6 @@ struct OnboardingView: View {
         }
         .multilineTextAlignment(.center)
         .padding(32)
+        .readableWidth()
     }
 }
