@@ -63,8 +63,10 @@ final class SpotSessionStore {
 
     /// One more aircraft in the running session.
     func addAircraft() {
-        guard current != nil else { return }
-        current?.count = (current?.count ?? 0) + 1
+        // A copy: changing `current` in place while reading it for the new value is an access conflict, and the app stops (#501).
+        guard var session = current else { return }
+        session.count = (session.count ?? 0) + 1
+        current = session
         save()
     }
 
