@@ -2,14 +2,22 @@
 
 Status: plan only, nothing is built. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
 (universal purchase is not involved, the app is free), running as a real iPad app: full screen, all orientations, Split
-View and Stage Manager, and a layout that uses the space instead of stretching the phone layout.
+View and Stage Manager, and a layout that uses the space instead of stretching the phone layout. What makes the iPad
+app stand out is the **Flight atlas**: one large map of everything you have flown.
+
+## Decided by the owner (2026-12-07)
+
+- The stand-out feature is the Flight atlas.
+- The iPad is used mainly **at home**, looking back. Live logging at the airport stays the iPhone's job.
+- **iPad first.** Android tablets follow later with the same phases.
+- The owner has an iPad for real-device tests.
 
 ## Where we start
 
 - iPhone only: `TARGETED_DEVICE_FAMILY: "1"`, portrait only, iOS 18 minimum (`ios/project.yml`). On an iPad the app now runs
   as a small iPhone window. On Apple Silicon Macs it runs as an iPhone app.
 - Navigation: one `TabView` with five `Tab`s in `RootView` (Feed, Explore, Check in, Badges, Profile). The Check-in tab is
-  not a destination: it opens a sheet. 13 `NavigationStack`s, 15 sheets or full-screen covers.
+  not a destination: it opens a sheet. about a dozen `NavigationStack`s and many sheets and full-screen covers.
 - Phone-shaped layouts: lists and forms everywhere, a fixed 360 x 450 share card, a full-width map in Explore.
 - Things that behave differently on an iPad: the share sheet (`UIActivityViewController` in `ShareSheet`, fine inside a
   sheet, but a crash if ever shown as a popover without an anchor), the camera for boarding passes (`BoardingPassScanning`),
@@ -17,18 +25,51 @@ View and Stage Manager, and a layout that uses the space instead of stretching t
 - Nothing in the backend, the contracts or the Swift packages changes. Push, Sign in with Apple, SwiftData, MapKit and the
   photo picker work on iPad as they are.
 
-## Decisions to take first
+## Flight atlas
 
-1. **Android parity.** The rule is that iOS and Android get the same change. For tablets that means adaptive layouts on
-   Android too (navigation rail from 600 dp, list and detail side by side from 840 dp). Proposal: do the iPad work first
-   and put Android large screens in a second plan with the same phases, so the apps do not drift for long.
-2. **Mac.** Today the app is available on Apple Silicon Macs as an iPhone app. Once iPad is added it becomes an iPad app
-   there. Keep that (cheap, no extra work) or opt out of Mac availability in App Store Connect. Proposal: keep it, test once.
-3. **Minimum iOS** stays 18. It has what we need (`Tab`, sidebar-adaptable tab bars, `NavigationSplitView`).
-4. **Multitasking.** Proposal: support it (no `UIRequiresFullScreen`), because testers use Slide Over next to a
-   flight tracker. That needs all four orientations and layouts based on size classes, not on the device type.
+An item of its own in the iPad sidebar. In a narrow window it is not shown; there the same routes come as a switch on
+the Explore map (#422), later, from the same code.
+
+**The screen**
+- A large map of the user's own flights, with a panel beside it.
+- Flights with a stored route (KML import) are drawn as the real route. All others are a great-circle line, drawn dashed
+  so the two are easy to tell apart.
+- A route flown several times is drawn once and a bit thicker. Airports are dots on top of the lines.
+- Panel: a year filter (all time or one year), totals for the selection (flights, distance, airports, countries), and the
+  list of routes sorted by how often they were flown.
+- Tapping a line or a row highlights the route and lists its flights. Tapping a flight opens it.
+
+**Data**
+- Nothing new on the server. Origin and destination of every flight are already synced, so the atlas is full on a new
+  iPad after signing in.
+- Real routes stay on the device that imported them and are never uploaded. To get them to the iPad: save a backup on the
+  iPhone and restore it on the iPad (restore adds routes to flights that are already there). The atlas says this once,
+  when it finds no stored route.
+- Only the user's own flights, never anyone else's.
+
+**Drawing**
+- Great circles with MapKit's geodesic lines. Stored routes simplified more coarsely than on the flight page (1 to 2 km),
+  computed once per route and kept in memory.
+- Flights across the date line must draw correctly.
+
+**Known problem to solve first:** Apple's map cannot zoom out far enough to show every place at once (#436). With
+flights on several continents the atlas could never show them all. Phase 0 tests this on a 13-inch and an 11-inch iPad,
+flat map and globe style. If neither is good enough, the atlas gets region buttons (all, Europe, ...) and the plan is
+checked again before building more.
+
+**Not in the first version:** sharing the atlas as a picture, an animated replay by year, friends' routes.
+
+## Defaults (change them if you disagree)
+
+- The app stays available on Apple Silicon Macs, now as the iPad app. Tested once.
+- Split View and Stage Manager from the first release: all four orientations, layouts by size class.
+- Minimum iOS stays 18.
 
 ## Phases (each is its own small PR, the app stays shippable after each)
+
+### Phase 0: try the map (about half a day)
+- A throwaway screen with made-up flights around the world on both iPad sizes. Answers the zoom question above before
+  anything is built. Nothing is merged.
 
 ### Phase 1: runs well as an iPad app (about 1 day)
 - `TARGETED_DEVICE_FAMILY: "1,2"`, add all orientations for iPad (`UISupportedInterfaceOrientations_iPad`), keep the
@@ -50,17 +91,24 @@ View and Stage Manager, and a layout that uses the space instead of stretching t
   column.
 - Profile, Badges, Settings: grids (`LazyVGrid` with adaptive columns) for badges and collections instead of one long
   column.
+- The running spotting session bar (#493) sits above the tab bar today. Give it a place that also works with a sidebar.
 - Everything decided by `horizontalSizeClass`, never by `UIDevice.current.userInterfaceIdiom`, so Split View and
   Stage Manager windows work like a phone when they are narrow.
 
-### Phase 3: iPad polish (about 1 to 2 days)
-- Hardware keyboard: command-N for a new check-in, command-F for search, return to submit forms, tab order, escape closes
-  sheets. Pointer hover effects on rows and buttons.
+### Phase 3: Flight atlas (about 3 to 4 days)
+- 3a: the route list from the local check-ins (group by airport pair, year, totals) as plain code in `WingspotCore` with
+  tests. Android and #422 use the same rules later.
+- 3b: the map and the panel, the sidebar item.
+- 3c: stored routes, selection and opening a flight, the note about backup and restore.
+
+### Phase 4: iPad polish (about 1 day)
+- Hardware keyboard: command-N for a new check-in, command-F for search, escape closes sheets. Pointer hover on rows
+  and buttons.
 - Drag and drop of photos into a check-in; drag a registration or airport out as text.
 - Share cards and the invite QR code sized for the larger screen; the share card keeps its fixed export size.
 - Larger Dynamic Type sizes and German text checked in the wide layouts.
 
-### Phase 4: release (about 1 day)
+### Phase 5: release (about 1 day)
 - Required App Store Connect iPad screenshots (13-inch; 11-inch is optional) in English and German, new App Review
   notes (nothing new: same demo account), TestFlight group for iPad testers, the tester text says what to try.
 - Version and build number bump as usual, one iPhone, iPad and Android build at the end.
@@ -85,9 +133,7 @@ View and Stage Manager, and a layout that uses the space instead of stretching t
   plain top tab bar.
 - App Review looks at iPad separately: screenshots and a working demo account on iPad are mandatory.
 
-## Open questions for the owner
+## Later
 
-1. Is Android tablet support part of the same release, or a second step (proposal: second step, same phases)?
-2. Keep the app available on Mac as an iPad app?
-3. Is Split View and Stage Manager support wanted from the first iPad release (proposal: yes)?
-4. Who has an iPad for the real-device test?
+- Android tablets: navigation rail from 600 dp, list and detail from 840 dp, and the atlas with the same rules.
+- iPhone and Android phones: the routes switch on the Explore map (#422).
