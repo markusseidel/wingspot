@@ -23,11 +23,13 @@ public struct FlightAtlas: Equatable, Sendable {
     }
 
     /// The flights between two airports, both directions together.
-    public struct Route: Equatable, Sendable {
+    public struct Route: Equatable, Identifiable, Sendable {
         /// Newest first. The first one gives the route its direction.
         public let flights: [Flight]
         /// The great-circle distance of one flight. `nil` when an airport is not known.
         public let km: Int?
+        /// The two airports, lower id first. It stays the same when the year changes.
+        public var id: [Int] { [flights[0].originID ?? 0, flights[0].destinationID ?? 0].sorted() }
     }
 
     /// Most flown first. Equal count: the most recent, then the first name.
