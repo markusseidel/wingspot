@@ -3,7 +3,7 @@ import Persistence
 import SwiftUI
 
 enum AppTab: Hashable {
-    case feed, explore, checkIn, badges, profile
+    case feed, explore, atlas, checkIn, badges, profile
 }
 
 extension EnvironmentValues {
@@ -13,7 +13,7 @@ extension EnvironmentValues {
     @Entry var openCheckIn: () -> Void = {}
 }
 
-/// Main navigation (concept §9): five destinations, the center one opens the check-in sheet.
+/// Main navigation (concept §9): five destinations, the center one opens the check-in sheet. A wide window (iPad) adds the Flight atlas.
 struct RootView: View {
     @State private var selection: AppTab = .feed
     @State private var isCheckInPresented = false
@@ -28,6 +28,7 @@ struct RootView: View {
     @Environment(PushRouter.self) private var router
     @Environment(SpotSessionStore.self) private var sessions
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var quick = QuickActionRouter.shared
 
     var body: some View {
@@ -38,6 +39,10 @@ struct RootView: View {
             Tab("Explore", systemImage: "map", value: AppTab.explore) {
                 ExploreScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.explore, default: 0])
             }
+            Tab("Flight atlas", systemImage: "globe", value: AppTab.atlas) {
+                FlightAtlasScreen().sessionBar(open: openSession)
+            }
+            .hidden(sizeClass != .regular)
             Tab("Check in", systemImage: "plus.circle.fill", value: AppTab.checkIn) {
                 Color.clear
             }

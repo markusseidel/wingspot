@@ -99,7 +99,7 @@ that turns with a finger.
   tests. Android and #422 use the same rules later, from `contracts/test-vectors/flight-atlas.json`: both directions are
   one route; equal counts go by the latest flight, then the name; a flight with an unknown airport counts without a
   distance.
-- 3b: the map and the panel, the sidebar item.
+- 3b: the map and the panel, the sidebar item (built; every line is a great circle until 3c).
 - 3c: stored routes, selection and opening a flight, the note about backup and restore.
 
 ### Phase 4: iPad polish (about 1 day)

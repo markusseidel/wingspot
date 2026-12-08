@@ -2781,6 +2781,26 @@
         }
       }
     },
+    "Flight atlas" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flugatlas"
+          }
+        }
+      }
+    },
+    "Flights you check in appear here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine eingecheckten Flüge erscheinen hier."
+          }
+        }
+      }
+    },
     "FRA, Frankfurt, Vienna" : {
       "localizations" : {
         "de" : {
@@ -4481,6 +4501,16 @@
         }
       }
     },
+    "No flights yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Flüge"
+          }
+        }
+      }
+    },
     "No one found" : {
       "localizations" : {
         "de" : {
@@ -5789,6 +5819,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Routes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strecken"
           }
         }
       }
@@ -7693,6 +7733,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kommentar schreiben …"
+          }
+        }
+      }
+    },
+    "Year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahr"
           }
         }
       }
