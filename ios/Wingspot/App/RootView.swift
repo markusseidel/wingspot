@@ -48,6 +48,7 @@ struct RootView: View {
                 ProfileScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.profile, default: 0])
             }
         }
+        .tabViewStyle(.sidebarAdaptable)
         .environment(\.openProfileTab) { selection = .profile }
         .environment(\.openCheckIn) { isCheckInPresented = true }
         .sheet(isPresented: $isCheckInPresented) {
