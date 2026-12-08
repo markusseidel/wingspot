@@ -60,11 +60,11 @@ struct RootView: View {
         .background {
             Group {
                 Button("New check-in") {
-                    if !isSetupPresented { isCheckInPresented = true }
+                    if !isCovered { isCheckInPresented = true }
                 }
                 .keyboardShortcut("n")
                 Button("Search") {
-                    guard !isSetupPresented, !isCheckInPresented else { return }
+                    guard !isCovered else { return }
                     selection = .explore
                     searchRequested = true
                 }
@@ -142,6 +142,13 @@ struct RootView: View {
         quick.pending = nil
         requestedKind = QuickActionRouter.kind(for: action)
         isCheckInPresented = true
+    }
+
+    /// A sheet, cover or alert is up, also one that a screen further down opened. The shortcuts then do nothing.
+    private var isCovered: Bool {
+        UIApplication.shared.connectedScenes.contains {
+            ($0 as? UIWindowScene)?.keyWindow?.rootViewController?.presentedViewController != nil
+        }
     }
 
     private var isSetupPresented: Bool {
