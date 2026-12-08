@@ -86,17 +86,13 @@ that turns with a finger.
 - Location: handle "no or coarse location" on a Wi-Fi iPad (the airport list simply shows without a nearest one).
 - CI: add an iPad simulator build to the iOS job (compile check only).
 
-### Phase 2: adaptive navigation (about 2 to 3 days)
-- `TabView` with `.tabViewStyle(.sidebarAdaptable)`: a top tab bar or a sidebar on iPad, the tab bar on iPhone. The
-  Check-in entry stays an action that opens the sheet (also in the sidebar).
-- Feed: `NavigationSplitView` with the feed on the left and the check-in on the right in regular width.
-- Explore: map and list side by side in regular width, a bigger map, the airport, type and registration pages in the detail
-  column.
-- Profile, Badges, Settings: grids (`LazyVGrid` with adaptive columns) for badges and collections instead of one long
-  column.
-- The running spotting session bar (#493) sits above the tab bar today. Give it a place that also works with a sidebar.
-- Everything decided by `horizontalSizeClass`, never by `UIDevice.current.userInterfaceIdiom`, so Split View and
-  Stage Manager windows work like a phone when they are narrow.
+### Phase 2: adaptive navigation (about 1 day, made smaller by the owner on 2026-12-08)
+- 2a: `TabView` with `.tabViewStyle(.sidebarAdaptable)`: a top tab bar or a sidebar on iPad, the tab bar on iPhone. The
+  Check-in entry stays an action that opens the sheet (also in the sidebar). The spotting session bar stays at the bottom
+  of the content.
+- 2b: use the width: badges in two or more columns; Profile, Settings and forms centred. Narrow windows look like the
+  iPhone. Everything is decided by `horizontalSizeClass`, never by `UIDevice.current.userInterfaceIdiom`.
+- Left out for now: two panes side by side in Feed and Explore. Add them if real use on the iPad asks for it.
 
 ### Phase 3: Flight atlas (about 3 to 4 days)
 - 3a: the route list from the local check-ins (group by airport pair, year, totals) as plain code in `WingspotCore` with
