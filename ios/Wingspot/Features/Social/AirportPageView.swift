@@ -71,6 +71,7 @@ struct AirportPageView: View {
             if let airport {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: airport.name).font(.title3.bold())
+                        .draggable(airport.name)
                     let codes = [airport.iata, airport.icao].compactMap { $0 }.joined(separator: " · ")
                     Text(verbatim: [codes, airport.city].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " — "))
                         .foregroundStyle(.secondary)

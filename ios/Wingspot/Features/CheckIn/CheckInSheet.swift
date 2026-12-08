@@ -83,9 +83,9 @@ struct CheckInSheet: View {
                 // An X, not "Cancel": nothing is typed on this page, so closing loses nothing.
                 ToolbarItem(placement: .cancellationAction) {
                     if #available(iOS 26, *) {
-                        Button(role: .close) { dismiss() }
+                        Button(role: .close) { dismiss() }.keyboardShortcut(.cancelAction)
                     } else {
-                        Button("Close", systemImage: "xmark") { dismiss() }
+                        Button("Close", systemImage: "xmark") { dismiss() }.keyboardShortcut(.cancelAction)
                     }
                 }
             }

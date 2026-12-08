@@ -100,6 +100,7 @@ struct YearReviewView: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark").font(.title3.bold()).frame(width: 44, height: 44).contentShape(Rectangle())
             }
+            .keyboardShortcut(.cancelAction)
             .accessibilityLabel("Close")
             .padding(.trailing, 8)
         }

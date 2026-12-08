@@ -403,6 +403,7 @@ struct FeedCard: View {
         .accessibilityLabel("Photo")
         .accessibilityAddTraits(.isButton)
         .contentShape(RoundedRectangle(cornerRadius: 10))
+        .hoverEffect()
         .onTapGesture { viewing = photo }
         .contextMenu {
             if !isOwn {

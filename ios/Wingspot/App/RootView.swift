@@ -21,6 +21,8 @@ struct RootView: View {
     @State private var topRequests: [AppTab: Int] = [:]
     /// The form a shortcut of the app icon opened the sheet for (#349).
     @State private var requestedKind: CheckInKind?
+    /// Command-F: Explore puts the cursor into its search field and takes the request back.
+    @State private var searchRequested = false
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @Environment(AccountStore.self) private var account
     @Environment(BadgeStore.self) private var badges
@@ -37,7 +39,7 @@ struct RootView: View {
                 FeedScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.feed, default: 0])
             }
             Tab("Explore", systemImage: "map", value: AppTab.explore) {
-                ExploreScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.explore, default: 0])
+                ExploreScreen(searchRequested: $searchRequested).sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.explore, default: 0])
             }
             Tab("Flight atlas", systemImage: "globe", value: AppTab.atlas) {
                 FlightAtlasScreen().sessionBar(open: openSession)
@@ -54,6 +56,23 @@ struct RootView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        // A hardware keyboard (iPad). Invisible buttons: holding the command key lists them.
+        .background {
+            Group {
+                Button("New check-in") {
+                    if !isSetupPresented { isCheckInPresented = true }
+                }
+                .keyboardShortcut("n")
+                Button("Search") {
+                    guard !isSetupPresented, !isCheckInPresented else { return }
+                    selection = .explore
+                    searchRequested = true
+                }
+                .keyboardShortcut("f")
+            }
+            .opacity(0)
+            .accessibilityHidden(true)
+        }
         .environment(\.openProfileTab) { selection = .profile }
         .environment(\.openCheckIn) { isCheckInPresented = true }
         .sheet(isPresented: $isCheckInPresented) {

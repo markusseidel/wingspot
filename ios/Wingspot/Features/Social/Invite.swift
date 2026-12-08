@@ -81,6 +81,7 @@ struct InviteView: View {
     @State private var allowSuggestions = true
     @State private var allowLoaded = false
     @State private var confirmReset = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var shareText: String {
         guard let code, let link = InviteLink.url(for: code) else { return "" }
@@ -101,7 +102,7 @@ struct InviteView: View {
                             .interpolation(.none)
                             .resizable()
                             .scaledToFit()
-                            .frame(maxWidth: 200)
+                            .frame(maxWidth: sizeClass == .regular ? 320 : 200)
                             .frame(maxWidth: .infinity)
                             .accessibilityLabel("QR code of your invite link")
                     }

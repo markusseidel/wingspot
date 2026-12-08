@@ -13,6 +13,8 @@ struct ExploreScreen: View {
     @Environment(ReferenceDataStore.self) private var referenceData
     @Environment(FeedStore.self) private var feed
     @Query private var all: [LocalCheckIn]
+    /// Command-F was pressed.
+    @Binding var searchRequested: Bool
     @State private var query = ""
     @FocusState private var searchFocused: Bool
     @State private var airports: [Airport] = []
@@ -48,6 +50,10 @@ struct ExploreScreen: View {
                     .accessibilityLabel("Map")
             }
             .onDisappear { searchFocused = false }
+            // Taken once, so a later visit doesn't bring the keyboard up.
+            .onChange(of: searchRequested, initial: true) {
+                if searchRequested { searchRequested = false; searchFocused = true }
+            }
             // The counts depend on who may see what: another account starts with an empty list.
             .onChange(of: account.userID) { busy = nil; busyFailed = false }
             .task(id: BusyKey(user: account.userID, shown: canSearchPeople)) { await loadBusy() }
