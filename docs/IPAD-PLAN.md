@@ -1,6 +1,6 @@
 # Plan: a native iPad app
 
-Status: plan only, nothing is built. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
+Status: phases 0 to 2 are built; phase 3 is in progress. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
 (universal purchase is not involved, the app is free), running as a real iPad app: full screen, all orientations, Split
 View and Stage Manager, and a layout that uses the space instead of stretching the phone layout. What makes the iPad
 app stand out is the **Flight atlas**: one large map of everything you have flown.
@@ -96,7 +96,9 @@ that turns with a finger.
 
 ### Phase 3: Flight atlas (about 3 to 4 days)
 - 3a: the route list from the local check-ins (group by airport pair, year, totals) as plain code in `WingspotCore` with
-  tests. Android and #422 use the same rules later.
+  tests. Android and #422 use the same rules later, from `contracts/test-vectors/flight-atlas.json`: both directions are
+  one route; equal counts go by the latest flight, then the name; a flight with an unknown airport counts without a
+  distance.
 - 3b: the map and the panel, the sidebar item.
 - 3c: stored routes, selection and opening a flight, the note about backup and restore.
 
