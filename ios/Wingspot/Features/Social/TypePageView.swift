@@ -39,6 +39,7 @@ struct TypePageView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle(Text(verbatim: typeCode))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: referenceData.database?.dataVersion) {

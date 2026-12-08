@@ -9,6 +9,7 @@ struct BadgesScreen: View {
     @Environment(AccountStore.self) private var account
     @Environment(BadgeStore.self) private var badges
     @State private var filter = BadgeFilter.all
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var myName: String { account.profile?.displayName ?? account.profile?.username ?? "" }
 
@@ -64,7 +65,14 @@ struct BadgesScreen: View {
             }
             ForEach(groups(progress), id: \.category) { group in
                 Section {
-                    ForEach(group.badges) { BadgeRow(badge: $0, shareName: myName) }
+                    if sizeClass == .regular {
+                        // iPad: side by side. A grid cell can't be swiped, so earned badges get a share button.
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 24, alignment: .top)], alignment: .leading, spacing: 12) {
+                            ForEach(group.badges) { BadgeRow(badge: $0, shareName: myName, showsShareButton: true) }
+                        }
+                    } else {
+                        ForEach(group.badges) { BadgeRow(badge: $0, shareName: myName) }
+                    }
                 } header: {
                     Text(Self.title(for: group.category))
                 } footer: {
@@ -83,6 +91,7 @@ struct BadgesScreen: View {
                 }
             }
         }
+        .readableList(1040)
         .scrollsToTopOnTabTap()
         .refreshable { await badges.refresh() }
     }
@@ -150,6 +159,7 @@ struct BadgeRow: View {
     let badge: BadgeProgress
     /// Set on your own badges: the name on the card that an earned badge can be shared as.
     var shareName: String?
+    var showsShareButton = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -176,18 +186,28 @@ struct BadgeRow: View {
                         .foregroundStyle(.green)
                 }
             }
+            if showsShareButton {
+                Spacer(minLength: 0)
+                if let card {
+                    ShareCardButton(model: card).labelStyle(.iconOnly).buttonStyle(.borderless)
+                }
+            }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-        // Only earned badges, and never the hidden ones, so those stay a surprise.
         .swipeActions(edge: .trailing) {
-            if let shareName, badge.level > 0, !badge.isHidden {
-                ShareCardButton(model: ShareCardModel(
-                    kicker: String(localized: "Badge"), headline: localized(badge.name), figure: badge.isSingle ? nil : String(localized: "Level \(badge.level)"),
-                    caption: nil, name: shareName, message: String(localized: "I earned the badge \(localized(badge.name)) on Wingspotted.")
-                ))
-                .tint(.accentColor)
+            if let card {
+                ShareCardButton(model: card).tint(.accentColor)
             }
         }
+    }
+
+    /// Only earned badges, and never the hidden ones, so those stay a surprise.
+    private var card: ShareCardModel? {
+        guard let shareName, badge.level > 0, !badge.isHidden else { return nil }
+        return ShareCardModel(
+            kicker: String(localized: "Badge"), headline: localized(badge.name), figure: badge.isSingle ? nil : String(localized: "Level \(badge.level)"),
+            caption: nil, name: shareName, message: String(localized: "I earned the badge \(localized(badge.name)) on Wingspotted.")
+        )
     }
 }

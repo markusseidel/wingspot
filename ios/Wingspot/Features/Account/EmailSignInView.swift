@@ -59,6 +59,7 @@ struct EmailSignInView: View {
             }
             LegalLinksSection(compact: true)
         }
+        .readableList()
         .onAppear { isFocused = true }
     }
 

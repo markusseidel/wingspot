@@ -35,6 +35,7 @@ struct PeopleView: View {
                 }
             }
         }
+        .readableList()
         .termsGate()
         .navigationTitle("People")
         // Always shown. The default hides the field until the list is pulled down, and testers did not find it.
@@ -139,6 +140,7 @@ struct PeopleListView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle(list.title)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

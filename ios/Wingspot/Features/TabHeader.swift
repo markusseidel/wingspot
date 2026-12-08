@@ -161,4 +161,21 @@ extension View {
     func readableWidth(_ width: CGFloat = 500) -> some View {
         frame(maxWidth: width).frame(maxWidth: .infinity)
     }
+
+    /// The same for a list or form: the rows stay at a readable width, and the whole screen still scrolls.
+    func readableList(_ width: CGFloat = 700) -> some View {
+        modifier(ReadableList(width: width))
+    }
+}
+
+private struct ReadableList: ViewModifier {
+    let width: CGFloat
+    @State private var margin: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            // Safe area, not content margins: those are counted from under the iPad sidebar.
+            .safeAreaPadding(.horizontal, margin)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { margin = max(0, ($0 - width) / 2) }
+    }
 }

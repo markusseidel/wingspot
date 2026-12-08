@@ -26,6 +26,7 @@ struct SpotReviewView: View {
                 ProgressView()
             }
         }
+        .readableList()
         .navigationTitle("Review places")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

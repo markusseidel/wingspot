@@ -47,6 +47,7 @@ struct RegistrationPageView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle(Text(verbatim: registration.uppercased()))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: account.userID) {

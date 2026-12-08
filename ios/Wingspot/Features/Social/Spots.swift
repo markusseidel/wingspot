@@ -131,6 +131,7 @@ struct SpotPageView: View {
                 Section { ProgressView().frame(maxWidth: .infinity) }
             }
         }
+        .readableList()
         .navigationTitle(Text(verbatim: detail?.name ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .task {

@@ -52,6 +52,7 @@ struct PersonBadgesView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle(Text(verbatim: person.displayName ?? person.username))
         .navigationBarTitleDisplayMode(.inline)
     }
