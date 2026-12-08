@@ -85,6 +85,7 @@
 		CCB6285BC5F2D2D0C2D23BAD /* PeopleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A6E9C03029947E148B9EBB /* PeopleView.swift */; };
 		CF3807277F1FDA241609254C /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 5B2EB62437C5BE2130BABF23 /* Persistence */; };
 		D083C97B175DAAD5DC7A05EA /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C6ED1702C36D93C339FDB0 /* Inbox.swift */; };
+		D25746C68DE208509EDE9619 /* FlightAtlasScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B236F2EF2DE831E478EA9AF1 /* FlightAtlasScreen.swift */; };
 		D361AF59D98CF1F47F241FE4 /* SpotSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC303584F267AC3877695320 /* SpotSession.swift */; };
 		D42859E57A7C92F579D0B015 /* TabHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BCA5440AA98EA8FE6080DA /* TabHeader.swift */; };
 		D85287110D33AEDB2AE2653E /* PushSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578259FF97F6C378ABA27E94 /* PushSupport.swift */; };
@@ -175,6 +176,7 @@
 		ADADB9204585A1B0741191CA /* BoardingPassScanning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardingPassScanning.swift; sourceTree = "<group>"; };
 		AFA4C2033974EBB05B5FCF5E /* APIPhotoUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIPhotoUploader.swift; sourceTree = "<group>"; };
 		B0E18517ABA8FEAD7497EE58 /* AppleSignInButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInButton.swift; sourceTree = "<group>"; };
+		B236F2EF2DE831E478EA9AF1 /* FlightAtlasScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightAtlasScreen.swift; sourceTree = "<group>"; };
 		B34AD8F064D9FF554BEEE6EF /* LegalLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalLinks.swift; sourceTree = "<group>"; };
 		BA2AAAE7361A0B6CE91C406E /* PhotoCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCache.swift; sourceTree = "<group>"; };
 		BDF9CEA14C5F3AFDCAEB77AF /* ReferenceSearchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferenceSearchViews.swift; sourceTree = "<group>"; };
@@ -284,6 +286,7 @@
 			children = (
 				60BCA5440AA98EA8FE6080DA /* TabHeader.swift */,
 				35AC3558947BFD2E26464CD0 /* Account */,
+				F285C314E2D124DE0B3BB75F /* Atlas */,
 				83302189B26D2355EEC08AA7 /* Badges */,
 				1EC26DAEA056854F28F4B7EE /* CheckIn */,
 				E51F4F40158CB03DC2059E8B /* Explore */,
@@ -445,6 +448,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		F285C314E2D124DE0B3BB75F /* Atlas */ = {
+			isa = PBXGroup;
+			children = (
+				B236F2EF2DE831E478EA9AF1 /* FlightAtlasScreen.swift */,
+			);
+			path = Atlas;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -567,6 +578,7 @@
 				E480FE0DE9DC4CBB55FFD70B /* ExploreMapView.swift in Sources */,
 				AFF3D1B625E8CD51404538CD /* ExploreScreen.swift in Sources */,
 				B9781CFA9DE1264E690E8F1B /* FeedScreen.swift in Sources */,
+				D25746C68DE208509EDE9619 /* FlightAtlasScreen.swift in Sources */,
 				5EFAD640812D73C675B33326 /* FlownCheckInView.swift in Sources */,
 				FCBB4985FC51D2F3A7B55D66 /* FlownEditView.swift in Sources */,
 				CBD73131D29FAE490794A6B4 /* GoogleSignInButton.swift in Sources */,
