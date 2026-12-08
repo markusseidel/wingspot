@@ -8666,6 +8666,26 @@
           }
         }
       }
+    },
+    "All routes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Strecken"
+          }
+        }
+      }
+    },
+    "The dashed lines are the shortest way. The routes you imported stay on the device that imported them: create a backup there and restore it here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gestrichelten Linien sind der kürzeste Weg. Importierte Routen bleiben auf dem Gerät, das sie importiert hat: Erstelle dort ein Backup und stelle es hier wieder her."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

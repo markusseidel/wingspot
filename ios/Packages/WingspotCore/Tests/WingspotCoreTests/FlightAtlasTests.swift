@@ -78,3 +78,13 @@ private struct Vectors: Decodable {
         #expect(routes == expected.routes, "\(entry.name)")
     }
 }
+
+@Test func aGreatCircleLineAcrossTheDateLineIsFoundByATap() {
+    let tokyo = GeoCoordinate(latitude: 35.55, longitude: 139.78)
+    let honolulu = GeoCoordinate(latitude: 21.32, longitude: -157.92)
+    let way = GreatCircle.points(from: tokyo, to: honolulu, stepKm: 20)
+    let middle = way[way.count / 2]
+    #expect(abs(GreatCircle.distanceKm(from: tokyo, to: middle) - GreatCircle.distanceKm(from: middle, to: honolulu)) < 1)
+    #expect(GreatCircle.distanceKm(from: middle, toLine: [tokyo, honolulu], stepKm: 20) < 1)
+    #expect(GreatCircle.distanceKm(from: GeoCoordinate(latitude: 0, longitude: 0), toLine: [tokyo, honolulu], stepKm: 20) > 1000)
+}

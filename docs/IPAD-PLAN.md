@@ -1,6 +1,6 @@
 # Plan: a native iPad app
 
-Status: phases 0 to 2 are built; phase 3 is in progress. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
+Status: phases 0 to 3 are built. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
 (universal purchase is not involved, the app is free), running as a real iPad app: full screen, all orientations, Split
 View and Stage Manager, and a layout that uses the space instead of stretching the phone layout. What makes the iPad
 app stand out is the **Flight atlas**: one large map of everything you have flown.
@@ -100,7 +100,9 @@ that turns with a finger.
   one route; equal counts go by the latest flight, then the name; a flight with an unknown airport counts without a
   distance.
 - 3b: the map and the panel, the sidebar item (built; every line is a great circle until 3c).
-- 3c: stored routes, selection and opening a flight, the note about backup and restore.
+- 3c: stored routes, selection and opening a flight, the note about backup and restore (built). A route with several
+  flights is drawn as its newest stored route; it is dashed only if none has one. MapKit has no taps on lines, so the
+  nearest line to the tap is taken.
 
 ### Phase 4: iPad polish (about 1 day)
 - Hardware keyboard: command-N for a new check-in, command-F for search, escape closes sheets. Pointer hover on rows
