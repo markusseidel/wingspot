@@ -111,7 +111,7 @@ struct YearSharePreview: View {
             .controlSize(.large)
             .padding()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.keyboardShortcut(.cancelAction) }
             }
         }
         .task(id: showName) { await draw(withName: showName) }

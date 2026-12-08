@@ -13,11 +13,29 @@ struct TabHeader<Trailing: View>: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             // Evenly spaced, whatever the icons are: each trailing control is its own item.
-            HStack(spacing: 16) { trailing }.font(.title3)
+            HStack(spacing: 16) {
+                Group(subviews: trailing) { items in
+                    ForEach(items) { $0.hoverEffect() }
+                }
+            }
+            .font(.title3)
         }
         .padding(.horizontal, 20)
+        // On the whole row, which can give up width. On the title alone it shrank to "…".
+        .clearOfWindowControls()
         .padding(.top, 4)
         .padding(.bottom, 8)
+    }
+}
+
+private extension View {
+    /// A windowed iPad app has its close and resize buttons in the top left corner (iPadOS 26).
+    @ViewBuilder func clearOfWindowControls() -> some View {
+        if #available(iOS 26, *) {
+            containerCornerOffset(.leading, sizeToFit: true)
+        } else {
+            self
+        }
     }
 }
 
@@ -152,6 +170,8 @@ private struct PinnedButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Color.white : Color.secondary)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(isEnabled ? Color.accentColor : Color(.tertiarySystemFill), in: Capsule())
+            .contentShape(.hoverEffect, Capsule())
+            .hoverEffect()
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

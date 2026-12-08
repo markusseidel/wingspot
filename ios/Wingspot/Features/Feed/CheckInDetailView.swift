@@ -190,7 +190,7 @@ struct CheckInDetailView: View {
             NavigationStack {
                 FlownCheckInView(start: start, onDone: { returnStart = nil })
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { returnStart = nil } }
+                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { returnStart = nil }.keyboardShortcut(.cancelAction) }
                     }
             }
         }
@@ -415,6 +415,7 @@ struct CheckInDetailView: View {
                 .accessibilityLabel("Photo")
                 .accessibilityAddTraits(.isButton)
                 .contentShape(RoundedRectangle(cornerRadius: 10))
+                .hoverEffect()
                 .onTapGesture { viewing = photo }
                 .contextMenu {
                     if isOwn {
@@ -773,7 +774,7 @@ private struct FlownRouteFullScreen: View {
             }
             .background(Color(.secondarySystemBackground).ignoresSafeArea())
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.keyboardShortcut(.cancelAction) }
             }
             .navigationBarTitleDisplayMode(.inline)
         }

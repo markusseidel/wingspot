@@ -21,6 +21,8 @@ struct RootView: View {
     @State private var topRequests: [AppTab: Int] = [:]
     /// The form a shortcut of the app icon opened the sheet for (#349).
     @State private var requestedKind: CheckInKind?
+    /// Command-F: Explore puts the cursor into its search field and takes the request back.
+    @State private var searchRequested = false
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @Environment(AccountStore.self) private var account
     @Environment(BadgeStore.self) private var badges
@@ -32,28 +34,9 @@ struct RootView: View {
     @State private var quick = QuickActionRouter.shared
 
     var body: some View {
-        TabView(selection: tabSelection) {
-            Tab("Feed", systemImage: "list.bullet.rectangle", value: AppTab.feed) {
-                FeedScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.feed, default: 0])
-            }
-            Tab("Explore", systemImage: "map", value: AppTab.explore) {
-                ExploreScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.explore, default: 0])
-            }
-            Tab("Flight atlas", systemImage: "globe", value: AppTab.atlas) {
-                FlightAtlasScreen().sessionBar(open: openSession)
-            }
-            .hidden(sizeClass != .regular)
-            Tab("Check in", systemImage: "plus.circle.fill", value: AppTab.checkIn) {
-                Color.clear
-            }
-            Tab("Badges", systemImage: "rosette", value: AppTab.badges) {
-                BadgesScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.badges, default: 0])
-            }
-            Tab("Profile", systemImage: "person.crop.circle", value: AppTab.profile) {
-                ProfileScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.profile, default: 0])
-            }
-        }
+        tabs
         .tabViewStyle(.sidebarAdaptable)
+        .background { keyboardShortcuts }
         .environment(\.openProfileTab) { selection = .profile }
         .environment(\.openCheckIn) { isCheckInPresented = true }
         .sheet(isPresented: $isCheckInPresented) {
@@ -112,6 +95,30 @@ struct RootView: View {
         }
     }
 
+    private var tabs: some View {
+        TabView(selection: tabSelection) {
+            Tab("Feed", systemImage: "list.bullet.rectangle", value: AppTab.feed) {
+                FeedScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.feed, default: 0])
+            }
+            Tab("Explore", systemImage: "map", value: AppTab.explore) {
+                ExploreScreen(searchRequested: $searchRequested).sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.explore, default: 0])
+            }
+            Tab("Flight atlas", systemImage: "globe", value: AppTab.atlas) {
+                FlightAtlasScreen().sessionBar(open: openSession)
+            }
+            .hidden(sizeClass != .regular)
+            Tab("Check in", systemImage: "plus.circle.fill", value: AppTab.checkIn) {
+                Color.clear
+            }
+            Tab("Badges", systemImage: "rosette", value: AppTab.badges) {
+                BadgesScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.badges, default: 0])
+            }
+            Tab("Profile", systemImage: "person.crop.circle", value: AppTab.profile) {
+                ProfileScreen().sessionBar(open: openSession).environment(\.scrollToTopRequest, topRequests[.profile, default: 0])
+            }
+        }
+    }
+
     /// The session bar opens the sighting form, which joins the session.
     private func openSession() {
         requestedKind = .spotted
@@ -123,6 +130,32 @@ struct RootView: View {
         quick.pending = nil
         requestedKind = QuickActionRouter.kind(for: action)
         isCheckInPresented = true
+    }
+
+    /// A hardware keyboard (iPad). Invisible buttons: holding the command key lists them.
+    /// Not inline in `body`: the compiler of Xcode 26 gives up on that.
+    private var keyboardShortcuts: some View {
+        Group {
+            Button("New check-in") {
+                if !isCovered { isCheckInPresented = true }
+            }
+            .keyboardShortcut("n")
+            Button("Search") {
+                guard !isCovered else { return }
+                selection = .explore
+                searchRequested = true
+            }
+            .keyboardShortcut("f")
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    /// A sheet, cover or alert is up, also one that a screen further down opened. The shortcuts then do nothing.
+    private var isCovered: Bool {
+        UIApplication.shared.connectedScenes.contains {
+            ($0 as? UIWindowScene)?.keyWindow?.rootViewController?.presentedViewController != nil
+        }
     }
 
     private var isSetupPresented: Bool {

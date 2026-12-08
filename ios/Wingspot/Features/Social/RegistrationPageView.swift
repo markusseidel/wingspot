@@ -62,6 +62,7 @@ struct RegistrationPageView: View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: registration.uppercased()).font(.system(.title2, design: .monospaced, weight: .semibold))
+                    .draggable(registration.uppercased())
                 if let typeName = store?.items.compactMap(\.typeName).first {
                     Text(verbatim: typeName).foregroundStyle(.secondary)
                 }

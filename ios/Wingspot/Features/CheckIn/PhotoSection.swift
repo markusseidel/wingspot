@@ -28,26 +28,35 @@ struct PhotoSection: View {
 
     var body: some View {
         Section {
-            if !photos.isEmpty || !shownExisting.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(shownExisting) { photo in
-                            existingThumbnail(photo)
+            Group {
+                if !photos.isEmpty || !shownExisting.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(shownExisting) { photo in
+                                existingThumbnail(photo)
+                            }
+                            ForEach(Array(photos.enumerated()), id: \.offset) { index, photo in
+                                thumbnail(photo, index: index)
+                            }
                         }
-                        ForEach(Array(photos.enumerated()), id: \.offset) { index, photo in
-                            thumbnail(photo, index: index)
-                        }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
+                }
+                if photos.count < capacity {
+                    // The label closure can't read state from the view, so the text is chosen before it.
+                    let title: LocalizedStringResource = isPreparing ? "Preparing…" : (capacity - photos.count > 1 ? "Add photos" : "Add a photo")
+                    PhotosPicker(selection: $items, maxSelectionCount: capacity - photos.count, selectionBehavior: .ordered, matching: .images) {
+                        Label { Text(title) } icon: { Image(systemName: "photo.on.rectangle") }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .disabled(isPreparing)
                 }
             }
-            if photos.count < capacity {
-                // The label closure can't read state from the view, so the text is chosen before it.
-                let title: LocalizedStringResource = isPreparing ? "Preparing…" : (capacity - photos.count > 1 ? "Add photos" : "Add a photo")
-                PhotosPicker(selection: $items, maxSelectionCount: capacity - photos.count, selectionBehavior: .ordered, matching: .images) {
-                    Label { Text(title) } icon: { Image(systemName: "photo.on.rectangle") }
-                }
-                .disabled(isPreparing)
+            // Pictures dragged over from another app (iPad) go the same way as picked ones.
+            .dropDestination(for: DroppedImage.self) { dropped, _ in
+                guard !isPreparing, photos.count < capacity else { return false }
+                Task { await add(dropped) { $0.data } }
+                return true
             }
         } header: {
             Text("Photos")
@@ -61,7 +70,10 @@ struct PhotoSection: View {
         }
         .onChange(of: items) { _, picked in
             guard !picked.isEmpty else { return }
-            Task { await choose(picked) }
+            Task {
+                await add(picked) { try? await $0.loadTransferable(type: Data.self) }
+                items = []
+            }
         }
         .alert("Couldn't use this picture", isPresented: Binding(get: { failedCount > 0 }, set: { if !$0 { failedCount = 0 } })) {
             Button("OK", role: .cancel) {}
@@ -117,14 +129,14 @@ struct PhotoSection: View {
         }
     }
 
-    /// Loads the picked pictures one after the other, in the order they were picked, and removes their metadata, off the
+    /// Loads the pictures one after the other, in the order they were picked or dropped, and removes their metadata, off the
     /// main thread. A picture that can't be used is skipped and the others are kept.
-    private func choose(_ picked: [PhotosPickerItem]) async {
+    private func add<Picture>(_ pictures: [Picture], load: @MainActor (Picture) async -> Data?) async {
         isPreparing = true
-        defer { isPreparing = false; items = [] }
+        defer { isPreparing = false }
         var failed = 0
-        for item in picked where photos.count < capacity {
-            guard let data = try? await item.loadTransferable(type: Data.self),
+        for picture in pictures where photos.count < capacity {
+            guard let data = await load(picture),
                   let prepared = try? await Task.detached(priority: .userInitiated, operation: { try PhotoPreparer.prepare(data) }).value
             else {
                 failed += 1
@@ -133,5 +145,14 @@ struct PhotoSection: View {
             photos.append(prepared)
         }
         failedCount = failed
+    }
+}
+
+/// Any kind of picture dragged in from another app.
+private struct DroppedImage: Transferable {
+    let data: Data
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(importedContentType: .image) { DroppedImage(data: $0) }
     }
 }

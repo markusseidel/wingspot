@@ -1,6 +1,6 @@
 # Plan: a native iPad app
 
-Status: phases 0 to 3 are built. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
+Status: phases 0 to 4 are built. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
 (universal purchase is not involved, the app is free), running as a real iPad app: full screen, all orientations, Split
 View and Stage Manager, and a layout that uses the space instead of stretching the phone layout. What makes the iPad
 app stand out is the **Flight atlas**: one large map of everything you have flown.
@@ -110,6 +110,9 @@ that turns with a finger.
 - Drag and drop of photos into a check-in; drag a registration or airport out as text.
 - Share cards and the invite QR code sized for the larger screen; the share card keeps its fixed export size.
 - Larger Dynamic Type sizes and German text checked in the wide layouts.
+- Built. Command-period closes sheets like escape. The flight share card is never shown on screen and the year card
+  already fits its sheet, so only the QR code grew. The tab titles make room for the window buttons of a windowed app.
+- Still to try on a real iPad: the escape key, the pointer, dragging photos in and text out.
 
 ### Phase 5: release (about 1 day)
 - Required App Store Connect iPad screenshots (13-inch; 11-inch is optional) in English and German, new App Review

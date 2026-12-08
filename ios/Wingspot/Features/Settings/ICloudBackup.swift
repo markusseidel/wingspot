@@ -153,7 +153,7 @@ struct BackupChooser: ViewModifier {
             .navigationTitle("Restore backup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel", role: .cancel) { showsList = false } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", role: .cancel) { showsList = false }.keyboardShortcut(.cancelAction) }
             }
             .alert("Couldn't download the backup from iCloud Drive", isPresented: $failed) {
                 Button("OK", role: .cancel) {}

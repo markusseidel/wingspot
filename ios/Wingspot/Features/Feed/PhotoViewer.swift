@@ -42,6 +42,7 @@ struct PhotoViewer: View {
                     .foregroundStyle(.white, .white.opacity(0.3))
                     .padding()
             }
+            .keyboardShortcut(.cancelAction)
             .accessibilityLabel("Close")
         }
         // Fades while the photos are pulled away, so it is clear that letting go closes it.

@@ -62,7 +62,7 @@ struct KmlBatchView: View {
         }
         .navigationTitle("KML files")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { onDone() } } }
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { onDone() }.keyboardShortcut(.cancelAction) } }
         .alert("Couldn't save the flights", isPresented: $failed) { Button("OK", role: .cancel) {} } message: { Text("Please try again.") }
         .task { await load() }
     }

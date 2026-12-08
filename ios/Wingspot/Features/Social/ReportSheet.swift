@@ -67,6 +67,7 @@ struct ReportSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(sent ? "Done" : "Cancel") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
                 }
                 if !sent {
                     ToolbarItem(placement: .confirmationAction) {
