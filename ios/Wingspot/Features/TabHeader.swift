@@ -174,8 +174,8 @@ private struct ReadableList: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // nil keeps the system margin, so nothing changes on a screen that is not wider than `width`.
-            .contentMargins(.horizontal, margin > 0 ? margin : nil, for: .scrollContent)
+            // Safe area, not content margins: those are counted from under the iPad sidebar.
+            .safeAreaPadding(.horizontal, margin)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { margin = max(0, ($0 - width) / 2) }
     }
 }
