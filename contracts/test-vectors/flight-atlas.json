@@ -1,0 +1,24 @@
+{
+  "about": "Made-up logbooks and the Flight atlas both apps must work out from them: only flights that count (not refused, this account). Check-in ids are numbers. A route is named as it was last flown, with its flights newest first. year null is all time. airports are ids, most used first.",
+  "airports": {"1": {"code": "FRA", "lat": 50.0333, "lon": 8.5706, "country": "DE"}, "2": {"code": "LHR", "lat": 51.4706, "lon": -0.4619, "country": "GB"}, "3": {"code": "SIN", "lat": 1.3592, "lon": 103.9894, "country": "SG"}, "4": {"code": "MUC", "lat": 48.3538, "lon": 11.7861, "country": "DE"}, "5": {"code": "XXX"}},
+  "cases": [
+    {"name": "an empty logbook", "year": null, "timeZone": "UTC", "flights": [],
+     "expected": {"flights": 0, "km": 0, "years": [], "airports": [], "countries": [], "routes": []}},
+    {"name": "both directions are one route, shown as last flown, distance counts every flight", "year": null, "timeZone": "UTC", "flights": [{"id": 1, "at": "2026-03-01T12:00:00Z", "origin": 1, "destination": 2}, {"id": 2, "at": "2026-03-08T12:00:00Z", "origin": 2, "destination": 1}],
+     "expected": {"flights": 2, "km": 1310, "years": [2026], "airports": [1, 2], "countries": ["DE", "GB"], "routes": [{"name": "LHR-FRA", "flights": [2, 1], "km": 655}]}},
+    {"name": "the most flown route comes first", "year": null, "timeZone": "UTC", "flights": [{"id": 1, "at": "2026-05-01T12:00:00Z", "origin": 1, "destination": 2}, {"id": 2, "at": "2026-03-01T12:00:00Z", "origin": 1, "destination": 4}, {"id": 3, "at": "2026-03-02T12:00:00Z", "origin": 4, "destination": 1}],
+     "expected": {"flights": 3, "km": 1253, "years": [2026], "airports": [1, 4, 2], "countries": ["DE", "GB"], "routes": [{"name": "MUC-FRA", "flights": [3, 2], "km": 299}, {"name": "FRA-LHR", "flights": [1], "km": 655}]}},
+    {"name": "equal count: the most recent decides", "year": null, "timeZone": "UTC", "flights": [{"id": 1, "at": "2026-03-01T12:00:00Z", "origin": 1, "destination": 2}, {"id": 2, "at": "2026-03-02T12:00:00Z", "origin": 1, "destination": 4}],
+     "expected": {"flights": 2, "km": 954, "years": [2026], "airports": [1, 2, 4], "countries": ["DE", "GB"], "routes": [{"name": "FRA-MUC", "flights": [2], "km": 299}, {"name": "FRA-LHR", "flights": [1], "km": 655}]}},
+    {"name": "equal count and date: the name decides, also for the direction", "year": null, "timeZone": "UTC", "flights": [{"id": 1, "at": "2026-03-01T12:00:00Z", "origin": 1, "destination": 4}, {"id": 2, "at": "2026-03-01T12:00:00Z", "origin": 2, "destination": 1}, {"id": 3, "at": "2026-03-01T12:00:00Z", "origin": 1, "destination": 2}],
+     "expected": {"flights": 3, "km": 1609, "years": [2026], "airports": [1, 2, 4], "countries": ["DE", "GB"], "routes": [{"name": "FRA-LHR", "flights": [3, 2], "km": 655}, {"name": "FRA-MUC", "flights": [1], "km": 299}]}},
+    {"name": "the year follows the local time zone, and all years stay listed", "year": 2026, "timeZone": "Europe/Berlin", "flights": [{"id": 1, "at": "2025-12-31T23:30:00Z", "origin": 1, "destination": 2}, {"id": 2, "at": "2026-12-31T23:30:00Z", "origin": 1, "destination": 3}, {"id": 3, "at": "2025-06-01T12:00:00Z", "origin": 1, "destination": 4}],
+     "expected": {"flights": 1, "km": 655, "years": [2027, 2026, 2025], "airports": [1, 2], "countries": ["DE", "GB"], "routes": [{"name": "FRA-LHR", "flights": [1], "km": 655}]}},
+    {"name": "an unknown airport counts, without a distance or a country", "year": null, "timeZone": "UTC", "flights": [{"id": 1, "at": "2026-03-01T12:00:00Z", "origin": 1, "destination": 5}, {"id": 2, "at": "2026-03-02T12:00:00Z", "origin": 1, "destination": 3}],
+     "expected": {"flights": 2, "km": 10278, "years": [2026], "airports": [1, 3, 5], "countries": ["DE", "SG"], "routes": [{"name": "FRA-SIN", "flights": [2], "km": 10278}, {"name": "FRA-XXX", "flights": [1]}]}},
+    {"name": "a flight without both airports counts as a flight only", "year": null, "timeZone": "UTC", "flights": [{"id": 1, "at": "2026-03-01T12:00:00Z", "origin": 1}, {"id": 2, "at": "2025-03-01T12:00:00Z"}],
+     "expected": {"flights": 2, "km": 0, "years": [2026, 2025], "airports": [], "countries": [], "routes": []}},
+    {"name": "a round trip from one airport is its own route and uses the airport once", "year": null, "timeZone": "UTC", "flights": [{"id": 1, "at": "2026-03-01T12:00:00Z", "origin": 4, "destination": 4}, {"id": 2, "at": "2026-03-02T12:00:00Z", "origin": 1, "destination": 4}],
+     "expected": {"flights": 2, "km": 299, "years": [2026], "airports": [4, 1], "countries": ["DE"], "routes": [{"name": "FRA-MUC", "flights": [2], "km": 299}, {"name": "MUC-MUC", "flights": [1], "km": 0}]}}
+  ]
+}
