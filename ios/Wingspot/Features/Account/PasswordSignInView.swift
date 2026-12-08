@@ -37,6 +37,7 @@ struct PasswordSignInView: View {
                 .disabled(isSigning || email.trimmingCharacters(in: .whitespaces).isEmpty || password.isEmpty)
             }
         }
+        .readableList()
         .navigationTitle("Password")
         .navigationBarTitleDisplayMode(.inline)
     }

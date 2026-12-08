@@ -78,6 +78,7 @@ struct LicensesView: View {
                 Text("The full licence texts are in the open-source repository of the app, in docs/THIRD-PARTY-NOTICES.md.")
             }
         }
+        .readableList()
         .navigationTitle("Credits and licences")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -109,6 +110,7 @@ struct ReleaseNotesView: View {
                 ContentUnavailableView("No release notes yet", systemImage: "text.document")
             }
         }
+        .readableList()
         .navigationTitle("What's new")
         .navigationBarTitleDisplayMode(.inline)
         .overlay { if store.isLoading && store.notes.isEmpty { ProgressView() } }

@@ -137,6 +137,7 @@ struct InboxView: View {
                             }
                     }
                 }
+                .readableList()
                 .listStyle(.plain)
             }
         }

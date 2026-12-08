@@ -88,6 +88,7 @@ struct LeaderboardView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle("Leaderboard")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: "\(metric.rawValue)-\(period.rawValue)") { await load() }

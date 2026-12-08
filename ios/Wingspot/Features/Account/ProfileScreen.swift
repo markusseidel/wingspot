@@ -55,6 +55,7 @@ struct ProfileScreen: View {
             // Signed out there is no Settings, but the check-ins and routes are only on this iPhone: the backup is here (#310).
             .navigationDestination(isPresented: $isShowingBackup) {
                 Form { BackupSection() }
+                    .readableList()
                     .navigationTitle("Backup")
                     .navigationBarTitleDisplayMode(.inline)
             }
@@ -257,6 +258,7 @@ private struct ProfileDetailsView: View {
                 Text("Deletes your account, your check-ins, photos, comments and follows on our servers for good.")
             }
         }
+        .readableList()
         .scrollsToTopOnTabTap()
         // Pull to refresh: your profile, and your level and badges.
         .refreshable {

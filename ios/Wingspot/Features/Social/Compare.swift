@@ -83,6 +83,7 @@ struct CompareView: View {
                 Text("Counts include only the check-ins you are allowed to see.")
             }
         }
+        .readableList()
     }
 
     private func side(id: UUID?, name: String) -> some View {

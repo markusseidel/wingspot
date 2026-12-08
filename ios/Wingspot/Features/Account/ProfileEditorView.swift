@@ -135,6 +135,7 @@ struct ProfileEditorView: View {
                 Text("Optional. Shown on your profile.")
             }
         }
+        .readableList()
         // First-time setup is a short form without it, as on Android.
         .pinnedButton("Save", shown: !isFirstSetup, disabled: saveDisabled, action: save)
         .navigationTitle(isFirstSetup ? "Create your profile" : "Edit profile")

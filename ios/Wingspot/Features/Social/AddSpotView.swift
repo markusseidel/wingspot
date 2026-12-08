@@ -59,6 +59,7 @@ struct AddSpotView: View {
                 Text("A new place waits for approval. Until then only you can see it and check in there.")
             }
         }
+        .readableList()
         .navigationTitle("Suggest a place")
         .navigationBarTitleDisplayMode(.inline)
         .alert(message.map { String(localized: $0) } ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {

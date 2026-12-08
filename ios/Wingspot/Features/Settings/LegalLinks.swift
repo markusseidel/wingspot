@@ -64,6 +64,7 @@ struct ImprintView: View {
                 if !LegalLinks.secondContact.isEmpty { Text(verbatim: LegalLinks.secondContact) }
             }
         }
+        .readableList()
         .navigationTitle("Imprint")
         .navigationBarTitleDisplayMode(.inline)
     }

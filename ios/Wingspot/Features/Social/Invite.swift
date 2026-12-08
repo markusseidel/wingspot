@@ -156,6 +156,7 @@ struct InviteView: View {
                 Text("A new code ends the old link and code.")
             }
         }
+        .readableList()
         .navigationTitle("Invite friends")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Make a new invite code?", isPresented: $confirmReset, titleVisibility: .visible) {

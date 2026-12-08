@@ -59,6 +59,7 @@ struct SettingsView: View {
             LegalLinksSection()
             AboutSection()
         }
+        .readableList()
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

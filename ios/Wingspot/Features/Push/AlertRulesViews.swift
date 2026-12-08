@@ -86,6 +86,7 @@ struct AlertRulesView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle("People you get alerts from")
         .navigationBarTitleDisplayMode(.inline)
         .task { await push.loadAlertRules() }

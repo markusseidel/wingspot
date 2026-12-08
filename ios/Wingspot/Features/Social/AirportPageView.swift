@@ -43,6 +43,7 @@ struct AirportPageView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle(Text(verbatim: airport?.code ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: referenceData.database?.dataVersion) {

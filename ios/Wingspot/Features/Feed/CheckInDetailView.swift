@@ -166,6 +166,7 @@ struct CheckInDetailView: View {
             lookup
             commentsSection(store)
         }
+        .readableList()
         .refreshable { await store.load() }
         .sheet(item: $report) { ReportSheet(target: $0) }
         .fullScreenCover(item: $viewing) { PhotoViewer(photos: photos, start: $0) }

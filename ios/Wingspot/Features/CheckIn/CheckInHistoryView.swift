@@ -37,6 +37,7 @@ struct CheckInHistoryView: View {
                         }
                     }
                 }
+                .readableList()
             }
         }
         .navigationTitle("Check-in history")

@@ -70,6 +70,7 @@ struct PersonDetailView: View {
                     .disabled(isWorking)
             }
         }
+        .readableList()
         .task(id: person.id) { progress = await progressStore.progress(of: person.id) }
         .task(id: person.id) {
             let created = feed.personStore(for: person.id)

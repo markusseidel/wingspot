@@ -69,6 +69,7 @@ struct CollectionsView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle("Collections")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -314,6 +315,7 @@ struct CollectionDetailView: View {
                 }
             }
         }
+        .readableList()
         .navigationTitle(entry.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem { CollectionSortMenu(dateKind: $dateKind, ascending: $ascending) } }
