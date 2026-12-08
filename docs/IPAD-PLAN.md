@@ -1,6 +1,6 @@
 # Plan: a native iPad app
 
-Status: phases 0 to 2 are built (2b is in review, #509); phase 3 is in progress. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
+Status: phases 0 to 2 are built; phase 3 is in progress. Goal: the same Wingspot app, with the same bundle ID and the same App Store listing
 (universal purchase is not involved, the app is free), running as a real iPad app: full screen, all orientations, Split
 View and Stage Manager, and a layout that uses the space instead of stretching the phone layout. What makes the iPad
 app stand out is the **Flight atlas**: one large map of everything you have flown.
