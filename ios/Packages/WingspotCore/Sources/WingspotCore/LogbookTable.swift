@@ -1,7 +1,7 @@
 import Foundation
 
 /// One row of the check-in table on tablets.
-public struct LogbookRow: Equatable, Sendable {
+public struct LogbookRow: Equatable, Sendable, Identifiable {
     public enum Kind: String, Sendable { case flown, spotted, airport }
     public let id: UUID
     public let kind: Kind

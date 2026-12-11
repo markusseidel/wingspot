@@ -221,7 +221,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
             contentAlignment = Alignment.TopCenter,
         ) {
         Column(
-            Modifier.fillMaxHeight().widthIn(max = if (wide) contentWidth(split || page is Route.ExploreMap || page is Route.AirportsMap, page != null || formOpen, social.tab) else Dp.Infinity)
+            Modifier.fillMaxHeight().widthIn(max = if (wide) contentWidth(split || page is Route.ExploreMap || page is Route.AirportsMap || page is Route.CheckInHistory, page != null || formOpen, social.tab) else Dp.Infinity)
                 .fillMaxWidth().safeDrawingPadding().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -251,6 +251,8 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                     page is Route.ExploreMap -> ExploreMapPage(app, me, checkInState.all, refState, social)
                     page is Route.AirportsMap -> AirportsMapPage(checkInState.all, refState, social)
                     page is Route.Collections -> CollectionsPage(app, checkInState.all, social, refState)
+                    page is Route.CheckInHistory && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840 && checkInState.all.isNotEmpty() ->
+                        CheckInTable(app, checkInState, checkIn, refState, social::back)
                     page is Route.CheckInHistory -> Scrolling { CheckInHistoryPage(checkInState, checkIn, social::back) }
                     page is Route.CollectionDetail -> CollectionDetailPage(app, page.kind, page.key, checkInState.all, social, refState)
                     page is Route.Leaderboard && me != null -> LeaderboardPage(app, social, me)
