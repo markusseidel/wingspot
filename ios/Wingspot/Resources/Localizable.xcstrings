@@ -1781,16 +1781,6 @@
         }
       }
     },
-    "Check-ins: %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check-ins: %lld"
-          }
-        }
-      }
-    },
     "Chief Pilot" : {
       "localizations" : {
         "de" : {
@@ -8853,6 +8843,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suchen"
+          }
+        }
+      }
+    },
+    "This check-in opens in full once it is uploaded." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Check-in öffnet sich vollständig, sobald er hochgeladen ist."
           }
         }
       }
