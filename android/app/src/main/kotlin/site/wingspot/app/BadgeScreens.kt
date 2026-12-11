@@ -101,6 +101,11 @@ private fun BadgeList(
     }
     // Pull to refresh, as on the iPhone.
     Refreshable(onRefresh, Modifier.fillMaxSize()) {
+    // As many columns as fit, at least 320 dp wide each, like the iPad. One on a phone. The content is at most 1040 dp wide,
+    // next to the 80 dp rail on a wide screen, and the list has 72 dp of margins.
+    val screen = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val room = (if (screen >= 600) minOf(screen - 80, 1040) else screen) - 72
+    val columns = maxOf(1, (room + 24) / (320 + 24))
     LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { LevelHeader(progress) }
         item {
@@ -116,14 +121,20 @@ private fun BadgeList(
         }
         for ((category, badges) in groups) {
             item(key = "h-$category") { Text(categoryTitle(category), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
-            items(badges, key = { it.id }) { badge ->
-                BadgeRow(badge)
-                // Earned badges can be shared as a picture; the hidden ones stay a surprise.
-                if (badge.level > 0 && !badge.isHidden) {
-                    val title = badge.title(langs)
-                    val levelLine = if (badge.isSingle) null else stringResource(R.string.badge_level_of, badge.level, badge.levels.size)
-                    val message = stringResource(R.string.share_badge_message, title)
-                    TextButton(onClick = { onShare(ShareCardModel(badgeWord, title, levelLine, null, message)) }) { Text(stringResource(R.string.invite_share)) }
+            items(badges.chunked(columns), key = { row -> row.first().id }) { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    for (badge in row) Column(Modifier.weight(1f)) {
+                        BadgeRow(badge)
+                        // Earned badges can be shared as a picture; the hidden ones stay a surprise.
+                        if (badge.level > 0 && !badge.isHidden) {
+                            val title = badge.title(langs)
+                            val levelLine = if (badge.isSingle) null else stringResource(R.string.badge_level_of, badge.level, badge.levels.size)
+                            val message = stringResource(R.string.share_badge_message, title)
+                            TextButton(onClick = { onShare(ShareCardModel(badgeWord, title, levelLine, null, message)) }) { Text(stringResource(R.string.invite_share)) }
+                        }
+                    }
+                    // A short last row keeps the width of the others.
+                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
             if (category == "hidden" && progress.hiddenRemaining > 0) {
