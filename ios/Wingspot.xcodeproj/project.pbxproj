@@ -59,6 +59,7 @@
 		7DB7ECD3AFF502A7DA72C73C /* PhotoCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA2AAAE7361A0B6CE91C406E /* PhotoCache.swift */; };
 		8724536D4B58E82924192AC3 /* TermsGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0AEFDA7AFD99199BC8AC184 /* TermsGate.swift */; };
 		877C2BE643978E3CA9B89D4A /* YearReviewShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C9965B36E06F38B2279D77B /* YearReviewShare.swift */; };
+		879F64630DF9DD790687EA19 /* SplitPanes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 700608C8D77F06323894069A /* SplitPanes.swift */; };
 		8913E99C842F2829E7C867AB /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 209C8CF21E217F7220AFD00A /* GoogleSignIn */; };
 		8A1E836A067C7D670EE85441 /* BadgeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887512D89A6F5865C984DC89 /* BadgeStyle.swift */; };
 		8AD778BF9F9D8A593DB6DC77 /* ShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A2B6597262EFD3FAD5D6ACE /* ShareCard.swift */; };
@@ -146,6 +147,7 @@
 		6CA53E0B6C7D19C0B128FFE6 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		6E61A661480E1ED65178DE4B /* WingspotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WingspotApp.swift; sourceTree = "<group>"; };
 		6FD2433D565B1E9974F334CA /* ProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileScreen.swift; sourceTree = "<group>"; };
+		700608C8D77F06323894069A /* SplitPanes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPanes.swift; sourceTree = "<group>"; };
 		769842784C2049C177DB02CD /* PersonCheckInsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonCheckInsSection.swift; sourceTree = "<group>"; };
 		76B04C14C68A65FD24C0D6DD /* WingspotCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WingspotCore; path = Packages/WingspotCore; sourceTree = SOURCE_ROOT; };
 		77D82FE8A46987E818D87346 /* KmlInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KmlInbox.swift; sourceTree = "<group>"; };
@@ -284,6 +286,7 @@
 		3BDC1570A716DBB398F81241 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				700608C8D77F06323894069A /* SplitPanes.swift */,
 				60BCA5440AA98EA8FE6080DA /* TabHeader.swift */,
 				35AC3558947BFD2E26464CD0 /* Account */,
 				F285C314E2D124DE0B3BB75F /* Atlas */,
@@ -616,6 +619,7 @@
 				4427FE8EDAE09F2B68624303 /* ShareSheet.swift in Sources */,
 				27F83E299CBA8188CF0AA61F /* SharingSection.swift in Sources */,
 				1C2D46867AD2760BC25CE5D8 /* SightingSpotRow.swift in Sources */,
+				879F64630DF9DD790687EA19 /* SplitPanes.swift in Sources */,
 				4C998BCC2CB92D06E880A185 /* SpotReview.swift in Sources */,
 				D361AF59D98CF1F47F241FE4 /* SpotSession.swift in Sources */,
 				4B791396F639C699E8BF392C /* Spots.swift in Sources */,
@@ -727,7 +731,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 31;
+				CURRENT_PROJECT_VERSION = 2026120801;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -785,7 +789,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 31;
+				CURRENT_PROJECT_VERSION = 2026120801;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

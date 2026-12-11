@@ -23,6 +23,9 @@ struct ExploreScreen: View {
     /// The busy airports, held here so that a pull on the list can reload them. Nil until the first load.
     @State private var busy: [ActiveAirport]?
     @State private var busyFailed = false
+    /// A wide window shows what a row opens beside the list.
+    @State private var detail: DetailPage?
+    @State private var isWide = false
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespaces) }
     private var isSearching: Bool { trimmed.count >= 2 }
@@ -30,20 +33,22 @@ struct ExploreScreen: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                searchField
-                List {
-                    if isSearching {
-                        results
-                    } else {
-                        NearbyAirportsSection()
-                        if canSearchPeople { BusyAirportsSection(airports: busy, failed: busyFailed) }
+            SplitPanes(detail: $detail, isWide: $isWide) {
+                VStack(spacing: 0) {
+                    searchField
+                    List {
+                        if isSearching {
+                            results
+                        } else {
+                            NearbyAirportsSection()
+                            if canSearchPeople { BusyAirportsSection(airports: busy, failed: busyFailed) }
+                        }
                     }
+                    // Dragging the list or leaving the tab puts the keyboard away, so it never covers the tab bar.
+                    .scrollDismissesKeyboard(.immediately)
+                    .scrollsToTopOnTabTap()
+                    .refreshable { await loadBusy() }
                 }
-                // Dragging the list or leaving the tab puts the keyboard away, so it never covers the tab bar.
-                .scrollDismissesKeyboard(.immediately)
-                .scrollsToTopOnTabTap()
-                .refreshable { await loadBusy() }
             }
             .tabHeader("Explore") {
                 NavigationLink { ExploreMapView() } label: { Image(systemName: "map") }
@@ -111,13 +116,13 @@ struct ExploreScreen: View {
         if canSearchPeople, !people.isEmpty {
             Section("People") {
                 ForEach(people) { person in
-                    NavigationLink { PersonDetailView(person: person) } label: { PersonRow(person: person) }
+                    PaneLink { PersonDetailView(person: person) } label: { PersonRow(person: person) }
                 }
             }
         }
         if canSearchPeople, Self.looksLikeRegistration(trimmed) {
             Section("Aircraft") {
-                NavigationLink { RegistrationPageView(registration: trimmed) } label: {
+                PaneLink { RegistrationPageView(registration: trimmed) } label: {
                     Label {
                         Text("Look up \(trimmed.uppercased())")
                     } icon: {
@@ -129,7 +134,7 @@ struct ExploreScreen: View {
         if !airports.isEmpty {
             Section("Airports") {
                 ForEach(airports) { airport in
-                    NavigationLink { AirportPageView(airportID: airport.id) } label: { AirportRow(airport: airport) }
+                    PaneLink { AirportPageView(airportID: airport.id) } label: { AirportRow(airport: airport) }
                 }
             }
         }
@@ -137,7 +142,7 @@ struct ExploreScreen: View {
             let mine = Dictionary(uniqueKeysWithValues: CheckInCollections(all, userID: account.userID).types.map { ($0.id, $0.count) })
             Section("Aircraft types") {
                 ForEach(types) { type in
-                    NavigationLink { TypePageView(typeCode: type.icaoCode) } label: {
+                    PaneLink { TypePageView(typeCode: type.icaoCode) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: type.icaoCode).font(.headline)
@@ -242,7 +247,7 @@ struct NearbyAirportsSection: View {
                 Text("No airports within 150 km.").foregroundStyle(.secondary)
             } else {
                 ForEach(nearby, id: \.airport.id) { item in
-                    NavigationLink { AirportPageView(airportID: item.airport.id) } label: {
+                    PaneLink { AirportPageView(airportID: item.airport.id) } label: {
                         AirportRow(airport: item.airport, distanceKm: item.distanceKm)
                     }
                 }
@@ -294,7 +299,7 @@ struct BusyAirportsSection: View {
                 Text("Nothing yet this week.").foregroundStyle(.secondary)
             } else {
                 ForEach(airports ?? []) { airport in
-                    NavigationLink { AirportPageView(airportID: airport.airportID) } label: {
+                    PaneLink { AirportPageView(airportID: airport.airportID) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: airport.code).font(.headline)
