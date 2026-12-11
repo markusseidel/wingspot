@@ -731,4 +731,15 @@
     <string name="atlas_people">Personen</string>
     <string name="atlas_people_note">Nur die Flüge, die diese Person mit dir teilt.</string>
     <string name="atlas_people_failed">Die Flüge dieser Person konnten nicht geladen werden.</string>
+    <string name="logbook_search">Kennzeichen, Flug, Flughafen oder Typ</string>
+    <string name="logbook_all">Alle</string>
+    <string name="logbook_all_time">Gesamt</string>
+    <string name="logbook_count">Check-ins: %1$d</string>
+    <string name="col_date">Datum</string>
+    <string name="col_route">Route</string>
+    <string name="col_flight">Flug</string>
+    <string name="col_registration">Kennzeichen</string>
+    <string name="col_type">Typ</string>
+    <string name="col_distance">Entfernung</string>
+    <string name="col_status">Status</string>
 </resources>

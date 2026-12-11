@@ -1,12 +1,12 @@
 # Logbook as a table on tablets (L1)
 
-Status: plan, nothing built. Needs a yes from the owner before building.
+Status: built on both apps (L1a to L1c), one change from the plan: a row does not open a page in a right pane, because the history has no page for a check-in yet (iOS rows are not tappable today, Android rows have an edit and delete menu, which the table keeps). Opening a check-in beside the table is a separate step.
 Part of the tablet work, see [the atlas and tablet plan](ATLAS-AND-ANDROID-TABLETS.md).
 
 ## What it is
 
 On the iPad and on Android tablets (wide windows) the check-in history is a table: one row per check-in, columns you can
-sort, and a filter on top. Tap a row and the page opens in the right pane, like Feed and Explore. On a phone nothing
+sort, and a filter on top. On a phone nothing
 changes: it stays the list of cards.
 
 ## Where it lives
