@@ -710,4 +710,17 @@
     <string name="comment_deleted">Kommentar gelöscht</string>
     <string name="delete_comment_failed">Der Kommentar konnte nicht gelöscht werden. Bitte prüfe deine Verbindung und versuche es erneut.</string>
     <string name="route_too_long">Zu lang für die kleine Karte. Tippe für die große Ansicht.</string>
+    <!-- Der Flugatlas (Tablets) -->
+    <string name="tab_atlas">Flugatlas</string>
+    <string name="atlas_no_flights">Noch keine Flüge</string>
+    <string name="atlas_no_flights_text">Deine eingecheckten Flüge erscheinen hier.</string>
+    <string name="atlas_year">Jahr</string>
+    <string name="atlas_all_time">Gesamt</string>
+    <string name="atlas_flights">Flüge</string>
+    <string name="atlas_distance">Entfernung</string>
+    <string name="atlas_airports">Flughäfen</string>
+    <string name="atlas_countries">Länder</string>
+    <string name="atlas_routes">Strecken</string>
+    <string name="atlas_all_routes">Alle Strecken</string>
+    <string name="atlas_route_note">Die gestrichelten Linien sind der kürzeste Weg. Importierte Routen bleiben auf dem Gerät, das sie importiert hat: Erstelle dort ein Backup und stelle es hier wieder her.</string>
 </resources>

@@ -710,4 +710,17 @@
     <string name="comment_deleted">Comment deleted</string>
     <string name="delete_comment_failed">Couldn\'t delete this comment. Please check your connection and try again.</string>
     <string name="route_too_long">Too long for the small map. Tap to open it larger.</string>
+    <!-- The Flight atlas (tablets) -->
+    <string name="tab_atlas">Flight atlas</string>
+    <string name="atlas_no_flights">No flights yet</string>
+    <string name="atlas_no_flights_text">Flights you check in appear here.</string>
+    <string name="atlas_year">Year</string>
+    <string name="atlas_all_time">All time</string>
+    <string name="atlas_flights">Flights</string>
+    <string name="atlas_distance">Distance</string>
+    <string name="atlas_airports">Airports</string>
+    <string name="atlas_countries">Countries</string>
+    <string name="atlas_routes">Routes</string>
+    <string name="atlas_all_routes">All routes</string>
+    <string name="atlas_route_note">The dashed lines are the shortest way. The routes you imported stay on the device that imported them: create a backup there and restore it here.</string>
 </resources>

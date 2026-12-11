@@ -160,11 +160,15 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     val showTabs = !formOpen && page == null
     // Same order and symbols as the iPhone app: Feed, Explore, Check in, Badges, Profile. The middle one opens
     // the check-in form straight away instead of switching tabs, like the iPhone's sheet (docs/UX-RULES-AUDIT.md E).
-    val tabs = listOf(
+    // The Flight atlas is only in a wide window, after Explore, as in the iPad's sidebar.
+    val tabs = listOfNotNull(
         Triple(Tab.FEED, R.string.tab_feed, R.drawable.ic_tab_feed), Triple(Tab.EXPLORE, R.string.tab_explore, R.drawable.ic_tab_explore),
+        if (wide) Triple(Tab.ATLAS, R.string.tab_atlas, R.drawable.ic_glyph_globe) else null,
         Triple(Tab.CHECK_IN, R.string.tab_check_in, R.drawable.ic_tab_check_in), Triple(Tab.BADGES, R.string.tab_badges, R.drawable.ic_tab_badges),
         Triple(Tab.PROFILE, R.string.tab_profile, R.drawable.ic_tab_profile),
     )
+    // A window that turns narrow while the atlas is shown goes back to Explore.
+    LaunchedEffect(wide) { if (!wide && social.tab == Tab.ATLAS) social.tab = Tab.EXPLORE }
     // A tap on the shown tab scrolls it to the top. From another tab it only shows the tab, where it was left.
     val onTab: (Tab) -> Unit = { tab ->
         when {
@@ -272,6 +276,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                         ) { FeedTab(social, it, announcements, checkIn) }
                         // ExploreTab scrolls by itself, as ProfileTab does.
                         Tab.EXPLORE -> ExploreTab(app, social, me, refState, checkInState.all)
+                        Tab.ATLAS -> FlightAtlasTab(app, checkInState.all, refState, social, onCheckIn = checkIn::open)
                         // Never shown: the Check in tab opens the form (see the tab bar above).
                         Tab.CHECK_IN -> Unit
                         Tab.BADGES -> {
@@ -301,7 +306,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
 private fun contentWidth(isMap: Boolean, isPage: Boolean, tab: Tab): Dp = when {
     isMap -> Dp.Infinity
     isPage -> 700.dp
-    tab == Tab.EXPLORE -> Dp.Infinity
+    tab == Tab.EXPLORE || tab == Tab.ATLAS -> Dp.Infinity
     tab == Tab.BADGES -> 1040.dp
     else -> 700.dp
 }

@@ -34,6 +34,15 @@ class Prefs(context: Context) {
         prefs.edit().putString("collectionDate", date.name).putBoolean("collectionAscending", ascending).apply()
     }
 
+    /** True once the note in the Flight atlas about routes that stay on the device that imported them was dismissed. Compose reads it. */
+    var atlasRouteNoteDismissed: Boolean by mutableStateOf(prefs.getBoolean("atlasRouteNoteDismissed", false))
+        private set
+
+    fun dismissAtlasRouteNote() {
+        atlasRouteNoteDismissed = true
+        prefs.edit().putBoolean("atlasRouteNoteDismissed", true).apply()
+    }
+
     /** False when the server switched the KML import off. On until the server says otherwise. Compose reads it. */
     var kmlImportOn: Boolean by mutableStateOf(prefs.getBoolean("kmlImportOn", true))
         private set
