@@ -4,14 +4,22 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +31,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -38,12 +49,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.util.UUID
 import kotlinx.coroutines.delay
@@ -141,40 +154,66 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     LaunchedEffect(deleteFailed) {
         if (deleteFailed) { snackbar.showSnackbar(deleteFailedText); app.pendingDelete.clearFailed() }
     }
+    // From 600 dp the tabs move to a rail on the left and the content keeps a readable width, like on the iPad.
+    // The window decides, not the device: a phone turned sideways or a small window stays a phone.
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+    val showTabs = !formOpen && page == null
+    // Same order and symbols as the iPhone app: Feed, Explore, Check in, Badges, Profile. The middle one opens
+    // the check-in form straight away instead of switching tabs, like the iPhone's sheet (docs/UX-RULES-AUDIT.md E).
+    val tabs = listOf(
+        Triple(Tab.FEED, R.string.tab_feed, R.drawable.ic_tab_feed), Triple(Tab.EXPLORE, R.string.tab_explore, R.drawable.ic_tab_explore),
+        Triple(Tab.CHECK_IN, R.string.tab_check_in, R.drawable.ic_tab_check_in), Triple(Tab.BADGES, R.string.tab_badges, R.drawable.ic_tab_badges),
+        Triple(Tab.PROFILE, R.string.tab_profile, R.drawable.ic_tab_profile),
+    )
+    // A tap on the shown tab scrolls it to the top. From another tab it only shows the tab, where it was left.
+    val onTab: (Tab) -> Unit = { tab ->
+        when {
+            tab == Tab.CHECK_IN -> checkIn.open()
+            tab == social.tab -> tabScrolls.launch { social.scrollToTop(tab) }
+            else -> social.tab = tab
+        }
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (!formOpen && page == null) Column {
+            if (showTabs) Column {
             SpotSessionBar(checkInState, checkIn)
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
-                // Same order and symbols as the iPhone app: Feed, Explore, Check in, Badges, Profile. The middle one opens
-                // the check-in form straight away instead of switching tabs, like the iPhone's sheet (docs/UX-RULES-AUDIT.md E).
-                for ((tab, label, icon) in listOf(
-                    Triple(Tab.FEED, R.string.tab_feed, R.drawable.ic_tab_feed), Triple(Tab.EXPLORE, R.string.tab_explore, R.drawable.ic_tab_explore),
-                    Triple(Tab.CHECK_IN, R.string.tab_check_in, R.drawable.ic_tab_check_in), Triple(Tab.BADGES, R.string.tab_badges, R.drawable.ic_tab_badges),
-                    Triple(Tab.PROFILE, R.string.tab_profile, R.drawable.ic_tab_profile),
-                )) NavigationBarItem(
-                    selected = social.tab == tab,
-                    // A tap on the shown tab scrolls it to the top. From another tab it only shows the tab, where it was left.
-                    onClick = {
-                        when {
-                            tab == Tab.CHECK_IN -> checkIn.open()
-                            tab == social.tab -> tabScrolls.launch { social.scrollToTop(tab) }
-                            else -> social.tab = tab
-                        }
-                    },
+            if (!wide) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                for ((tab, label, icon) in tabs) NavigationBarItem(
+                    selected = social.tab == tab, onClick = { onTab(tab) },
                     icon = { Icon(painterResource(icon), contentDescription = null) }, label = { Text(stringResource(label)) }, colors = tabColors(), modifier = Modifier.testTag("tab-$tab"),
                 )
             }
             }
         },
     ) { padding ->
-        Column(
+        // The rail stands beside the content, not above it, and gives the content what is left.
+        Row(
             Modifier.fillMaxSize().padding(padding)
                 // Where a button is pinned to the bottom, the system bars count once, or it floats high above the keyboard.
-                .then(if (formOpen || page is Route.EditProfile) Modifier.consumeWindowInsets(padding) else Modifier)
-                .safeDrawingPadding().padding(horizontal = 16.dp),
+                .then(if (formOpen || page is Route.EditProfile) Modifier.consumeWindowInsets(padding) else Modifier),
+        ) {
+        if (wide && showTabs) NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+            for ((tab, label, icon) in tabs) NavigationRailItem(
+                selected = social.tab == tab, onClick = { onTab(tab) },
+                icon = { Icon(painterResource(icon), contentDescription = null) }, label = { Text(stringResource(label)) },
+                colors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurface, unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+                modifier = Modifier.testTag("tab-$tab"),
+            )
+        }
+        Box(
+            Modifier.weight(1f).fillMaxHeight()
+                .then(if (wide && showTabs) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)) else Modifier),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+        Column(
+            Modifier.fillMaxHeight().widthIn(max = if (wide) contentWidth(page is Route.ExploreMap || page is Route.AirportsMap, page != null || formOpen, social.tab) else Dp.Infinity)
+                .fillMaxWidth().safeDrawingPadding().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalCheckIns provides checkInState.all) {
@@ -250,7 +289,21 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                 }
             }
         }
+        }
+        }
     }
+}
+
+/**
+ * How wide the content is on a wide screen, the same as on the iPad: 700 dp, 1040 dp for the badges, and the whole
+ * width for the maps and the Explore list.
+ */
+private fun contentWidth(isMap: Boolean, isPage: Boolean, tab: Tab): Dp = when {
+    isMap -> Dp.Infinity
+    isPage -> 700.dp
+    tab == Tab.EXPLORE -> Dp.Infinity
+    tab == Tab.BADGES -> 1040.dp
+    else -> 700.dp
 }
 
 @Composable

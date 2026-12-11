@@ -1,6 +1,6 @@
 # Plan: atlas extras and Android tablets
 
-Status: T1 is built (the atlas rules on Android), the rest is planned. Follows [the iPad plan](IPAD-PLAN.md), where phases 0 to 4 are built.
+Status: T1 and T2 are built, the rest is planned.
 
 Rule for everything here: **iOS and Android get the same functionality and the same look.** A feature is done when both
 apps have it. The rules live in `contracts/test-vectors/` and both apps pass the same vectors.
@@ -15,8 +15,9 @@ apps have it. The rules live in `contracts/test-vectors/` and both apps pass the
 
 1. **T1, atlas rules on Android (built).** The route list, year filter and totals in `core` (Kotlin), from
    `contracts/test-vectors/flight-atlas.json`. Tests only, no screen.
-2. **T2, Android tablet layout.** Navigation rail from 600 dp, wide screens use the width with the same readable widths as
-   the iPad (700, 1040), list and detail from 840 dp where it helps. Decided by window size class, never by device type.
+2. **T2, Android tablet layout (built).** Navigation rail from 600 dp, the same readable widths as the iPad (700, 1040 for
+   badges, the whole width for Explore and the maps), badges in columns. Decided by the window width, never by device
+   type. No list and detail: the iPad does not have it either, so it waits for real use.
 3. **T3, the atlas screen on Android.** Same panel as the iPad: year filter, totals, route list sorted by how often
    flown, tap a route or a row to highlight it and list its flights, tap a flight to open it. Solid line for a stored
    route, dashed for the shortest way. Same note about backup and restore.
