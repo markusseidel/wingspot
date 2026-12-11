@@ -196,6 +196,14 @@ struct FlightAtlasScreen: View {
                     LabeledContent("Distance") { Text(verbatim: unit.format(km: atlas.km)) }
                     LabeledContent("Airports") { Text(atlas.airportIDs.count, format: .number) }
                     LabeledContent("Countries") { Text(atlas.countries.count, format: .number) }
+                    AtlasShareButton(
+                        pairs: shortestWays(atlas), title: year.map(String.init) ?? String(localized: "All time"),
+                        totals: [
+                            (atlas.flights.formatted(), "Flights"), (unit.format(km: atlas.km), "Distance"),
+                            (atlas.airportIDs.count.formatted(), "Airports"), (atlas.countries.count.formatted(), "Countries"),
+                        ],
+                        name: account.profile?.displayName ?? account.profile?.username ?? ""
+                    )
                 }
                 Section("Routes") {
                     ForEach(atlas.routes) { route in
@@ -212,6 +220,14 @@ struct FlightAtlasScreen: View {
                     }
                 }
             }
+        }
+    }
+
+    /// The airport pairs of the routes, for the picture: never the stored routes.
+    private func shortestWays(_ atlas: FlightAtlas) -> [(GeoCoordinate, GeoCoordinate)] {
+        atlas.routes.compactMap { route in
+            guard let from = airports[route.id[0]], let to = airports[route.id[1]], from.id != to.id else { return nil }
+            return (from.coordinate, to.coordinate)
         }
     }
 

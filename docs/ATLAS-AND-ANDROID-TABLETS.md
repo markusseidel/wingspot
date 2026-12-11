@@ -21,7 +21,7 @@ apps have it. The rules live in `contracts/test-vectors/` and both apps pass the
 3. **T3, the atlas screen on Android (built).** Same panel as the iPad: year filter, totals, route list sorted by how often
    flown, tap a route or a row to highlight it and list its flights, tap a flight to open it. Solid line for a stored
    route, dashed for the shortest way. Same note about backup and restore.
-4. **E1, share the atlas as a picture** (both apps in one step).
+4. **E1, share the atlas as a picture (built)** (both apps in one step).
 5. **E2, replay by year** (both apps in one step).
 6. **E3, friends' routes** only if the owner wants it (see below).
 7. **Release.** Play Store tablet screenshots (7 and 10 inch), beta notes, one build per platform.

@@ -60,7 +60,7 @@ object ShareCards {
         return bitmap
     }
 
-    private fun text(canvas: Canvas, text: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean) {
+    internal fun text(canvas: Canvas, text: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean) {
         canvas.drawText(text, x, y, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; this.color = color; if (bold) typeface = Typeface.DEFAULT_BOLD })
     }
 
@@ -82,15 +82,19 @@ object ShareCards {
     }
 
     /** Draws the card, saves it in the cache and opens the share sheet with the picture and the text. */
-    suspend fun share(app: WingspotApp, context: Context, me: String, model: ShareCardModel) {
+    suspend fun share(app: WingspotApp, context: Context, me: String, model: ShareCardModel) =
+        send(app, context, me, model.message) { name, code -> render(model, name, code) }
+
+    /** The same for any picture: [draw] gets the name of the person and their invite code. */
+    suspend fun send(app: WingspotApp, context: Context, me: String, message: String, draw: (String, String?) -> Bitmap) {
         val name = try { app.social.person(me)?.who.orEmpty() } catch (e: ApiException) { "" }
         val code = try { app.social.myInviteCode() } catch (e: ApiException) { null }
         val uri = withContext(Dispatchers.Default) {
             val file = File(context.cacheDir, "share/wingspot-card.png").also { it.parentFile?.mkdirs() }
-            file.outputStream().use { render(model, name, code).compress(Bitmap.CompressFormat.PNG, 100, it) }
+            file.outputStream().use { draw(name, code).compress(Bitmap.CompressFormat.PNG, 100, it) }
             FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         }
-        val text = if (code != null) model.message + " " + context.getString(R.string.invite_share_text, code, InviteLink.url(code)) else model.message
+        val text = if (code != null) (message + " ").trimStart() + context.getString(R.string.invite_share_text, code, InviteLink.url(code)) else message
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
