@@ -98,9 +98,10 @@ fun CheckInTable(
     }
     val years = state.all.map { it.occurredAt.atZone(zone).year }.distinct().sortedDescending()
     val shown = LogbookTable.rows(rows, search, kind, year, zone, sort, ascending)
+    // A check-in that the filter or search has hidden closes its pane.
+    val open = selected?.let { id -> if (shown.any { it.id == id }) byId[id] else null }
     fun sortBy(key: LogbookTable.SortKey) { if (sort == key) ascending = !ascending else { sort = key; ascending = key != LogbookTable.SortKey.DATE && key != LogbookTable.SortKey.DISTANCE } }
 
-    val open = selected?.let { byId[it] }
     Row(Modifier.fillMaxSize()) {
     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PageHeader(stringResource(R.string.check_in_history), onBack)

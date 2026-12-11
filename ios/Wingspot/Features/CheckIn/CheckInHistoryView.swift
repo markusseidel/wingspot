@@ -94,7 +94,8 @@ struct CheckInHistoryView: View {
 
     private var table: some View {
         let byID = Dictionary(uniqueKeysWithValues: checkIns.map { ($0.id, $0) })
-        let open = selection.flatMap { byID[$0] }
+        // A check-in that the filter or search has hidden closes its pane.
+        let open = selection.flatMap { id in shown.contains { $0.id == id } ? byID[id] : nil }
         return HStack(spacing: 0) {
             tableBody(byID)
             if let open {
