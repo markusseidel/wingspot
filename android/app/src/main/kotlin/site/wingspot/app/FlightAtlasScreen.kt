@@ -117,9 +117,14 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
 
     var year by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedPair by rememberSaveable { mutableStateOf<List<Long>?>(null) }
-    val atlas = remember(flights, year, airports, countries) {
+    // The replay (E2): while it runs or is stepped, the flights up to and including this year count, whatever year is picked.
+    var replayYear by remember { mutableStateOf<Int?>(null) }
+    val zone = ZoneId.systemDefault()
+    val allYears = remember(flights) { flights.map { it.at.atZone(zone).year }.distinct().sorted() }
+    val counted = remember(flights, replayYear) { replayYear?.let { last -> flights.filter { it.at.atZone(zone).year <= last } } ?: flights }
+    val atlas = remember(counted, year, replayYear, airports, countries) {
         FlightAtlas.of(
-            flights, year, ZoneId.systemDefault(),
+            counted, if (replayYear == null) year else null, zone,
             coordinate = { id -> airports[id]?.let { GeoCoordinate(it.latitude, it.longitude) } }, country = { countries[it] },
         )
     }
@@ -170,8 +175,35 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
                     }
                     item {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = year == null, onClick = { year = null }, label = { Text(stringResource(R.string.atlas_all_time)) })
-                            for (y in atlas.years) FilterChip(selected = year == y, onClick = { year = y }, label = { Text(y.toString()) })
+                            if (replayYear != null) FilterChip(selected = true, onClick = {}, label = { Text(replayYear.toString()) })
+                            else {
+                                FilterChip(selected = year == null, onClick = { year = null }, label = { Text(stringResource(R.string.atlas_all_time)) })
+                                for (y in atlas.years) FilterChip(selected = year == y, onClick = { year = y }, label = { Text(y.toString()) })
+                            }
+                        }
+                    }
+                    item {
+                        // About a second per year, oldest first; with animations off the button steps one year at a time.
+                        val noMotion = android.provider.Settings.Global.getFloat(
+                            androidx.compose.ui.platform.LocalContext.current.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+                        ) == 0f
+                        var running by remember { mutableStateOf(false) }
+                        LaunchedEffect(running) {
+                            if (!running) return@LaunchedEffect
+                            selectedPair = null
+                            for (y in allYears) { replayYear = y; kotlinx.coroutines.delay(1000) }
+                            replayYear = null; year = null; running = false
+                        }
+                        // Leaving the atlas ends the replay.
+                        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { replayYear = null } }
+                        when {
+                            running -> TextButton(onClick = { running = false; replayYear = null; year = null }, modifier = Modifier.testTag("atlas-replay")) { Text(stringResource(R.string.atlas_stop_replay)) }
+                            noMotion -> TextButton(onClick = {
+                                selectedPair = null
+                                replayYear = allYears.firstOrNull { it > (replayYear ?: Int.MIN_VALUE) }
+                                if (replayYear == null) year = null
+                            }, modifier = Modifier.testTag("atlas-replay")) { Text(stringResource(R.string.atlas_next_year)) }
+                            else -> TextButton(onClick = { running = true }, modifier = Modifier.testTag("atlas-replay")) { Text(stringResource(R.string.atlas_replay)) }
                         }
                     }
                     item { Total(R.string.atlas_flights, "%,d".format(atlas.flights)) }

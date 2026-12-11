@@ -15,6 +15,10 @@ struct FlightAtlasScreen: View {
     @AppStorage(DistanceUnit.storageKey) private var unit = DistanceUnit.kilometres
     /// `nil` is all time.
     @State private var year: Int?
+    /// While the replay runs or is stepped: the flights up to and including this year count. `nil` when not replaying.
+    @State private var replayYear: Int?
+    @State private var replay: Task<Void, Never>?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var airports: [Int: Airport] = [:]
     @State private var countries: [Int: String] = [:]
     @State private var isLoading = true
@@ -50,9 +54,12 @@ struct FlightAtlasScreen: View {
                 originCode: $0.originCode, destinationCode: $0.destinationCode, date: $0.occurredAt
             )
         }
+        let allYears = FlightAtlas(flights, year: nil, timeZone: .current, coordinate: { _ in nil }, country: { _ in nil }).years
         let ids = Set(flights.flatMap { [$0.originID, $0.destinationID].compactMap { $0 } })
+        // The replay shows everything up to its year, whatever year is picked.
+        let counted = Self.flights(flights, upTo: replayYear)
         let atlas = FlightAtlas(
-            flights, year: year, timeZone: .current,
+            counted, year: replayYear == nil ? year : nil, timeZone: .current,
             coordinate: { airports[$0]?.coordinate }, country: { countries[$0] }
         )
         // A navigation stack so that a tapped flight opens over the whole atlas.
@@ -80,13 +87,14 @@ struct FlightAtlasScreen: View {
                     HStack(spacing: 0) {
                         map(atlas)
                         Divider()
-                        panel(atlas).frame(width: 300)
+                        panel(atlas, allYears: allYears).frame(width: 300)
                     }
                 }
             }
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
         .task(id: Set(flights.map(\.id))) { await readTracks(flights.map(\.id)) }
+        .onDisappear { replay?.cancel(); replayYear = nil }
         // The chosen route can drop out with the year.
         .onChange(of: atlas.routes.map(\.id)) { if let selected, !atlas.routes.contains(where: { $0.id == selected }) { self.selected = nil } }
         .onChange(of: selected) { turnGlobe(to: lines(atlas).first { $0.id == selected }, airports: selected) }
@@ -164,7 +172,7 @@ struct FlightAtlasScreen: View {
         }
     }
 
-    @ViewBuilder private func panel(_ atlas: FlightAtlas) -> some View {
+    @ViewBuilder private func panel(_ atlas: FlightAtlas, allYears: [Int]) -> some View {
         if let route = atlas.routes.first(where: { $0.id == selected }) {
             List {
                 Section {
@@ -188,10 +196,15 @@ struct FlightAtlasScreen: View {
                     }
                 }
                 Section {
-                    Picker("Year", selection: $year) {
-                        Text("All time").tag(Int?.none)
-                        ForEach(atlas.years, id: \.self) { Text(verbatim: String($0)).tag(Int?.some($0)) }
+                    if let replayYear {
+                        LabeledContent("Year") { Text(verbatim: String(replayYear)) }
+                    } else {
+                        Picker("Year", selection: $year) {
+                            Text("All time").tag(Int?.none)
+                            ForEach(atlas.years, id: \.self) { Text(verbatim: String($0)).tag(Int?.some($0)) }
+                        }
                     }
+                    replayButton(years: allYears)
                     LabeledContent("Flights") { Text(atlas.flights, format: .number) }
                     LabeledContent("Distance") { Text(verbatim: unit.format(km: atlas.km)) }
                     LabeledContent("Airports") { Text(atlas.airportIDs.count, format: .number) }
@@ -221,6 +234,48 @@ struct FlightAtlasScreen: View {
                 }
             }
         }
+    }
+
+    /// The routes appear year by year, oldest first, and stay (E2). About a second per year, then it ends on all time.
+    /// With Reduce Motion nothing moves by itself: the button steps one year at a time.
+    @ViewBuilder private func replayButton(years: [Int]) -> some View {
+        let ascending = years.sorted()
+        if replayYear != nil, !reduceMotion {
+            Button("Stop replay", systemImage: "stop.fill") { endReplay() }
+        } else if !ascending.isEmpty {
+            Button(reduceMotion ? "Next year" : "Replay", systemImage: reduceMotion ? "forward.frame.fill" : "play.fill") {
+                selected = nil
+                if reduceMotion {
+                    // The step after the last year ends the replay.
+                    let next = ascending.first { $0 > (replayYear ?? .min) }
+                    replayYear = next
+                    if next == nil { year = nil }
+                } else {
+                    replay = Task {
+                        for y in ascending {
+                            replayYear = y
+                            try? await Task.sleep(for: .seconds(1))
+                            if Task.isCancelled { return }
+                        }
+                        endReplay()
+                    }
+                }
+            }
+        }
+    }
+
+    private static func flights(_ flights: [FlightAtlas.Flight], upTo last: Int?) -> [FlightAtlas.Flight] {
+        guard let last else { return flights }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return flights.filter { calendar.component(.year, from: $0.date) <= last }
+    }
+
+    private func endReplay() {
+        replay?.cancel()
+        replay = nil
+        replayYear = nil
+        year = nil
     }
 
     /// The airport pairs of the routes, for the picture: never the stored routes.

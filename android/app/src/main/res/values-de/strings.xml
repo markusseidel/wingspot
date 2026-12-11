@@ -725,4 +725,7 @@
     <string name="atlas_route_note">Die gestrichelten Linien sind der kürzeste Weg. Importierte Routen bleiben auf dem Gerät, das sie importiert hat: Erstelle dort ein Backup und stelle es hier wieder her.</string>
     <string name="nothing_selected">Nichts ausgewählt</string>
     <string name="choose_from_list">Wähle einen Eintrag aus der Liste.</string>
+    <string name="atlas_replay">Abspielen</string>
+    <string name="atlas_stop_replay">Wiedergabe beenden</string>
+    <string name="atlas_next_year">Nächstes Jahr</string>
 </resources>

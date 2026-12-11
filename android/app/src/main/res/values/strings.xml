@@ -725,4 +725,7 @@
     <string name="atlas_route_note">The dashed lines are the shortest way. The routes you imported stay on the device that imported them: create a backup there and restore it here.</string>
     <string name="nothing_selected">Nothing selected</string>
     <string name="choose_from_list">Choose an item from the list.</string>
+    <string name="atlas_replay">Replay</string>
+    <string name="atlas_stop_replay">Stop replay</string>
+    <string name="atlas_next_year">Next year</string>
 </resources>
