@@ -19,6 +19,8 @@ struct CheckInHistoryView: View {
     @State private var year: Int?
     @State private var sortOrder = [KeyPathComparator(\LogbookRow.date, order: .reverse)]
     @State private var km = [UUID: Int]()
+    /// The row whose check-in is open beside the table (docs/LOGBOOK-OPEN-CHECKIN-PLAN.md).
+    @State private var selection: UUID?
 
     /// Signed in: this account's check-ins plus those made before signing in. Signed out: everything on this
     /// iPhone, because the check-ins stay here after signing out.
@@ -92,7 +94,41 @@ struct CheckInHistoryView: View {
 
     private var table: some View {
         let byID = Dictionary(uniqueKeysWithValues: checkIns.map { ($0.id, $0) })
-        return VStack(spacing: 0) {
+        // A check-in that the filter or search has hidden closes its pane.
+        let open = selection.flatMap { id in shown.contains { $0.id == id } ? byID[id] : nil }
+        return HStack(spacing: 0) {
+            tableBody(byID)
+            if let open {
+                Divider()
+                openPane(open).frame(width: 400)
+            }
+        }
+        .searchable(text: $search, prompt: "Registration, flight, airport or type")
+        .task(id: LoadKey(ids: checkIns.map(\.id), dataVersion: referenceData.database?.dataVersion)) { await loadDistances() }
+    }
+
+    /// An uploaded check-in opens in full. One that is still waiting or was not accepted has no page on the server yet.
+    @ViewBuilder private func openPane(_ checkIn: LocalCheckIn) -> some View {
+        NavigationStack {
+            if checkIn.syncState == SyncState.synced.rawValue {
+                CheckInLoaderView(id: checkIn.id)
+            } else {
+                List {
+                    CheckInRow(checkIn: checkIn)
+                    Text("This check-in opens in full once it is uploaded.").foregroundStyle(.secondary)
+                }
+            }
+        }
+        .id(checkIn.id)
+        .overlay(alignment: .topTrailing) {
+            Button { selection = nil } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }
+                .padding(12)
+                .accessibilityLabel("Close")
+        }
+    }
+
+    private func tableBody(_ byID: [UUID: LocalCheckIn]) -> some View {
+        VStack(spacing: 0) {
             HStack {
                 Picker("Kind", selection: $kind) {
                     Text("All").tag(LogbookRow.Kind?.none)
@@ -112,25 +148,26 @@ struct CheckInHistoryView: View {
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
-            Table(shown, sortOrder: $sortOrder) {
+            Table(shown, selection: $selection, sortOrder: $sortOrder) {
                 TableColumn("Date", value: \.date) { row in
                     Text(row.date, format: byID[row.id]?.timeKnown == false ? .dateTime.day().month().year() : .dateTime.day().month().year().hour().minute())
                 }
+                .width(min: 150, ideal: 190)
                 TableColumn("Route", value: \.routeText) { Text(verbatim: $0.routeText).monospaced() }
+                    .width(min: 110, ideal: 130)
                 TableColumn("Flight", value: \.flightText) { Text(verbatim: $0.flightText) }
                 TableColumn("Registration", value: \.registrationText) { Text(verbatim: $0.registrationText) }
                 TableColumn("Type", value: \.typeText) { Text(verbatim: $0.typeText) }
                 TableColumn("Distance", value: \.kmValue) { row in
                     Text(verbatim: row.km.map { unit.format(km: $0) } ?? "")
                 }
+                .width(min: 80, ideal: 100)
                 TableColumn("Status") { row in
                     if let checkIn = byID[row.id] { CheckInRow.statusIcon(checkIn) }
                 }
                 .width(60)
             }
         }
-        .searchable(text: $search, prompt: "Registration, flight, airport or type")
-        .task(id: LoadKey(ids: checkIns.map(\.id), dataVersion: referenceData.database?.dataVersion)) { await loadDistances() }
     }
 
     private struct LoadKey: Equatable {

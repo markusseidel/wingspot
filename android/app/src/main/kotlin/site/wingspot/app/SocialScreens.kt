@@ -374,7 +374,7 @@ private data class FlownTrack(val route: site.wingspot.core.FlownRoute, val line
 
 /** One check-in on its own page: who, when and what, the photos, salute, and the comments with a field to write a new one. */
 @Composable
-fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewModel, id: String, me: String, reference: ReferenceState = ReferenceState()) {
+fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewModel, id: String, me: String, reference: ReferenceState = ReferenceState(), onBack: () -> Unit = model::back) {
     val scope = rememberCoroutineScope()
     val feed by model.state.collectAsState()
     var loaded by remember { mutableStateOf<FeedItem?>(null) }
@@ -450,7 +450,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
     Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            PageHeader("", model::back) {
+            PageHeader("", onBack) {
                 if (shown != null) Box {
                     IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp).testTag("page-more")) { MoreIcon() }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -482,7 +482,7 @@ fun CheckInPage(app: WingspotApp, model: SocialViewModel, checkIn: CheckInViewMo
                                     if (done) { model.remove(id); checkIn.reload() }
                                     done
                                 }
-                                model.back()
+                                onBack()
                             })
                         } else {
                             if (tags.any { it.id == me }) DropdownMenuItem(text = { Text(stringResource(R.string.remove_me_tag)) }, onClick = { menu = false; confirmLeave = true })
