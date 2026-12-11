@@ -40,6 +40,9 @@ struct FlightAtlasScreen: View {
     @State private var hasReadTracks = false
     /// The route shown in the panel and highlighted on the globe.
     @State private var selected: [Int]?
+    /// "Fly this route": the plane and the part of the line already flown, while a flight runs.
+    @State private var flight: FlyRoute.Frame?
+    @State private var flightTask: Task<Void, Never>?
     @AppStorage("atlasRouteNoteDismissed") private var isRouteNoteDismissed = false
 
     /// How a route is drawn: the real way if one of its flights has a stored route, the great circle if not.
@@ -103,12 +106,12 @@ struct FlightAtlasScreen: View {
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
         .task(id: Set(flights.map(\.id))) { await readTracks(flights.map(\.id)) }
-        .onDisappear { replay?.cancel(); replayYear = nil }
+        .onDisappear { replay?.cancel(); replayYear = nil; stopFlight(turnBack: false) }
         .task(id: account.userID) { following = (try? await social.following()) ?? [] }
         .task(id: friendsOn) { await loadFriends() }
         // The chosen route can drop out with the year.
         .onChange(of: atlas.routes.map(\.id)) { if let selected, !atlas.routes.contains(where: { $0.id == selected }) { self.selected = nil } }
-        .onChange(of: selected) { turnGlobe(to: lines(atlas).first { $0.id == selected }, airports: selected) }
+        .onChange(of: selected) { stopFlight(turnBack: false); turnGlobe(to: lines(atlas).first { $0.id == selected }, airports: selected) }
         .task(id: LoadKey(ids: ids, dataVersion: referenceData.database?.dataVersion)) { await load(ids) }
         // The chosen year can lose its last flight.
         .onChange(of: atlas.years) { if let year, !atlas.years.contains(year) { self.year = nil } }
@@ -137,6 +140,14 @@ struct FlightAtlasScreen: View {
         let ordered = lines.filter { $0.id != selected } + lines.filter { $0.id == selected }
         return MapReader { proxy in
             Map(position: $camera) {
+                if let flight {
+                    MapPolyline(coordinates: flight.flown.map(Self.point), contourStyle: .geodesic)
+                        .stroke(.yellow, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                    Annotation("", coordinate: Self.point(flight.position)) {
+                        Image(systemName: "airplane").font(.system(size: 30)).foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.6), radius: 3).rotationEffect(.degrees(-90))
+                    }
+                }
                 // Friends' routes: thin, dashed, blue, under your own. Always the shortest way.
                 ForEach(friends) { line in
                     MapPolyline(coordinates: line.points.map(Self.point), contourStyle: .geodesic)
@@ -164,6 +175,7 @@ struct FlightAtlasScreen: View {
             }
             // MapKit has no taps on lines, so the nearest one within about a fingertip is taken.
             .onTapGesture { location in
+                if flightTask != nil { stopFlight(turnBack: true); return }
                 guard let tap = proxy.convert(location, from: .local) else { return }
                 let position = GeoCoordinate(latitude: tap.latitude, longitude: tap.longitude)
                 let reach = max(20, cameraDistance / 1000 * 0.012)
@@ -182,10 +194,57 @@ struct FlightAtlasScreen: View {
         let km = first == last ? 2 * (line?.points.map { GreatCircle.distanceKm(from: first, to: $0) }.max() ?? 0)
             : GreatCircle.distanceKm(from: first, to: last)
         withAnimation {
+            // Tilted a little, not straight from above (docs/ATLAS-FLY-ROUTE-PLAN.md).
             camera = .camera(MapCamera(
-                centerCoordinate: Self.point(way[way.count / 2]), distance: min(20_000_000, max(1_000_000, km * 2_500))
+                centerCoordinate: Self.point(way[way.count / 2]), distance: min(20_000_000, max(1_000_000, km * 2_500)), pitch: 40
             ))
         }
+    }
+
+    /// The line of the route from the airport it was last flown from, as a dense list of points.
+    private func flightPath(of route: FlightAtlas.Route, line: Line?) -> (points: [GeoCoordinate], km: Int)? {
+        guard let latest = route.flights.first, let origin = latest.originID.flatMap({ airports[$0] }),
+              let destination = latest.destinationID.flatMap({ airports[$0] }), origin.id != destination.id,
+              let line else { return nil }
+        var points = line.points.count > 2 ? line.points : GreatCircle.points(from: origin.coordinate, to: destination.coordinate, stepKm: 50)
+        // A stored route may run the other way round.
+        if let first = points.first, let last = points.last,
+           GreatCircle.distanceKm(from: first, to: origin.coordinate) > GreatCircle.distanceKm(from: last, to: origin.coordinate) {
+            points.reverse()
+        }
+        return (points, Int(GreatCircle.distanceKm(from: origin.coordinate, to: destination.coordinate).rounded()))
+    }
+
+    private func startFlight(_ route: FlightAtlas.Route, line: Line?) {
+        guard let path = flightPath(of: route, line: line) else { return }
+        let fly = FlyRoute(points: path.points, km: path.km)
+        stopFlight(turnBack: false)
+        flightTask = Task { @MainActor in
+            let start = Date()
+            while !Task.isCancelled {
+                let t = min(1, Date().timeIntervalSince(start) / fly.duration)
+                let frame = fly.frame(progress: t)
+                flight = frame
+                camera = .camera(MapCamera(
+                    centerCoordinate: Self.point(frame.position), distance: frame.distanceKm * 1000, heading: frame.heading, pitch: frame.pitch
+                ))
+                if t >= 1 { break }
+                try? await Task.sleep(for: .milliseconds(33))
+            }
+            guard !Task.isCancelled else { return }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            stopFlight(turnBack: true)
+        }
+    }
+
+    /// Ends the flight. `turnBack` turns the map back to the route overview.
+    private func stopFlight(turnBack: Bool) {
+        flightTask?.cancel()
+        flightTask = nil
+        flight = nil
+        // A route that can be flown is never a round trip, so the overview needs no stored line.
+        if turnBack { turnGlobe(to: nil, airports: selected) }
     }
 
     @ViewBuilder private func panel(_ atlas: FlightAtlas, allYears: [Int]) -> some View {
@@ -193,6 +252,14 @@ struct FlightAtlasScreen: View {
             List {
                 Section {
                     Button("All routes", systemImage: "chevron.left") { selected = nil }
+                    let line = lines(atlas).first { $0.id == route.id }
+                    if !reduceMotion, flightPath(of: route, line: line) != nil {
+                        if flightTask == nil {
+                            Button("Fly this route", systemImage: "airplane") { startFlight(route, line: line) }
+                        } else {
+                            Button("Stop flight", systemImage: "stop.fill") { stopFlight(turnBack: true) }
+                        }
+                    }
                 }
                 Section {
                     // A flight opens once the server has it, as in the Profile.
