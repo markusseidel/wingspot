@@ -159,7 +159,7 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     // The window decides, not the device: a phone turned sideways or a small window stays a phone.
     val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     // A list with the page a row opens beside it, in a wide window, for Feed and Explore (the iPad does the same).
-    val split = wide && !formOpen && (social.tab == Tab.FEED || social.tab == Tab.EXPLORE) &&
+    val split = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840 && !formOpen && (social.tab == Tab.FEED || social.tab == Tab.EXPLORE) &&
         (page == null || page is Route.CheckInPage || page is Route.PersonPage || page is Route.ComparePage || page is Route.AirportPage ||
             page is Route.SpotPage || page is Route.TypePage || page is Route.RegistrationPage)
     val showTabs = !formOpen && (page == null || split)
