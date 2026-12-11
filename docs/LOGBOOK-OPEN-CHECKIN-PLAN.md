@@ -1,6 +1,6 @@
 # Open a check-in from the logbook table (L2)
 
-Status: plan, nothing built.
+Status: built on both apps. Change from the plan: the pane shows only while a row is selected (close button), so the table keeps its width.
 Follows [the logbook table plan](LOGBOOK-TABLE-PLAN.md) (L1), which left this out on purpose.
 
 ## What it is

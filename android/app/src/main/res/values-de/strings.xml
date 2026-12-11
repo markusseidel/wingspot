@@ -744,4 +744,5 @@
     <string name="col_status">Status</string>
     <string name="atlas_fly">Diese Route abfliegen</string>
     <string name="atlas_stop_flight">Flug beenden</string>
+    <string name="logbook_opens_when_uploaded">Dieser Check-in öffnet sich vollständig, sobald er hochgeladen ist.</string>
 </resources>

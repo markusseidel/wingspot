@@ -1,6 +1,6 @@
 # Logbook as a table on tablets (L1)
 
-Status: built on both apps (L1a to L1c), one change from the plan: a row does not open a page in a right pane, because the history has no page for a check-in yet (iOS rows are not tappable today, Android rows have an edit and delete menu, which the table keeps). Opening a check-in beside the table is a separate step.
+Status: built on both apps (L1a to L1c); opening a check-in beside the table is [L2](LOGBOOK-OPEN-CHECKIN-PLAN.md), one change from the plan: a row does not open a page in a right pane, because the history has no page for a check-in yet (iOS rows are not tappable today, Android rows have an edit and delete menu, which the table keeps). Opening a check-in beside the table is a separate step.
 Part of the tablet work, see [the atlas and tablet plan](ATLAS-AND-ANDROID-TABLETS.md).
 
 ## What it is

@@ -1,6 +1,8 @@
 package site.wingspot.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,11 +55,11 @@ import site.wingspot.core.SyncState
 /**
  * The check-in history as a table in a wide window (docs/LOGBOOK-TABLE-PLAN.md), the same columns, search, kind, year and
  * sort as on the iPad. A narrow window keeps the list of [CheckInHistoryPage]. Edit and delete stay in the row's menu.
- * shortcut: a row's page is not opened beside the table, because the history has no page for a check-in yet.
+ * A row opens its check-in in a pane beside the table (docs/LOGBOOK-OPEN-CHECKIN-PLAN.md).
  */
 @Composable
 fun CheckInTable(
-    app: WingspotApp, state: CheckInState, model: CheckInViewModel, reference: ReferenceState, onBack: () -> Unit,
+    app: WingspotApp, state: CheckInState, model: CheckInViewModel, reference: ReferenceState, social: SocialViewModel, me: String?, onBack: () -> Unit,
 ) {
     val zone = ZoneId.systemDefault()
     var search by remember { mutableStateOf("") }
@@ -65,6 +69,8 @@ fun CheckInTable(
     var ascending by remember { mutableStateOf(false) }
     val km = remember { mutableStateMapOf<UUID, Int>() }
     var deleting by remember { mutableStateOf<LocalCheckIn?>(null) }
+    // The check-in open beside the table (docs/LOGBOOK-OPEN-CHECKIN-PLAN.md).
+    var selected by remember { mutableStateOf<UUID?>(null) }
 
     // The shortest way of each flight, as in the atlas.
     LaunchedEffect(state.all, reference.database) {
@@ -94,7 +100,9 @@ fun CheckInTable(
     val shown = LogbookTable.rows(rows, search, kind, year, zone, sort, ascending)
     fun sortBy(key: LogbookTable.SortKey) { if (sort == key) ascending = !ascending else { sort = key; ascending = key != LogbookTable.SortKey.DATE && key != LogbookTable.SortKey.DISTANCE } }
 
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val open = selected?.let { byId[it] }
+    Row(Modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PageHeader(stringResource(R.string.check_in_history), onBack)
         OutlinedTextField(
             search, { search = it }, Modifier.fillMaxWidth().testTag("logbook-search"), singleLine = true,
@@ -132,7 +140,11 @@ fun CheckInTable(
         LazyColumn(Modifier.weight(1f)) {
             items(shown, key = { it.id }) { row ->
                 val c = byId.getValue(row.id)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().background(if (c.id == selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                        .clickable { selected = c.id }.testTag("row-${c.id}"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Cell((if (c.timeKnown) formatTime else format).format(row.at.atZone(zone)), 150.dp)
                     Cell(row.route.orEmpty(), 140.dp, mono = true)
                     Cell(row.flightNumber.orEmpty(), 90.dp)
@@ -161,6 +173,24 @@ fun CheckInTable(
                 HorizontalDivider()
             }
         }
+    }
+    if (open != null) {
+        VerticalDivider()
+        Box(Modifier.width(400.dp).fillMaxHeight()) {
+            // One that is still waiting or was not accepted has no page on the server yet.
+            if (open.syncState == SyncState.SYNCED && me != null) {
+                androidx.compose.runtime.key(open.id) { CheckInPage(app, social, model, open.id.toString(), me, reference, onBack = { selected = null }) }
+            } else {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(listOfNotNull(open.originCode, open.destinationCode).joinToString(" → ").ifEmpty { open.airportCode.orEmpty() }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        TextButton({ selected = null }) { Text(stringResource(R.string.close)) }
+                    }
+                    Text(stringResource(R.string.logbook_opens_when_uploaded), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
     }
     deleting?.let { c ->
         AlertDialog(
