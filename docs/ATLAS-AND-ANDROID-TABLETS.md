@@ -46,9 +46,28 @@ apps have it. The rules live in `contracts/test-vectors/` and both apps pass the
   that the friend shared with you in the feed.
 - Default: **not built.** If wanted: a switch per friend in the atlas, off by default, never real tracks.
 
+## Decided by the owner (2026-12-11)
+
+- The Android atlas starts as a **flat Google map** with the same panel. The only difference to the iPad is the projection.
+- An **Android globe** is planned as a later step (below), so the two apps can look the same.
+
+## Later: the Android globe (G1 to G3)
+
+Google Maps has no globe, so this needs another map library. Nothing here is decided until G1 is done.
+
+- **G1, a spike (about half a day), no product code.** A throwaway screen, as phase 0 was on iOS. Answer four things:
+  1. Does MapLibre Native for Android draw a globe today? Its globe support was still new on mobile when this was written,
+     so check the current release, not the docs of an older one.
+  2. Is there a satellite style with place names, like the iPad's, and who provides the tiles?
+  3. What does it cost for a small app, and what are the terms (key, attribution, caching, limits)?
+  4. Are geodesic lines, dashed lines, circles on the surface and the date line drawn correctly?
+  Other options to compare if MapLibre fails: Mapbox's Android SDK (globe, paid above a free tier) or a web globe in a
+  `WebView` (works everywhere, but a second map engine to keep).
+- **G2, if G1 says yes:** the atlas map moves to the globe on Android. The panel, the rules and the tests do not change,
+  because they never depended on the map. Flat Google stays for every other map in the app.
+- **G3, if G1 says no:** the atlas stays flat on Android, and the plan says so. Then the iPad globe and the Android flat map
+  are a known and accepted difference.
+
 ## Open decisions
 
-- **The Android map.** Google Maps has no globe and a flat map shows half the world at most (#436). Options: (a) flat
-  Google map with the same panel, the only difference is the projection; (b) a globe with a map library such as MapLibre,
-  which adds a dependency and a tile source with its own key and terms. Default: (a).
 - Friends' routes: build or not. Default: not.
