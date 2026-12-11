@@ -41,7 +41,7 @@ struct BadgesScreen: View {
                     ProgressView()
                 }
             }
-            .tabHeader("Badges")
+            .tabHeader("Badges", width: 1040)
         }
         .task(id: account.userID) { await badges.refresh() }
     }

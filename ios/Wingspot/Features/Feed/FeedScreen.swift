@@ -35,7 +35,7 @@ struct FeedScreen: View {
     var body: some View {
         NavigationStack {
             content
-            .tabHeader("Feed") {
+            .tabHeader("Feed", width: 700) {
                 if account.userID != nil, terms.hasAccepted {
                     Menu {
                         Picker("Sort by", selection: Binding(
@@ -121,7 +121,8 @@ struct FeedScreen: View {
                 }
             }
         }
-        .readableWidth(700)
+        // The list keeps its own full-width background and narrows its rows; the other states are narrowed whole.
+        .modifier(NarrowUnlessList(isList: shownAsList))
     }
 
     /// The list carries the announcements as its first rows. The other states (signed out, loading, empty) put them above.
@@ -222,10 +223,19 @@ struct FeedScreen: View {
             }
         }
         .scrollsToTopOnTabTap()
+        .readableList()
         .refreshable {
             await announcements.refresh()
             await feed.refresh()
         }
+    }
+}
+
+private struct NarrowUnlessList: ViewModifier {
+    let isList: Bool
+
+    func body(content: Content) -> some View {
+        if isList { content } else { content.readableWidth(700) }
     }
 }
 
