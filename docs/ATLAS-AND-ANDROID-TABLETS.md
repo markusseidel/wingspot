@@ -1,6 +1,6 @@
 # Plan: atlas extras and Android tablets
 
-Status: T1 and T2 are built, the rest is planned.
+Status: T1 and T2 are built, the rest is planned. Follows [the iPad plan](IPAD-PLAN.md), where phases 0 to 4 are built.
 
 Rule for everything here: **iOS and Android get the same functionality and the same look.** A feature is done when both
 apps have it. The rules live in `contracts/test-vectors/` and both apps pass the same vectors.
