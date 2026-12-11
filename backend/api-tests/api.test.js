@@ -1095,6 +1095,54 @@ describe("a person's check-ins", () => {
   });
 });
 
+describe("a friend's flights for the atlas", () => {
+  const FROM = 998871, TO = 998872;
+  let alice, bob;
+  const shared = randomUUID();
+  const hidden = randomUUID();
+  before(async () => {
+    for (const [id, icao] of [[FROM, "ZZZF"], [TO, "ZZZG"]]) {
+      await service("airports", {
+        method: "POST", body: { id, icao, name: "Friend Flights Test", country_code: "DE", continent: "EU", location: "POINT(8.7 50.1)" },
+      });
+    }
+    alice = await signUp();
+    bob = await signUp();
+    // Written directly: the point here is who may see a flight, not the upload.
+    for (const [id, visibility] of [[shared, "public"], [hidden, "private"]]) {
+      await service("checkins", {
+        method: "POST",
+        body: { id, user_id: alice.id, kind: "flown", occurred_at: new Date(Date.now() - 3 * 86400_000).toISOString(), origin_id: FROM, destination_id: TO, visibility },
+      });
+    }
+  });
+  after(async () => {
+    for (const id of [shared, hidden]) await service(`checkins?id=eq.${id}`, { method: "DELETE" });
+    await service(`airports?id=in.(${FROM},${TO})`, { method: "DELETE" });
+  });
+
+  test("a stranger gets the shared flight only, as date and airports", async () => {
+    const seen = await rest("rpc/get_friend_flights", { token: bob.token, body: { p_target: alice.id } });
+    assert.equal(seen.status, 200, JSON.stringify(seen.body));
+    assert.equal(seen.body.length, 1);
+    assert.deepEqual(Object.keys(seen.body[0]).sort(), ["destination_id", "occurred_at", "origin_id"]);
+    assert.equal(seen.body[0].origin_id, FROM);
+    assert.equal(seen.body[0].destination_id, TO);
+  });
+
+  test("your own flights and unknown people give nothing", async () => {
+    assert.deepEqual((await rest("rpc/get_friend_flights", { token: alice.token, body: { p_target: alice.id } })).body, []);
+    assert.deepEqual((await rest("rpc/get_friend_flights", { token: bob.token, body: { p_target: randomUUID() } })).body, []);
+  });
+
+  test("needs a signed-in user", async () => {
+    const response = await fetch(`${API}/rest/v1/rpc/get_friend_flights`, {
+      method: "POST", headers: { apikey: ANON_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_target: alice.id }),
+    });
+    assert.ok([401, 403].includes(response.status), `status ${response.status}`);
+  });
+});
+
 describe("an airport's activity", () => {
   const AIRPORT_ID = 998877;
   let alice, bob;

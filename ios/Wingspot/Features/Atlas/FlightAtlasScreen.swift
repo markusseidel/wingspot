@@ -19,6 +19,14 @@ struct FlightAtlasScreen: View {
     @State private var replayYear: Int?
     @State private var replay: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    // Friends' routes (E3): only the people the user switched on, only the flights the server lets them see.
+    @Environment(SocialStore.self) private var social
+    @Environment(CompareStore.self) private var compare
+    @State private var following: [Person] = []
+    /// The ids of the people switched on, kept on this device. Off by default.
+    @AppStorage("atlasFriends") private var friendsOn = ""
+    @State private var friendFlights: [UUID: [FlightAtlas.Flight]] = [:]
+    @State private var friendFailed = false
     @State private var airports: [Int: Airport] = [:]
     @State private var countries: [Int: String] = [:]
     @State private var isLoading = true
@@ -55,7 +63,8 @@ struct FlightAtlasScreen: View {
             )
         }
         let allYears = FlightAtlas(flights, year: nil, timeZone: .current, coordinate: { _ in nil }, country: { _ in nil }).years
-        let ids = Set(flights.flatMap { [$0.originID, $0.destinationID].compactMap { $0 } })
+        let friendAirports = Set(friendFlights.values.joined().flatMap { [$0.originID, $0.destinationID].compactMap { $0 } })
+        let ids = Set(flights.flatMap { [$0.originID, $0.destinationID].compactMap { $0 } }).union(friendAirports)
         // The replay shows everything up to its year, whatever year is picked.
         let counted = Self.flights(flights, upTo: replayYear)
         let atlas = FlightAtlas(
@@ -85,7 +94,7 @@ struct FlightAtlasScreen: View {
                     }
                 } else {
                     HStack(spacing: 0) {
-                        map(atlas)
+                        map(atlas, friends: friendLines())
                         Divider()
                         panel(atlas, allYears: allYears).frame(width: 300)
                     }
@@ -95,6 +104,8 @@ struct FlightAtlasScreen: View {
         }
         .task(id: Set(flights.map(\.id))) { await readTracks(flights.map(\.id)) }
         .onDisappear { replay?.cancel(); replayYear = nil }
+        .task(id: account.userID) { following = (try? await social.following()) ?? [] }
+        .task(id: friendsOn) { await loadFriends() }
         // The chosen route can drop out with the year.
         .onChange(of: atlas.routes.map(\.id)) { if let selected, !atlas.routes.contains(where: { $0.id == selected }) { self.selected = nil } }
         .onChange(of: selected) { turnGlobe(to: lines(atlas).first { $0.id == selected }, airports: selected) }
@@ -120,12 +131,17 @@ struct FlightAtlasScreen: View {
     }
 
     /// The satellite style is the one that gives a globe. A flat map shows half the world at most (#436).
-    private func map(_ atlas: FlightAtlas) -> some View {
+    private func map(_ atlas: FlightAtlas, friends: [Line]) -> some View {
         let lines = lines(atlas)
         // The selected route is drawn last, so it lies on top.
         let ordered = lines.filter { $0.id != selected } + lines.filter { $0.id == selected }
         return MapReader { proxy in
             Map(position: $camera) {
+                // Friends' routes: thin, dashed, blue, under your own. Always the shortest way.
+                ForEach(friends) { line in
+                    MapPolyline(coordinates: line.points.map(Self.point), contourStyle: .geodesic)
+                        .stroke(.cyan.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 4]))
+                }
                 ForEach(ordered) { line in
                     // Solid: the route really flown. Dashed: a great circle. Thicker when flown more often.
                     MapPolyline(coordinates: line.points.map(Self.point), contourStyle: .geodesic)
@@ -218,6 +234,19 @@ struct FlightAtlasScreen: View {
                         name: account.profile?.displayName ?? account.profile?.username ?? ""
                     )
                 }
+                if !following.isEmpty {
+                    Section {
+                        ForEach(following) { person in
+                            Toggle(person.displayName ?? person.username, isOn: Binding(
+                                get: { isOn(person.id) }, set: { setOn(person.id, $0) }
+                            ))
+                        }
+                    } header: {
+                        Text("People")
+                    } footer: {
+                        Text(friendFailed ? "Couldn't load this person's flights." : "Only the flights this person shares with you.")
+                    }
+                }
                 Section("Routes") {
                     ForEach(atlas.routes) { route in
                         Button { selected = route.id } label: {
@@ -269,6 +298,44 @@ struct FlightAtlasScreen: View {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         return flights.filter { calendar.component(.year, from: $0.date) <= last }
+    }
+
+    private func isOn(_ id: UUID) -> Bool { friendsOn.split(separator: ",").contains { $0 == id.uuidString[...] } }
+
+    private func setOn(_ id: UUID, _ on: Bool) {
+        var ids = friendsOn.split(separator: ",").map(String.init).filter { $0 != id.uuidString }
+        if on { ids.append(id.uuidString) }
+        friendsOn = ids.joined(separator: ",")
+    }
+
+    /// The shortest-way lines of the people switched on, for the year or the replay that is shown. Never a stored route.
+    private func friendLines() -> [Line] {
+        let on = friendsOn.split(separator: ",").compactMap { UUID(uuidString: String($0)) }
+        let theirs = on.flatMap { friendFlights[$0] ?? [] }
+        let atlas = FlightAtlas(
+            Self.flights(theirs, upTo: replayYear), year: replayYear == nil ? year : nil, timeZone: .current,
+            coordinate: { airports[$0]?.coordinate }, country: { _ in nil }
+        )
+        return atlas.routes.compactMap { route in
+            guard let from = airports[route.id[0]], let to = airports[route.id[1]], from.id != to.id else { return nil }
+            return Line(id: route.id, points: [from.coordinate, to.coordinate], isFlown: false, count: 1)
+        }
+    }
+
+    /// Loads the flights of the people switched on that are not loaded yet. A failed load switches the person off again.
+    private func loadFriends() async {
+        let on = friendsOn.split(separator: ",").compactMap { UUID(uuidString: String($0)) }
+        friendFailed = false
+        for id in on where friendFlights[id] == nil {
+            do {
+                friendFlights[id] = try await compare.friendFlights(of: id).compactMap { row in
+                    row.date.map { FlightAtlas.Flight(id: UUID(), originID: row.originID, destinationID: row.destinationID, originCode: nil, destinationCode: nil, date: $0) }
+                }
+            } catch {
+                setOn(id, false)
+                friendFailed = true
+            }
+        }
     }
 
     private func endReplay() {

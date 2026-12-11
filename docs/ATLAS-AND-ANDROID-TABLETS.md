@@ -23,7 +23,7 @@ apps have it. The rules live in `contracts/test-vectors/` and both apps pass the
    route, dashed for the shortest way. Same note about backup and restore.
 4. **E1, share the atlas as a picture (built)** (both apps in one step).
 5. **E2, replay by year (built)** (both apps in one step).
-6. **E3, friends' routes** only if the owner wants it (see below).
+6. **E3, friends' routes (built)**, see [the plan](FRIENDS-ROUTES-PLAN.md).
 7. **Release.** Play Store tablet screenshots (7 and 10 inch), beta notes, one build per platform.
 
 ## E1: share the atlas as a picture

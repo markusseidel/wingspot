@@ -1,6 +1,6 @@
 # Friends' routes in the Flight atlas (E3)
 
-Status: plan, nothing built. Needs a yes from the owner before the server part is deployed.
+Status: built on both apps. The migration `20261211100000_friend_flights.sql` is deployed after the merge.
 Part of [the atlas plan](ATLAS-AND-ANDROID-TABLETS.md).
 
 ## What it is
@@ -40,8 +40,8 @@ Old app versions do not call it, so no minimum version change is needed.
 
 ## Apps
 
-- Core: a small rule shared by both apps and written into `contracts/test-vectors`: from the rows and a year, the
-  shortest-way pairs to draw (same grouping as `FlightAtlas`, both directions together).
+- Core: no new rule. The rows are turned into flights without codes and go through `FlightAtlas`, so the year, the replay
+  and the grouping (both directions together) are the same as for your own flights.
 - Atlas panel: a section "People" under the totals with the people the person follows, a switch each. Switching on loads
   the flights once and keeps them while the atlas is open. A failed load turns the switch back off and says so.
 - Map: their lines are thinner, dashed, in blue; the person's own are unchanged. Tapping a friend's line selects

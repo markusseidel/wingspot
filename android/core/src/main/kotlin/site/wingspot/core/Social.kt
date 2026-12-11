@@ -564,6 +564,30 @@ class SocialApi(private val rest: Rest, private val storageUrl: String) {
         return if (text == "null") null else json.decodeFromString(CompareResult.serializer(), text)
     }
 
+    /** One flight of a person that the caller may see, for the Flight atlas: the date and the two airports, nothing else. */
+    @Serializable
+    data class FriendFlight(
+        @SerialName("occurred_at") val occurredAt: String,
+        @SerialName("origin_id") val originId: Long,
+        @SerialName("destination_id") val destinationId: Long,
+    )
+
+    /** The flights of a person that the caller may see (`get_friend_flights`). Empty when none. */
+    suspend fun friendFlights(target: String): List<FriendFlight> {
+        val body = buildJsonObject { put("p_target", target) }.toString()
+        return json.decodeFromString(ListSerializer(FriendFlight.serializer()), rest.call("POST", "/rest/v1/rpc/get_friend_flights", body))
+    }
+
+    /** The people [me] follows, with their names. */
+    suspend fun following(me: String): List<Person> {
+        val ids = relations(me).first
+        if (ids.isEmpty()) return emptyList()
+        return json.decodeFromString(
+            ListSerializer(Person.serializer()),
+            rest.call("GET", "/rest/v1/profiles?select=id,username,display_name,is_private&id=in.(${ids.joinToString(",")})&order=username"),
+        )
+    }
+
     suspend fun taggableFriends(): List<Person> =
         json.decodeFromString(ListSerializer(Person.serializer()), rest.call("POST", "/rest/v1/rpc/get_taggable_friends", "{}"))
 

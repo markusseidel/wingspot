@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Couldn't load this person's flights." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Flüge dieser Person konnten nicht geladen werden."
+          }
+        }
+      }
+    },
+    "Only the flights this person shares with you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die Flüge, die diese Person mit dir teilt."
+          }
+        }
+      }
+    },
     "Next year" : {
       "localizations" : {
         "de" : {

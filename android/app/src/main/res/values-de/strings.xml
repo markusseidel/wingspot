@@ -728,4 +728,7 @@
     <string name="atlas_replay">Abspielen</string>
     <string name="atlas_stop_replay">Wiedergabe beenden</string>
     <string name="atlas_next_year">Nächstes Jahr</string>
+    <string name="atlas_people">Personen</string>
+    <string name="atlas_people_note">Nur die Flüge, die diese Person mit dir teilt.</string>
+    <string name="atlas_people_failed">Die Flüge dieser Person konnten nicht geladen werden.</string>
 </resources>

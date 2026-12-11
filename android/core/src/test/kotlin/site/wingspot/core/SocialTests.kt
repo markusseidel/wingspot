@@ -92,6 +92,16 @@ class SocialApiTests {
     }
 
     @Test
+    fun aFriendsFlightsAreReadAsDateAndAirports() = withApi { server, api, _ ->
+        server.enqueue(ok("""[{"occurred_at":"2026-03-01T10:00:00+00:00","origin_id":2212,"destination_id":3622}]"""))
+        val flights = api.friendFlights(OTHER)
+        assertEquals(listOf(2212L to 3622L), flights.map { it.originId to it.destinationId })
+        val request = server.takeRequest()
+        assertEquals("/rest/v1/rpc/get_friend_flights", request.url.encodedPath)
+        assertEquals("""{"p_target":"$OTHER"}""", request.body!!.utf8())
+    }
+
+    @Test
     fun theLeaderboardIsReadAndTheSwitchIsSent() = withApi { server, api, _ ->
         server.enqueue(ok("""[{"user_id":"$OTHER","username":"anna","display_name":"Anna K","value":5400,"is_me":false},{"user_id":"$ME","username":"max","display_name":null,"value":500,"is_me":true}]"""))
         val rows = api.leaderboard("distance", "all")
