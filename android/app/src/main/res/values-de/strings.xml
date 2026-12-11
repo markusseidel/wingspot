@@ -723,4 +723,6 @@
     <string name="atlas_routes">Strecken</string>
     <string name="atlas_all_routes">Alle Strecken</string>
     <string name="atlas_route_note">Die gestrichelten Linien sind der kürzeste Weg. Importierte Routen bleiben auf dem Gerät, das sie importiert hat: Erstelle dort ein Backup und stelle es hier wieder her.</string>
+    <string name="nothing_selected">Nichts ausgewählt</string>
+    <string name="choose_from_list">Wähle einen Eintrag aus der Liste.</string>
 </resources>

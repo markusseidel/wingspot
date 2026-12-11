@@ -17,7 +17,7 @@ apps have it. The rules live in `contracts/test-vectors/` and both apps pass the
    `contracts/test-vectors/flight-atlas.json`. Tests only, no screen.
 2. **T2, Android tablet layout (built).** Navigation rail from 600 dp, the same readable widths as the iPad (700, 1040 for
    badges, the whole width for Explore and the maps), badges in columns. Decided by the window width, never by device
-   type. No list and detail: the iPad does not have it either, so it waits for real use.
+   type. List and detail side by side (Feed and Explore, from 840 dp wide) came later, on both apps.
 3. **T3, the atlas screen on Android (built).** Same panel as the iPad: year filter, totals, route list sorted by how often
    flown, tap a route or a row to highlight it and list its flights, tap a flight to open it. Solid line for a stored
    route, dashed for the shortest way. Same note about backup and restore.
