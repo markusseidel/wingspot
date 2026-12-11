@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Stop flight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flug beenden"
+          }
+        }
+      }
+    },
+    "Fly this route" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Route abfliegen"
+          }
+        }
+      }
+    },
     "Check-ins: %lld" : {
       "localizations" : {
         "de" : {

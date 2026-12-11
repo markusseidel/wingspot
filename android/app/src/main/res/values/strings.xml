@@ -742,4 +742,6 @@
     <string name="col_type">Type</string>
     <string name="col_distance">Distance</string>
     <string name="col_status">Status</string>
+    <string name="atlas_fly">Fly this route</string>
+    <string name="atlas_stop_flight">Stop flight</string>
 </resources>

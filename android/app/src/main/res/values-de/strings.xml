@@ -742,4 +742,6 @@
     <string name="col_type">Typ</string>
     <string name="col_distance">Entfernung</string>
     <string name="col_status">Status</string>
+    <string name="atlas_fly">Diese Route abfliegen</string>
+    <string name="atlas_stop_flight">Flug beenden</string>
 </resources>
