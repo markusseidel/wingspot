@@ -107,7 +107,7 @@ struct CheckInHistoryView: View {
                     ForEach(years, id: \.self) { Text(verbatim: String($0)).tag(Int?.some($0)) }
                 }
                 Spacer()
-                Text("\(shown.count) check-ins")
+                Text("Check-ins: \(shown.count)")
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal)

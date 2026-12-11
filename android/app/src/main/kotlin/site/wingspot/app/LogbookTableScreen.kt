@@ -116,7 +116,7 @@ fun CheckInTable(
             Box(Modifier.weight(1f))
             Text(stringResource(R.string.logbook_count, shown.size), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Header(R.string.col_date, LogbookTable.SortKey.DATE, sort, ascending, 150.dp, ::sortBy)
             Header(R.string.col_route, LogbookTable.SortKey.ROUTE, sort, ascending, 140.dp, ::sortBy)
             Header(R.string.col_flight, LogbookTable.SortKey.FLIGHT, sort, ascending, 90.dp, ::sortBy)

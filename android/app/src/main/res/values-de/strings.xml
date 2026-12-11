@@ -734,7 +734,7 @@
     <string name="logbook_search">Kennzeichen, Flug, Flughafen oder Typ</string>
     <string name="logbook_all">Alle</string>
     <string name="logbook_all_time">Gesamt</string>
-    <string name="logbook_count">%1$d Check-ins</string>
+    <string name="logbook_count">Check-ins: %1$d</string>
     <string name="col_date">Datum</string>
     <string name="col_route">Route</string>
     <string name="col_flight">Flug</string>
