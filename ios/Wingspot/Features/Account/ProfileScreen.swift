@@ -34,7 +34,7 @@ struct ProfileScreen: View {
                     ProfileDetailsView(profile: profile, openReview: openReview)
                 }
             }
-            .tabHeader("Profile") {
+            .tabHeader("Profile", width: 700) {
                 // A gear opens Settings, as well as the row further down. Signed out there is no Settings.
                 if case .signedIn(.some) = account.state {
                     NavigationLink { SettingsView() } label: {

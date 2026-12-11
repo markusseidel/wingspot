@@ -4,6 +4,8 @@ import SwiftUI
 /// The navigation bar is hidden on these screens. Screens that are pushed on top still get their own bar.
 struct TabHeader<Trailing: View>: View {
     let title: LocalizedStringKey
+    /// The width of the screen's content on a wide screen, so the title lines up with it. Nil: the full width.
+    var width: CGFloat?
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
@@ -23,6 +25,8 @@ struct TabHeader<Trailing: View>: View {
         .padding(.horizontal, 20)
         // On the whole row, which can give up width. On the title alone it shrank to "…".
         .clearOfWindowControls()
+        .frame(maxWidth: width ?? .infinity)
+        .frame(maxWidth: .infinity)
         .padding(.top, 4)
         .padding(.bottom, 8)
     }
@@ -48,16 +52,18 @@ extension TabHeader where Trailing == EmptyView {
 
 extension View {
     /// Puts the tab's large title above this view and hides the navigation bar.
-    func tabHeader<Trailing: View>(_ title: LocalizedStringKey, @ViewBuilder trailing: () -> Trailing) -> some View {
+    func tabHeader<Trailing: View>(
+        _ title: LocalizedStringKey, width: CGFloat? = nil, @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
         VStack(spacing: 0) {
-            TabHeader(title: title, trailing: trailing)
+            TabHeader(title: title, width: width, trailing: trailing)
             self.frame(maxHeight: .infinity)
         }
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    func tabHeader(_ title: LocalizedStringKey) -> some View {
-        tabHeader(title) { EmptyView() }
+    func tabHeader(_ title: LocalizedStringKey, width: CGFloat? = nil) -> some View {
+        tabHeader(title, width: width) { EmptyView() }
     }
 }
 
