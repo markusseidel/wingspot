@@ -15,6 +15,11 @@ final class CompareStore {
         guard let data = try await backend.compare(with: id) else { return nil }
         return try CompareResult.decode(data)
     }
+
+    /// For the Flight atlas: the flights of a person that you may see, as the shortest-way lines need them.
+    func friendFlights(of id: UUID) async throws -> [FriendFlight] {
+        try await backend.friendFlights(of: id)
+    }
 }
 
 /// You next to a friend: the numbers side by side, and the airports, countries, airlines and aircraft types you share

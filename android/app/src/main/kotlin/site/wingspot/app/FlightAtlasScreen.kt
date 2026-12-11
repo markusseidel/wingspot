@@ -59,6 +59,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import site.wingspot.core.FlightAtlas
+import site.wingspot.core.ApiException
 import site.wingspot.core.FlightTrack
 import site.wingspot.core.GeoCoordinate
 import site.wingspot.core.LocalCheckIn
@@ -81,7 +82,29 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
         }
         return
     }
-    val ids = remember(flights) { flights.flatMap { listOfNotNull(it.originId, it.destinationId) }.toSet() }
+    // Friends' routes (E3): the people switched on, and only the flights the server lets this person see.
+    val friendFlights = remember { androidx.compose.runtime.mutableStateMapOf<String, List<FlightAtlas.Flight>>() }
+    var friendFailed by remember { mutableStateOf(false) }
+    val following by produceState(emptyList<site.wingspot.core.Person>(), me) {
+        value = if (me == null) emptyList() else try { app.social.following(me) } catch (e: ApiException) { emptyList() }
+    }
+    LaunchedEffect(app.prefs.atlasFriends) {
+        friendFailed = false
+        for (id in app.prefs.atlasFriends) if (id !in friendFlights) {
+            try {
+                friendFlights[id] = app.social.friendFlights(id).mapNotNull { row ->
+                    val at = runCatching { java.time.OffsetDateTime.parse(row.occurredAt).toInstant() }.getOrNull() ?: return@mapNotNull null
+                    FlightAtlas.Flight(UUID.randomUUID(), row.originId, row.destinationId, null, null, at)
+                }
+            } catch (e: ApiException) {
+                app.prefs.setAtlasFriend(id, false)
+                friendFailed = true
+            }
+        }
+    }
+    val ids = remember(flights, friendFlights.toMap()) {
+        (flights + friendFlights.values.flatten()).flatMap { listOfNotNull(it.originId, it.destinationId) }.toSet()
+    }
     // The airports and their countries come from the downloaded airport data, so this works offline.
     val places by produceState<Pair<Map<Long, site.wingspot.core.Airport>, Map<Long, String>>?>(null, ids, reference.database) {
         val db = reference.database ?: return@produceState
@@ -134,6 +157,18 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
         if (selectedPair != null && atlas.routes.none { it.id == selectedPair }) selectedPair = null
     }
     val selected = atlas.routes.firstOrNull { it.id == selectedPair }
+    // Their routes: only the shortest way, for the year or the replay that is shown, never a stored route.
+    val friendLines = run {
+        val theirs = app.prefs.atlasFriends.flatMap { friendFlights[it].orEmpty() }
+            .filter { f -> replayYear.let { last -> last == null || f.at.atZone(zone).year <= last } }
+        FlightAtlas.of(
+            theirs, if (replayYear == null) year else null, zone,
+            coordinate = { id -> airports[id]?.let { GeoCoordinate(it.latitude, it.longitude) } }, country = { null },
+        ).routes.mapNotNull { route ->
+            val a = airports[route.id[0]]; val b = airports[route.id[1]]
+            if (a == null || b == null || a.id == b.id) null else listOf(GeoCoordinate(a.latitude, a.longitude), GeoCoordinate(b.latitude, b.longitude))
+        }
+    }
     val lines = remember(atlas, tracks, airports) {
         atlas.routes.mapNotNull { route ->
             val track = route.flights.firstNotNullOfOrNull { tracks[it.id] }
@@ -150,7 +185,7 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
 
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxHeight()) {
-            AtlasMap(atlas, lines, airports, selectedPair) { selectedPair = it }
+            AtlasMap(atlas, lines, friendLines, airports, selectedPair) { selectedPair = it }
         }
         Column(Modifier.width(320.dp).fillMaxHeight().padding(start = 16.dp)) {
             val unit = app.prefs.unit
@@ -228,6 +263,21 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
                             scope.launch { ShareCards.send(app, context, me, "") { name, code -> AtlasShareCard.render(pairs, title, heading, totals, name, code) } }
                         }, modifier = Modifier.testTag("atlas-share")) { Text(stringResource(R.string.invite_share)) }
                     }
+                    if (following.isNotEmpty()) {
+                        item { SectionHeader(stringResource(R.string.atlas_people), Modifier.padding(top = 8.dp)) }
+                        items(following, key = { "person-" + it.id }) { person ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(person.who, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                androidx.compose.material3.Switch(checked = person.id in app.prefs.atlasFriends, onCheckedChange = { app.prefs.setAtlasFriend(person.id, it) })
+                            }
+                        }
+                        item {
+                            Text(
+                                stringResource(if (friendFailed) R.string.atlas_people_failed else R.string.atlas_people_note),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                     item { SectionHeader(stringResource(R.string.atlas_routes), Modifier.padding(top = 8.dp)) }
                     items(atlas.routes, key = { it.id.toString() }) { route ->
                         Row(Modifier.fillMaxWidth().clickable { selectedPair = route.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -259,7 +309,7 @@ private fun latLng(point: GeoCoordinate) = LatLng(point.latitude, point.longitud
 
 @Composable
 private fun AtlasMap(
-    atlas: FlightAtlas, lines: List<AtlasLine>, airports: Map<Long, site.wingspot.core.Airport>, selected: List<Long>?, onSelect: (List<Long>?) -> Unit,
+    atlas: FlightAtlas, lines: List<AtlasLine>, friends: List<List<GeoCoordinate>>, airports: Map<Long, site.wingspot.core.Airport>, selected: List<Long>?, onSelect: (List<Long>?) -> Unit,
 ) {
     if (!BuildConfig.MAPS_KEY_SET) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -294,6 +344,8 @@ private fun AtlasMap(
         uiSettings = MapUiSettings(rotationGesturesEnabled = false, tiltGesturesEnabled = false, mapToolbarEnabled = false),
         onMapClick = { onSelect(null) },
     ) {
+        // Friends' routes: thin, dashed, blue, under your own.
+        for (points in friends) Polyline(points = points.map(::latLng), geodesic = true, color = Color(0xCC00C7FF), width = 1.5f * density, pattern = listOf(Dash(8f), Gap(10f)))
         for (line in ordered) {
             val isSelected = line.id == selected
             // Solid: the route really flown. Dashed: the shortest way. Thicker when flown more often.

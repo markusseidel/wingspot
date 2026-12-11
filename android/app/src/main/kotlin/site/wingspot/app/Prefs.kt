@@ -38,6 +38,15 @@ class Prefs(context: Context) {
     var atlasRouteNoteDismissed: Boolean by mutableStateOf(prefs.getBoolean("atlasRouteNoteDismissed", false))
         private set
 
+    /** The people switched on in the Flight atlas (friends' routes), off by default. Kept on this phone only. Compose reads it. */
+    var atlasFriends: Set<String> by mutableStateOf(prefs.getStringSet("atlasFriends", emptySet()).orEmpty().toSet())
+        private set
+
+    fun setAtlasFriend(id: String, on: Boolean) {
+        atlasFriends = if (on) atlasFriends + id else atlasFriends - id
+        prefs.edit().putStringSet("atlasFriends", atlasFriends).apply()
+    }
+
     fun dismissAtlasRouteNote() {
         atlasRouteNoteDismissed = true
         prefs.edit().putBoolean("atlasRouteNoteDismissed", true).apply()

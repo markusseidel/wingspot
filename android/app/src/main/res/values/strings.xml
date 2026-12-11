@@ -728,4 +728,7 @@
     <string name="atlas_replay">Replay</string>
     <string name="atlas_stop_replay">Stop replay</string>
     <string name="atlas_next_year">Next year</string>
+    <string name="atlas_people">People</string>
+    <string name="atlas_people_note">Only the flights this person shares with you.</string>
+    <string name="atlas_people_failed">Couldn\'t load this person\'s flights.</string>
 </resources>
