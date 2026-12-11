@@ -93,21 +93,5 @@ object AtlasShareCard {
     }
 
     /** Positions along the great circle from a to b, both ends included, about 150 km apart. */
-    private fun greatCircle(a: GeoCoordinate, b: GeoCoordinate): List<GeoCoordinate> {
-        val km = site.wingspot.core.GreatCircle.distanceKm(a, b)
-        val angle = km / 6371.0088
-        if (angle <= 0 || sin(angle) < 1e-9) return listOf(a, b)
-        val steps = 2 * max(1, kotlin.math.ceil(km / 150.0 / 2).toInt())
-        fun vector(p: GeoCoordinate): DoubleArray {
-            val lat = Math.toRadians(p.latitude); val lon = Math.toRadians(p.longitude)
-            return doubleArrayOf(kotlin.math.cos(lat) * kotlin.math.cos(lon), kotlin.math.cos(lat) * sin(lon), sin(lat))
-        }
-        val u = vector(a); val v = vector(b)
-        return (0..steps).map { step ->
-            val t = step.toDouble() / steps
-            val s = sin((1 - t) * angle) / sin(angle); val e = sin(t * angle) / sin(angle)
-            val x = s * u[0] + e * v[0]; val y = s * u[1] + e * v[1]; val z = s * u[2] + e * v[2]
-            GeoCoordinate(Math.toDegrees(atan2(z, hypot(x, y))), Math.toDegrees(atan2(y, x)))
-        }
-    }
+    private fun greatCircle(a: GeoCoordinate, b: GeoCoordinate) = site.wingspot.core.GreatCircle.points(a, b, 150.0)
 }

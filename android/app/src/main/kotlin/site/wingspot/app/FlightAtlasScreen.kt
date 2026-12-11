@@ -19,6 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,12 +48,16 @@ import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.Circle
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import java.time.ZoneId
 import java.util.UUID
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.ln
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -140,6 +145,9 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
 
     var year by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedPair by rememberSaveable { mutableStateOf<List<Long>?>(null) }
+    // "Fly this route": set while a flight runs (docs/ATLAS-FLY-ROUTE-PLAN.md). Choosing another route or leaving ends it.
+    var fly by remember { mutableStateOf<site.wingspot.core.FlyRoute?>(null) }
+    LaunchedEffect(selectedPair) { fly = null }
     // The replay (E2): while it runs or is stepped, the flights up to and including this year count, whatever year is picked.
     var replayYear by remember { mutableStateOf<Int?>(null) }
     val zone = ZoneId.systemDefault()
@@ -185,7 +193,7 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
 
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxHeight()) {
-            AtlasMap(atlas, lines, friendLines, airports, selectedPair) { selectedPair = it }
+            AtlasMap(atlas, lines, friendLines, airports, selectedPair, fly, onFlightEnd = { fly = null }) { selectedPair = it }
         }
         Column(Modifier.width(320.dp).fillMaxHeight().padding(start = 16.dp)) {
             val unit = app.prefs.unit
@@ -195,6 +203,21 @@ fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, ref
                         TextButton(onClick = { selectedPair = null }, modifier = Modifier.testTag("atlas-all-routes")) { Text("‹ " + stringResource(R.string.atlas_all_routes)) }
                     }
                     item { Text(name(selected), style = MaterialTheme.typography.titleMedium) }
+                    item {
+                        val noMotion = android.provider.Settings.Global.getFloat(
+                            androidx.compose.ui.platform.LocalContext.current.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+                        ) == 0f
+                        val path = flightPath(selected, lines.firstOrNull { it.id == selected.id }, airports)
+                        if (!noMotion && path != null) {
+                            if (fly == null) {
+                                TextButton(onClick = { fly = site.wingspot.core.FlyRoute(path.first, path.second) }, modifier = Modifier.testTag("atlas-fly")) {
+                                    Text(stringResource(R.string.atlas_fly))
+                                }
+                            } else {
+                                TextButton(onClick = { fly = null }, modifier = Modifier.testTag("atlas-stop-flight")) { Text(stringResource(R.string.atlas_stop_flight)) }
+                            }
+                        }
+                    }
                     val byId = local.associateBy { it.id }
                     val places = airports.mapValues { GeoCoordinate(it.value.latitude, it.value.longitude) }
                     // A flight opens once the server has it, as in the collections.
@@ -309,7 +332,8 @@ private fun latLng(point: GeoCoordinate) = LatLng(point.latitude, point.longitud
 
 @Composable
 private fun AtlasMap(
-    atlas: FlightAtlas, lines: List<AtlasLine>, friends: List<List<GeoCoordinate>>, airports: Map<Long, site.wingspot.core.Airport>, selected: List<Long>?, onSelect: (List<Long>?) -> Unit,
+    atlas: FlightAtlas, lines: List<AtlasLine>, friends: List<List<GeoCoordinate>>, airports: Map<Long, site.wingspot.core.Airport>, selected: List<Long>?,
+    fly: site.wingspot.core.FlyRoute?, onFlightEnd: () -> Unit, onSelect: (List<Long>?) -> Unit,
 ) {
     if (!BuildConfig.MAPS_KEY_SET) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -327,12 +351,35 @@ private fun AtlasMap(
             camera.move(CameraUpdateFactory.newLatLngZoom(LatLng(first.latitude, first.longitude), 3f))
         }
     }
-    // Choosing a route turns the map to it.
-    LaunchedEffect(selected) {
+    // The plane and the part already flown, while a flight runs.
+    var frame by remember { mutableStateOf<site.wingspot.core.FlyRoute.Frame?>(null) }
+    LaunchedEffect(fly) {
+        val route = fly
+        if (route == null) { frame = null; return@LaunchedEffect }
+        val start = System.nanoTime()
+        while (true) {
+            val t = minOf(1.0, (System.nanoTime() - start) / 1e9 / route.duration)
+            val f = route.frame(t)
+            frame = f
+            // A flat map: the distance becomes a zoom for a map about 1,000 px wide, the heading the bearing.
+            val zoom = (ln(156_543.03 * max(0.2, cos(f.position.latitude * PI / 180)) / f.distanceKm) / ln(2.0)).coerceIn(1.5, 14.0)
+            camera.move(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(f.position.latitude, f.position.longitude)).zoom(zoom.toFloat()).tilt(f.pitch.toFloat()).bearing(f.heading.toFloat()).build()))
+            if (t >= 1.0) break
+            kotlinx.coroutines.delay(33)
+        }
+        kotlinx.coroutines.delay(1000)
+        onFlightEnd()
+    }
+    // Choosing a route turns the map to it, tilted a little. Also when a flight ends.
+    LaunchedEffect(selected, fly == null) {
+        if (fly != null) return@LaunchedEffect
         val line = lines.firstOrNull { it.id == selected } ?: return@LaunchedEffect
         val ends = selected.orEmpty().mapNotNull { airports[it] }.map { LatLng(it.latitude, it.longitude) }
         val bounds = LatLngBounds.builder().apply { (ends + line.points.map(::latLng)).forEach { include(it) } }.build()
-        try { camera.animate(CameraUpdateFactory.newLatLngBounds(bounds, 120)) } catch (e: Exception) { /* not laid out yet: the view stays */ }
+        try {
+            camera.animate(CameraUpdateFactory.newLatLngBounds(bounds, 120))
+            camera.animate(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(camera.position).tilt(40f).bearing(0f).build()))
+        } catch (e: Exception) { /* not laid out yet: the view stays */ }
     }
     // The airport dots are drawn onto the map, about 5 dp in radius at any zoom.
     val density = LocalDensity.current.density
@@ -341,9 +388,13 @@ private fun AtlasMap(
     val ordered = lines.filter { it.id != selected } + lines.filter { it.id == selected }
     GoogleMap(
         modifier = Modifier.fillMaxSize(), cameraPositionState = camera,
-        uiSettings = MapUiSettings(rotationGesturesEnabled = false, tiltGesturesEnabled = false, mapToolbarEnabled = false),
-        onMapClick = { onSelect(null) },
+        uiSettings = MapUiSettings(rotationGesturesEnabled = false, tiltGesturesEnabled = true, mapToolbarEnabled = false),
+        onMapClick = { if (fly != null) onFlightEnd() else onSelect(null) },
     ) {
+        frame?.let { f ->
+            Polyline(points = f.flown.map(::latLng), geodesic = true, color = Color(0xFFFFCC00), width = 5 * density, zIndex = 3f)
+            Marker(state = MarkerState(LatLng(f.position.latitude, f.position.longitude)), icon = planeIcon(f.heading.toFloat()), anchor = Offset(0.5f, 0.5f), flat = true, zIndex = 4f)
+        }
         // Friends' routes: thin, dashed, blue, under your own.
         for (points in friends) Polyline(points = points.map(::latLng), geodesic = true, color = Color(0xCC00C7FF), width = 1.5f * density, pattern = listOf(Dash(8f), Gap(10f)))
         for (line in ordered) {
@@ -360,4 +411,39 @@ private fun AtlasMap(
             Circle(center = LatLng(it.latitude, it.longitude), radius = dotMeters(it.latitude), fillColor = Color.White, strokeColor = Color(0xFF8E8E93), strokeWidth = 2f, zIndex = 2f)
         }
     }
+}
+
+/** The line to fly for a route: the points and the length of the route. The same rules as the iPad (docs/ATLAS-FLY-ROUTE-PLAN.md). */
+private fun flightPath(route: FlightAtlas.Route, line: AtlasLine?, airports: Map<Long, site.wingspot.core.Airport>): Pair<List<GeoCoordinate>, Int>? {
+    val latest = route.flights.firstOrNull() ?: return null
+    val origin = latest.originId?.let { airports[it] } ?: return null
+    val destination = latest.destinationId?.let { airports[it] } ?: return null
+    if (origin.id == destination.id || line == null) return null
+    val from = GeoCoordinate(origin.latitude, origin.longitude)
+    val to = GeoCoordinate(destination.latitude, destination.longitude)
+    var points = if (line.points.size > 2) line.points else site.wingspot.core.GreatCircle.points(from, to, 50.0)
+    // A stored route may run the other way round.
+    if (site.wingspot.core.GreatCircle.distanceKm(points.first(), from) > site.wingspot.core.GreatCircle.distanceKm(points.last(), from)) points = points.reversed()
+    return points to Math.round(site.wingspot.core.GreatCircle.distanceKm(from, to)).toInt()
+}
+
+/** A small white plane pointing along [heading], drawn once per degree. */
+private val planeIcons = HashMap<Int, com.google.android.gms.maps.model.BitmapDescriptor>()
+
+private fun planeIcon(heading: Float): com.google.android.gms.maps.model.BitmapDescriptor = planeIcons.getOrPut(heading.roundToInt() % 360) {
+    val size = 72
+    val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bitmap)
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE; style = android.graphics.Paint.Style.FILL }
+    val shadow = android.graphics.Paint(paint).apply { color = 0x99000000.toInt() }
+    // A plane pointing up, drawn into a square.
+    val path = android.graphics.Path().apply {
+        moveTo(36f, 4f); lineTo(42f, 26f); lineTo(66f, 42f); lineTo(66f, 50f); lineTo(42f, 44f); lineTo(40f, 58f); lineTo(50f, 66f)
+        lineTo(50f, 70f); lineTo(36f, 66f); lineTo(22f, 70f); lineTo(22f, 66f); lineTo(32f, 58f); lineTo(30f, 44f); lineTo(6f, 50f)
+        lineTo(6f, 42f); lineTo(30f, 26f); close()
+    }
+    canvas.rotate(heading, size / 2f, size / 2f)
+    canvas.save(); canvas.translate(2f, 2f); canvas.drawPath(path, shadow); canvas.restore()
+    canvas.drawPath(path, paint)
+    com.google.android.gms.maps.model.BitmapDescriptorFactory.fromBitmap(bitmap)
 }
