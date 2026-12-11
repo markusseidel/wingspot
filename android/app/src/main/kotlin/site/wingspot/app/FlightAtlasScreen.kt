@@ -24,6 +24,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -69,7 +71,7 @@ private class AtlasLine(val id: List<Long>, val points: List<GeoCoordinate>, val
  * The same rules and the same panel as the iPad; the map is flat here.
  */
 @Composable
-fun FlightAtlasTab(app: WingspotApp, local: List<LocalCheckIn>, reference: ReferenceState, social: SocialViewModel, onCheckIn: () -> Unit) {
+fun FlightAtlasTab(app: WingspotApp, me: String?, local: List<LocalCheckIn>, reference: ReferenceState, social: SocialViewModel, onCheckIn: () -> Unit) {
     val flights = remember(local) { FlightAtlas.flightsOf(local) }
     if (flights.isEmpty()) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -176,6 +178,24 @@ fun FlightAtlasTab(app: WingspotApp, local: List<LocalCheckIn>, reference: Refer
                     item { Total(R.string.atlas_distance, unit.format(atlas.km)) }
                     item { Total(R.string.atlas_airports, "%,d".format(atlas.airportIds.size)) }
                     item { Total(R.string.atlas_countries, "%,d".format(atlas.countries.size)) }
+                    if (me != null) item {
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        val scope = rememberCoroutineScope()
+                        val title = year?.toString() ?: stringResource(R.string.atlas_all_time)
+                        val heading = stringResource(R.string.tab_atlas)
+                        val totals = listOf(
+                            "%,d".format(atlas.flights) to stringResource(R.string.atlas_flights), unit.format(atlas.km) to stringResource(R.string.atlas_distance),
+                            "%,d".format(atlas.airportIds.size) to stringResource(R.string.atlas_airports), "%,d".format(atlas.countries.size) to stringResource(R.string.atlas_countries),
+                        )
+                        // Only the shortest ways, never a stored route: a shared picture is public.
+                        val pairs = atlas.routes.mapNotNull { route ->
+                            val a = airports[route.id[0]]; val b = airports[route.id[1]]
+                            if (a == null || b == null || a.id == b.id) null else GeoCoordinate(a.latitude, a.longitude) to GeoCoordinate(b.latitude, b.longitude)
+                        }
+                        TextButton(onClick = {
+                            scope.launch { ShareCards.send(app, context, me, "") { name, code -> AtlasShareCard.render(pairs, title, heading, totals, name, code) } }
+                        }, modifier = Modifier.testTag("atlas-share")) { Text(stringResource(R.string.invite_share)) }
+                    }
                     item { SectionHeader(stringResource(R.string.atlas_routes), Modifier.padding(top = 8.dp)) }
                     items(atlas.routes, key = { it.id.toString() }) { route ->
                         Row(Modifier.fillMaxWidth().clickable { selectedPair = route.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
