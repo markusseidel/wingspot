@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -157,7 +158,11 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
     // From 600 dp the tabs move to a rail on the left and the content keeps a readable width, like on the iPad.
     // The window decides, not the device: a phone turned sideways or a small window stays a phone.
     val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
-    val showTabs = !formOpen && page == null
+    // A list with the page a row opens beside it, in a wide window, for Feed and Explore (the iPad does the same).
+    val split = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840 && !formOpen && (social.tab == Tab.FEED || social.tab == Tab.EXPLORE) &&
+        (page == null || page is Route.CheckInPage || page is Route.PersonPage || page is Route.ComparePage || page is Route.AirportPage ||
+            page is Route.SpotPage || page is Route.TypePage || page is Route.RegistrationPage)
+    val showTabs = !formOpen && (page == null || split)
     // Same order and symbols as the iPhone app: Feed, Explore, Check in, Badges, Profile. The middle one opens
     // the check-in form straight away instead of switching tabs, like the iPhone's sheet (docs/UX-RULES-AUDIT.md E).
     // The Flight atlas is only in a wide window, after Explore, as in the iPad's sidebar.
@@ -216,11 +221,12 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
             contentAlignment = Alignment.TopCenter,
         ) {
         Column(
-            Modifier.fillMaxHeight().widthIn(max = if (wide) contentWidth(page is Route.ExploreMap || page is Route.AirportsMap, page != null || formOpen, social.tab) else Dp.Infinity)
+            Modifier.fillMaxHeight().widthIn(max = if (wide) contentWidth(split || page is Route.ExploreMap || page is Route.AirportsMap, page != null || formOpen, social.tab) else Dp.Infinity)
                 .fillMaxWidth().safeDrawingPadding().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalCheckIns provides checkInState.all) {
+                val body: @Composable (Route?) -> Unit = { page ->
                 when {
                     // The check-in and edit forms scroll by themselves, above their pinned button.
                     editing != null -> {
@@ -292,6 +298,15 @@ fun AppScreen(app: WingspotApp, model: AppViewModel, reference: ReferenceViewMod
                         )
                     }
                 }
+                }
+                if (split) Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.width(400.dp).fillMaxHeight()) { body(null) }
+                    androidx.compose.material3.VerticalDivider()
+                    Box(Modifier.weight(1f).fillMaxHeight().padding(start = 16.dp)) {
+                        if (page == null) EmptyState(R.drawable.ic_tab_explore, stringResource(R.string.nothing_selected), stringResource(R.string.choose_from_list))
+                        else body(page)
+                    }
+                } else body(page)
             }
         }
         }
