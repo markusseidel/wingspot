@@ -21,7 +21,7 @@ import site.wingspot.core.FeedSort
 import site.wingspot.core.FeedPhoto
 import site.wingspot.core.SocialApi
 
-enum class Tab { FEED, CHECK_IN, EXPLORE, BADGES, PROFILE }
+enum class Tab { FEED, CHECK_IN, EXPLORE, ATLAS, BADGES, PROFILE }
 
 /** A page above the tabs. */
 sealed class Route {
@@ -102,6 +102,8 @@ class SocialViewModel(
             Tab.FEED -> feedList.animateScrollToItem(0)
             Tab.EXPLORE -> exploreScroll.animateScrollTo(0)
             Tab.BADGES -> badgesList.animateScrollToItem(0)
+            // The atlas has its own panel and map: nothing to scroll back.
+            Tab.ATLAS -> Unit
             Tab.PROFILE -> profileScroll.animateScrollTo(0)
             // Never shown: it opens the check-in form.
             Tab.CHECK_IN -> Unit

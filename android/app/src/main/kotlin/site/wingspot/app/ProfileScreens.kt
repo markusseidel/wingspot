@@ -415,7 +415,7 @@ fun CollectionSortMenu(app: WingspotApp) {
 
 /** A flight in the flights tab: the route, the flight number and aircraft, the date and the distance. Opens when the server has it. */
 @Composable
-private fun FlightRow(app: WingspotApp, flight: LocalCheckIn, places: Map<Long, GeoCoordinate>, onOpen: () -> Unit) {
+internal fun FlightRow(app: WingspotApp, flight: LocalCheckIn, places: Map<Long, GeoCoordinate>, onOpen: () -> Unit) {
     val from = flight.originId?.let { places[it] }
     val to = flight.destinationId?.let { places[it] }
     val km = if (from != null && to != null) Math.round(GreatCircle.distanceKm(from, to)).toInt() else null
