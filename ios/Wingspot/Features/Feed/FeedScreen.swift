@@ -14,6 +14,8 @@ struct FeedScreen: View {
     @Environment(InboxStore.self) private var inbox
     @Environment(\.scenePhase) private var scenePhase
     @State private var commentsFor: FeedItem?
+    @State private var detail: DetailPage?
+    @State private var isWide = false
     @AppStorage("feedSort") private var sortChoice = FeedSort.created.rawValue
     @State private var report: ReportTarget?
     @Environment(TermsStore.self) private var terms
@@ -34,8 +36,8 @@ struct FeedScreen: View {
 
     var body: some View {
         NavigationStack {
-            content
-            .tabHeader("Feed", width: 700) {
+            SplitPanes(detail: $detail, isWide: $isWide) { content }
+            .tabHeader("Feed", width: isWide ? nil : 700) {
                 if account.userID != nil, terms.hasAccepted {
                     Menu {
                         Picker("Sort by", selection: Binding(
@@ -62,7 +64,14 @@ struct FeedScreen: View {
                     .accessibilityLabel(inbox.unread > 0 ? Text("Activity, \(inbox.unread) new") : Text("Activity"))
                 }
             }
-            .navigationDestination(item: $commentsFor) { CheckInDetailView(item: $0) }
+            // In a wide window the check-in opens in the pane beside the list, not over it.
+            .navigationDestination(item: Binding(get: { isWide ? nil : commentsFor }, set: { commentsFor = $0 })) { CheckInDetailView(item: $0) }
+            .onChange(of: commentsFor) {
+                if isWide, let item = commentsFor {
+                    detail = DetailPage(CheckInDetailView(item: item))
+                    commentsFor = nil
+                }
+            }
             .navigationDestination(item: $personToOpen) { PersonLoaderView(id: $0.id) }
             .navigationDestination(isPresented: $showPlaceReview) { SpotReviewView() }
             .sheet(item: $report) { ReportSheet(target: $0) }

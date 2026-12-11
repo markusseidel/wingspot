@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Nothing selected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts ausgewählt"
+          }
+        }
+      }
+    },
+    "Choose an item from the list." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Eintrag aus der Liste."
+          }
+        }
+      }
+    },
     "%@ added your check-in to their logbook" : {
       "localizations" : {
         "de" : {
