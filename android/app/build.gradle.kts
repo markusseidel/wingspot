@@ -100,6 +100,7 @@ dependencies {
     implementation(libs.credentials.play)
     implementation(libs.google.id)
     implementation(libs.maps.compose)
+    implementation(libs.maplibre)
     implementation(libs.play.services.maps)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
