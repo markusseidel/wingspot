@@ -76,3 +76,26 @@ this file says so. We look again when MapLibre Native ships a stable globe.
 3. Night shading (the iPad globe follows the real sun): needed on Android too, or is a lit globe fine? Default: a lit
    globe is fine.
 4. If only the paid option works, is the globe still worth it? Default: no, do G3.
+
+## G1 result (2026-12-12)
+
+The spike is on branch `g1-globe-spike` (a throwaway screen, never merged). Run on an Android emulator only, no real device.
+
+| Question | Result |
+|---|---|
+| 1. Draws a globe? | **Yes, but only in a pre-release.** `org.maplibre.gl:android-sdk:2026.11.2-globe`. Its pull request (maplibre-native #4533) is still open. The native library adds about 13 MB per ABI (arm64: 13.2 MB). |
+| 2. Satellite with place names? | The globe draws satellite tiles plus a place-name layer. The spike used Esri's free public tiles, which **we may not ship**: Esri wants an ArcGIS subscription for apps, forbids caching tiles, and requires attribution. A licensed source is still to be found. MapTiler's free plan is non-commercial only. Mapbox is billed per monthly user (numbers not checked). |
+| 3. The six jobs | Geodesic line: works. Dashed line: works. Airport dot on the surface: works. Sydney to Los Angeles over the date line: works with unwrapped longitudes (no stripe). Camera with tilt, bearing and zoom each frame: works. **Plane marker with heading: not tested.** |
+| 4. Smooth? | Not settled. The emulator ran the flight at about 24 frames a second (worst frame 276 ms), but emulators are slow at 3D. A real tablet must be tested. A close-up at high tilt looked blurry while tiles loaded. |
+| 5. Privacy | The tile server sees the phone's IP address and the map area. It must be named in the privacy text for any provider. |
+
+### Reading of the result
+
+- The globe itself works. The blockers are **not the engine**: they are a **stable release** and a **tile source we may use**.
+- Until MapLibre ships a stable globe, shipping means pinning a pre-release in a store app.
+
+### Next (needs the owner)
+
+1. **Wait or go?** Option W: wait for a stable MapLibre globe, then do G2. Option P: go now on the pre-release, after the two open points below.
+2. **Tile source.** Find one that allows commercial use at a price the owner accepts (default: free). Candidates to check: a paid MapTiler or Mapbox plan, Sentinel-2 cloudless from EOX (check its licence), or tiles we host ourselves.
+3. **Real-device check.** Smoothness on a real tablet and the plane marker, before G2 starts.
