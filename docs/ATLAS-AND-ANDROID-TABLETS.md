@@ -54,6 +54,8 @@ apps have it. The rules live in `contracts/test-vectors/` and both apps pass the
 
 ## Later: the Android globe (G1 to G3)
 
+The full plan is in `ANDROID-GLOBE-PLAN.md`. The sketch below is kept for context.
+
 Google Maps has no globe, so this needs another map library. Nothing here is decided until G1 is done.
 
 - **G1, a spike (about half a day), no product code.** A throwaway screen, as phase 0 was on iOS. Answer four things:
